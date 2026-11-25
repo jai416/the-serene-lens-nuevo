@@ -125,15 +125,16 @@ describe("PG-SK · ServiceKey real sobre base desechable", () => {
     const ident = await validateServiceKey(key)
     expect(ident).not.toBeNull()
     expect(ident!.userId).toBe(u)
-    expect((await (H.current as never).serviceKey.findUnique({ where: { id } } as never)).not.toBeNull())
+    expect(await (H.current as never).serviceKey.findUnique({ where: { id } } as never)).not.toBeNull()
 
     // crear con la clave (sin sesión)
     setSession(null)
     const post = await analyzePost(analyzeReq(bearer(key)) as never)
     expect(post.status).toBe(202)
-    const { jobId } = (await post.json()) as { jobId: string }
+    const postText = await post.text()
+    const { jobId } = JSON.parse(postText) as { jobId: string }
     track("analysisJob", jobId)
-    expect(JSON.stringify(await post.clone().json())).not.toContain(key) // sin fuga en la respuesta
+    expect(postText).not.toContain(key) // sin fuga en la respuesta (lectura única del body)
 
     // leer estado y activos con la MISMA clave
     expect((await statusGet(statusReq(jobId, bearer(key)))).status).toBe(200)
@@ -253,7 +254,8 @@ describe("PG-SK · ServiceKey real sobre base desechable", () => {
     const u = await makeUser()
     const { key } = await makeServiceKey(u, "analyze:write")
     setSession(null)
-    const idem = `itidem${Date.now().toString(36)}${seq.n}`
+    // [A-Za-z0-9_-]{20} — longitud y charset garantizados sin depender del timestamp
+    const idem = "sk8_dedupe_key_fixed"
     const fd1 = new FormData()
     fd1.append("photos", new File(["mismo-contenido"], "m.jpg", { type: "image/jpeg" }))
     fd1.append("concerns", "acne")
