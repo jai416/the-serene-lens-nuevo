@@ -6,25 +6,57 @@ import { validateCsrf } from "@/lib/csrf-middleware"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { isRedisConfigured } from "@/lib/redis"
 import { AnalysisService, AnalysisError } from "@/lib/services/analysis.service"
-import { analysisQueue } from "@/lib/queue"
+import { analysisQueue, IdempotencyConflictError } from "@/lib/queue"
 import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
 import { analysisBodySchema } from "@/lib/validations"
 import { getClientIp } from "@/lib/client-ip"
 import { isEstheticianPlan } from "@/lib/pricing"
+import { isValidIdempotencyKey } from "@/lib/analysis-jobs"
+import { validateServiceKey, type ServiceKeyIdentity } from "@/lib/service-key"
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now()
   try {
-    // 1. AUTH — session (web) or x-api-key (Telegram)
+    // 1. AUTH — sesión (web), ServiceKey (G3) o x-api-key heredado (Telegram)
     const session = await getServerSession(authOptions)
     const apiKey = req.headers.get("x-api-key")
+    const authHeader = req.headers.get("authorization")
+    const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null
+    const hasSession = Boolean(session?.user)
+    const hasServiceKey = bearerToken !== null
+    const hasLegacyKey = apiKey !== null
 
     let userId: string
     let userPlan: string = "FREE"
     let userRole: string = "USER"
+    let serviceIdentity: ServiceKeyIdentity | null = null
 
-    if (session?.user) {
+    // §3B/D — credenciales incompatibles: rechazo EXPLÍCITO, sin fallback silencioso
+    if (hasServiceKey && hasSession) return error("Credenciales ambiguas", 400)
+    if (hasServiceKey && hasLegacyKey) return error("Credenciales ambiguas", 400)
+
+    if (hasServiceKey) {
+      // Rama ServiceKey (G3): la identidad proviene SOLO del registro persistido;
+      // el cliente no puede elegir userId (ni por header ni por body: allowlist).
+      try {
+        serviceIdentity = await validateServiceKey(bearerToken)
+      } catch {
+        serviceIdentity = null // fail-closed: un error interno jamás autentica
+      }
+      // inválida / malformada / revocada / expirada → misma respuesta genérica
+      if (!serviceIdentity) return error("No autorizado", 401)
+      // scope analyze:write (CSV persistido): comparación exacta, sin atajos
+      if (!serviceIdentity.scopes.includes("analyze:write")) return error("Permisos insuficientes", 403)
+      const user = await db.user.findUnique({
+        where: { id: serviceIdentity.userId },
+        select: { id: true, plan: true, role: true },
+      })
+      if (!user) return unauthorized() // cascada FK: no esperado
+      userId = user.id
+      userPlan = user.plan
+      userRole = user.role
+    } else if (session?.user) {
       if (!validateCsrf(req)) return error("CSRF token inválido", 403)
       const user = await db.user.findUnique({
         where: { id: session.user.id },
@@ -87,64 +119,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. ESTHETICIAN — bypass total de límites
+    // 2. ESTHETICIAN — bypass de límites diarios
     const isEsthetician = userRole === "ESTHETICIAN" || isEstheticianPlan(userPlan)
 
-    // 3. LÍMITE DE 3 ANÁLISIS/DÍA (no ESTHETICIAN)
-    if (!isEsthetician) {
-      const todayStart = new Date()
-      todayStart.setHours(0, 0, 0, 0)
-
-      const todayCount = await db.skinAnalysis.count({
-        where: {
-          userId,
-          createdAt: { gte: todayStart },
-        },
-      })
-
-      if (todayCount >= 3) {
-        return error("Has alcanzado tu límite de 3 análisis por hoy.", 429)
-      }
-    }
-
-    // 4. FRENO GLOBAL DE CONCURRENCIA
-    const processingCount = await db.analysisJob.count({
-      where: { status: { in: ["PENDING", "PROCESSING"] } },
-    })
-    const CONCURRENT_LIMIT = isEsthetician ? 10 : 2
-
-    if (processingCount >= CONCURRENT_LIMIT) {
-      const formData = await req.formData()
-      const photos = formData.getAll("photos") as File[]
-      const body: Record<string, string> = {}
-      for (const key of ["concerns", "age", "gender", "climate", "routine", "language"]) {
-        const val = formData.get(key)
-        if (val) body[key] = val as string
-      }
-
-      const { jobId, position } = await analysisQueue.add(userId, photos, body)
-
-      logger.info("Analysis queued due to concurrency limit", { userId, processingCount, position })
-
-      return NextResponse.json({
-        success: true,
-        status: "QUEUED",
-        message: "El escáner está calibrando sus ópticas debido a alta demanda. Tu análisis ha sido guardado de forma segura y se procesará automáticamente en la cola en un estimado de 2 minutos. No necesitas reintentar.",
-        jobId,
-        position,
-      }, { status: 202 })
-    }
-
-    // 5. PROCESAMIENTO NORMAL
-    const ip = getClientIp(req)
-    const rl = await checkRateLimit(`analyze:${userId}:${ip}`, 5, 60 * 1000)
-    if (!rl.allowed) {
-      return error("Demasiadas solicitudes. Espera un minuto antes de intentar de nuevo.")
-    }
-
+    // ── Lectura única del FormData (M3.5.21: todo pasa por trabajo) ──
     const formData = await req.formData()
     const photos = formData.getAll("photos") as File[]
-
     if (!photos || photos.length === 0) return error("Se requieren fotos")
 
     const body: Record<string, string> = {}
@@ -155,23 +135,78 @@ export async function POST(req: NextRequest) {
 
     const parsed = analysisBodySchema.safeParse(body)
     if (!parsed.success) {
-      return error("Datos inválidos: " + parsed.error.issues.map((i) => i.message).join(", "))
+      return error("Datos inválidos: " + parsed.error.issues.map((i) => i.message).join(", "), 400)
     }
 
-    logger.info("Analysis started", { userId, photoCount: photos.length })
+    // ── Idempotency-Key: validada por el servidor (nunca confiada a ciegas) ──
+    const idemHeader = req.headers.get("idempotency-key")
+    const idemField = formData.get("idempotencyKey")
+    const rawKey = (idemHeader ?? (typeof idemField === "string" ? idemField : null))?.trim() || null
+    if (rawKey && !isValidIdempotencyKey(rawKey)) return error("Idempotency-Key inválida", 400)
 
-    const { analysis, result } = await AnalysisService.processAnalysis(userId, photos, body)
-
-    const duration = Date.now() - startTime
-    logger.info("Analysis completed", { userId, analysisId: analysis.id, duration })
-
-    if (duration > 15000) {
-      logger.warn("Slow analysis", { userId, duration, photoCount: photos.length })
+    // ── clientId: validación de PROPIETARIO (jamás un id de otra esteticista) ──
+    if (body.clientId) {
+      const client = await db.client.findUnique({ where: { id: body.clientId }, select: { estheticianId: true } })
+      if (!client || client.estheticianId !== userId) return error("La clienta indicada no pertenece a este usuario", 400)
     }
 
-    return ok({ analysis, result })
+    // 3. LÍMITE DIARIO DE3 (no ESTHETICIAN): SkinAnalysis de hoy + trabajos
+    //    activos de hoy → la cola no permite saltarse el límite
+    if (!isEsthetician) {
+      const todayStart = new Date()
+      todayStart.setHours(0, 0, 0, 0)
+
+      const [todayCount, activeJobs] = await Promise.all([
+        db.skinAnalysis.count({ where: { userId, createdAt: { gte: todayStart } } }),
+        db.analysisJob.count({
+          where: { userId, status: { in: ["PENDING", "PROCESSING"] }, createdAt: { gte: todayStart } },
+        }),
+      ])
+
+      if (todayCount + activeJobs >= 3) {
+        return error("Has alcanzado tu límite de3 análisis por hoy.", 429)
+      }
+    }
+
+    // 4. RATE LIMIT por sesión+IP (anti-abuso)
+    const ip = getClientIp(req)
+    const rl = await checkRateLimit(`analyze:${userId}:${ip}`, 5, 60 * 1000)
+    if (!rl.allowed) {
+      return error("Demasiadas solicitudes. Espera un minuto antes de intentar de nuevo.")
+    }
+
+    // 5. TRABAJO PERSISTENTE E IDEMPOTENTE (M3.5.21) → respuesta inmediata202
+    //    El cliente NO debe reintentar sin conservar la Idempotency-Key: la
+    //    repetición devuelve el MISMO jobId (sin segunda llamada de IA).
+    logger.info("Analysis job requested", {
+      userId,
+      photoCount: photos.length,
+      hasKey: Boolean(rawKey),
+      // auditoría ligera (sin sistema nuevo): solo metadatos de la clave, NUNCA el header ni el secreto
+      ...(serviceIdentity ? { serviceKeyId: serviceIdentity.keyId, serviceKeyPrefix: serviceIdentity.keyPrefix } : {}),
+    })
+    const job = await analysisQueue.add(userId, photos, body, {
+      idempotencyKey: rawKey,
+      clientId: body.clientId || null,
+    })
+    logger.info("Analysis job accepted", { jobId: job.jobId, position: job.position, deduped: job.deduped })
+
+    return NextResponse.json(
+      {
+        success: true,
+        status: "PENDING",
+        message: "Tu análisis está en proceso. No necesitas reintentar: esta página lo recuperará automáticamente.",
+        jobId: job.jobId,
+        position: job.position,
+        deduped: job.deduped,
+      },
+      { status: 202 }
+    )
   } catch (e) {
     const duration = Date.now() - startTime
+    if (e instanceof IdempotencyConflictError) {
+      return error(e.message, 409)
+    }
     if (e instanceof AnalysisError) {
       const statusMap: Record<string, number> = {
         VALIDATION: 400,
