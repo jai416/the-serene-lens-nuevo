@@ -196,6 +196,8 @@ Marca notificaciones antiguas sin email como enviadas. Solo es necesario ejecuta
 
 ## Resumen de frecuencias
 
+> `Cleanup Analysis Jobs` **no aparece en esta tabla**: su configuración está PROPUESTA y pendiente de activación — ver sección *Pendiente: Growth Engine — Cleanup Analysis Jobs*.
+
 | Cron | Frecuencia | Método |
 |---|---|---|
 | Keep Alive | Cada 10 min | GET |
@@ -216,3 +218,57 @@ Marca notificaciones antiguas sin email como enviadas. Solo es necesario ejecuta
 - El `CRON_SECRET` debe ser el **mismo** que está configurado en las variables de entorno de Render
 - En cron-job.org, los headers se agregan en la pestaña "Advanced" → "Add HTTP Header"
 - El Keep Alive es el único verdaderamente crítico: sin él, Render free tier detiene el servidor después de 15 min sin actividad
+
+---
+
+## Pendiente: Growth Engine — Cleanup Analysis Jobs
+
+> **STATUS: NOT VERIFIED / ACTIVATION PENDING**
+> Este job **NO está verificado en cron-job.org** (no se comprobó su existencia ni estado — no hay sesión de lectura disponible).
+> Todo lo que sigue es **configuración RECOMENDADA**, no confirmada.
+
+### Identificación
+
+| Campo | Valor propuesto |
+|---|---|
+| Nombre | `Growth Engine — Cleanup Analysis Jobs` |
+| Endpoint | `/api/cron/cleanup-analysis-jobs` |
+| Método | **POST** |
+| Autenticación | `Authorization: Bearer <CRON_SECRET>` (nombre de variable; **el valor no se documenta aquí**) |
+| Frecuencia recomendada | **Diaria** |
+| Hora propuesta | **03:25 UTC** (propuesta; ver justificación abajo) |
+| Timeout propuesto | **30 segundos** |
+| Reintentos propuestos | **Máximo 3** en error/timeout |
+
+La URL de producción sigue el mismo patrón de los jobs ya documentados en esta guía (host oficial del proyecto).
+
+### Comportamiento real (verificado en `src/app/api/cron/cleanup-analysis-jobs/route.ts`)
+
+Ejecuta **cuatro pasos, en este orden exacto**:
+
+1. **Materialización** de trabajos `FAILED` con resultado persistido (usa `job.body` original para conservar `clientId`/`concerns`; nunca llama a IA).
+2. **Reembolsos pendientes** de trabajos `FAILED` (`refundJobUsage`; si el reembolso no se confirma, el trabajo **se conserva**).
+3. **Transición** de trabajos `PENDING` antiguos → `FAILED` condicional (`CLEANUP_ABANDONED`) con resolución de su cargo (o espera de materialización si conserva resultado).
+4. **Eliminación segura** solo de trabajos que cumplen: `(COMPLETED ∨ FAILED con reembolso confirmado ∨ FAILED entregado)` **y** `(sin resultado ∨ con análisis ya vinculado)`.
+
+**Retención**: `RETENTION_DAYS = 7` días. **Lote**: hasta `TAKE = 100` registros por paso.
+**Dependencias**: solo PostgreSQL (sin Redis, sin IA, sin Telegram).
+**Idempotencia**: transiciones condicionales (`WHERE status=…`), reembolsos con bandera transaccional y borrado por predicado → **re-ejecuciones o ejecuciones concurrentes no duplican materializaciones, reembolsos ni borran de más** (verificado con pruebas: doble ejecución →1 materialización; carrera cron+worker →1 fila).
+
+### Respuestas HTTP
+
+| Código | Cuándo |
+|---|---|
+| `200` | Ejecución correcta; cuerpo `{materialized, refunded, refundPending, abandoned, deleted, retentionDays}` |
+| `401` | Sin `Authorization` válido o sin `CRON_SECRET` configurado (fail-closed) |
+| `500` | Error global no controlado (cada paso tolera sus errores internos con log) |
+
+### Colisión de horarios (análisis)
+
+El bloque de mantenimiento existente ocupa las **3:00–3:20 UTC** (notifications3:00, trials3:05, cache3:10, rate-limit3:15, retention3:20 lunes) y **SEO a las4:00**. A las **03:00** colisionaría en el mismo minuto con `cleanup-notifications` (tablas **disjuntas**: no hay conflicto de datos, solo solape de carga). **Propuesta:03:25 UTC** — continúa el patrón escalonado del bloque, queda libre de SEO4:00 y evita el apilamiento. *(Horario PROPUESTO, no confirmado; no se modificó ningún job existente.)*
+
+### Checklist de activación pendiente (posterior a la creación)
+
+1. Job creado con el nombre exacto ·2. Job activado ·3. URL correcta ·4. Método `POST` ·5. Header `Authorization` correcto ·6. Frecuencia diaria a la hora aprobada ·7. Primera ejecución completada ·8. Resultado **HTTP200** ·9. Segunda ejecución sin duplicaciones ·10. Sin errores ni reembolsos duplicados en logs.
+
+> El **worker interno de la cola NO sustituye a este cron**: ver `docs/QUEUE-WORKER.md`.

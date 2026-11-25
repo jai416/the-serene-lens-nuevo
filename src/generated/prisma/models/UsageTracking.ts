@@ -28,6 +28,7 @@ export type UsageTrackingMinAggregateOutputType = {
   id: string | null
   userId: string | null
   type: string | null
+  jobId: string | null
   createdAt: Date | null
 }
 
@@ -35,6 +36,7 @@ export type UsageTrackingMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   type: string | null
+  jobId: string | null
   createdAt: Date | null
 }
 
@@ -42,6 +44,7 @@ export type UsageTrackingCountAggregateOutputType = {
   id: number
   userId: number
   type: number
+  jobId: number
   createdAt: number
   _all: number
 }
@@ -51,6 +54,7 @@ export type UsageTrackingMinAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  jobId?: true
   createdAt?: true
 }
 
@@ -58,6 +62,7 @@ export type UsageTrackingMaxAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  jobId?: true
   createdAt?: true
 }
 
@@ -65,6 +70,7 @@ export type UsageTrackingCountAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  jobId?: true
   createdAt?: true
   _all?: true
 }
@@ -145,6 +151,7 @@ export type UsageTrackingGroupByOutputType = {
   id: string
   userId: string
   type: string
+  jobId: string | null
   createdAt: Date
   _count: UsageTrackingCountAggregateOutputType | null
   _min: UsageTrackingMinAggregateOutputType | null
@@ -173,6 +180,7 @@ export type UsageTrackingWhereInput = {
   id?: Prisma.StringFilter<"UsageTracking"> | string
   userId?: Prisma.StringFilter<"UsageTracking"> | string
   type?: Prisma.StringFilter<"UsageTracking"> | string
+  jobId?: Prisma.StringNullableFilter<"UsageTracking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageTracking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -181,6 +189,7 @@ export type UsageTrackingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  jobId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -192,6 +201,7 @@ export type UsageTrackingWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UsageTrackingWhereInput | Prisma.UsageTrackingWhereInput[]
   userId?: Prisma.StringFilter<"UsageTracking"> | string
   type?: Prisma.StringFilter<"UsageTracking"> | string
+  jobId?: Prisma.StringNullableFilter<"UsageTracking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageTracking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -200,6 +210,7 @@ export type UsageTrackingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  jobId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UsageTrackingCountOrderByAggregateInput
   _max?: Prisma.UsageTrackingMaxOrderByAggregateInput
@@ -213,12 +224,14 @@ export type UsageTrackingScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"UsageTracking"> | string
   userId?: Prisma.StringWithAggregatesFilter<"UsageTracking"> | string
   type?: Prisma.StringWithAggregatesFilter<"UsageTracking"> | string
+  jobId?: Prisma.StringNullableWithAggregatesFilter<"UsageTracking"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UsageTracking"> | Date | string
 }
 
 export type UsageTrackingCreateInput = {
   id?: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutUsageRecordsInput
 }
@@ -227,12 +240,14 @@ export type UsageTrackingUncheckedCreateInput = {
   id?: string
   userId: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
 }
 
 export type UsageTrackingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutUsageRecordsNestedInput
 }
@@ -241,6 +256,7 @@ export type UsageTrackingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -248,12 +264,14 @@ export type UsageTrackingCreateManyInput = {
   id?: string
   userId: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
 }
 
 export type UsageTrackingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -261,6 +279,7 @@ export type UsageTrackingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -278,6 +297,7 @@ export type UsageTrackingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -285,6 +305,7 @@ export type UsageTrackingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -292,6 +313,7 @@ export type UsageTrackingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -340,12 +362,14 @@ export type UsageTrackingUncheckedUpdateManyWithoutUserNestedInput = {
 export type UsageTrackingCreateWithoutUserInput = {
   id?: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
 }
 
 export type UsageTrackingUncheckedCreateWithoutUserInput = {
   id?: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
 }
 
@@ -382,30 +406,35 @@ export type UsageTrackingScalarWhereInput = {
   id?: Prisma.StringFilter<"UsageTracking"> | string
   userId?: Prisma.StringFilter<"UsageTracking"> | string
   type?: Prisma.StringFilter<"UsageTracking"> | string
+  jobId?: Prisma.StringNullableFilter<"UsageTracking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageTracking"> | Date | string
 }
 
 export type UsageTrackingCreateManyUserInput = {
   id?: string
   type: string
+  jobId?: string | null
   createdAt?: Date | string
 }
 
 export type UsageTrackingUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UsageTrackingUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type UsageTrackingUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -415,6 +444,7 @@ export type UsageTrackingSelect<ExtArgs extends runtime.Types.Extensions.Interna
   id?: boolean
   userId?: boolean
   type?: boolean
+  jobId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageTracking"]>
@@ -423,6 +453,7 @@ export type UsageTrackingSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   id?: boolean
   userId?: boolean
   type?: boolean
+  jobId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageTracking"]>
@@ -431,6 +462,7 @@ export type UsageTrackingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   id?: boolean
   userId?: boolean
   type?: boolean
+  jobId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageTracking"]>
@@ -439,10 +471,11 @@ export type UsageTrackingSelectScalar = {
   id?: boolean
   userId?: boolean
   type?: boolean
+  jobId?: boolean
   createdAt?: boolean
 }
 
-export type UsageTrackingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "type" | "createdAt", ExtArgs["result"]["usageTracking"]>
+export type UsageTrackingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "type" | "jobId" | "createdAt", ExtArgs["result"]["usageTracking"]>
 export type UsageTrackingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -462,6 +495,7 @@ export type $UsageTrackingPayload<ExtArgs extends runtime.Types.Extensions.Inter
     id: string
     userId: string
     type: string
+    jobId: string | null
     createdAt: Date
   }, ExtArgs["result"]["usageTracking"]>
   composites: {}
@@ -890,6 +924,7 @@ export interface UsageTrackingFieldRefs {
   readonly id: Prisma.FieldRef<"UsageTracking", 'String'>
   readonly userId: Prisma.FieldRef<"UsageTracking", 'String'>
   readonly type: Prisma.FieldRef<"UsageTracking", 'String'>
+  readonly jobId: Prisma.FieldRef<"UsageTracking", 'String'>
   readonly createdAt: Prisma.FieldRef<"UsageTracking", 'DateTime'>
 }
     

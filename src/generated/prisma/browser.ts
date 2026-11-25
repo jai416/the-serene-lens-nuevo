@@ -43,6 +43,11 @@ export type Session = Prisma.SessionModel
  */
 export type VerificationToken = Prisma.VerificationTokenModel
 /**
+ * Model ServiceKey
+ * 
+ */
+export type ServiceKey = Prisma.ServiceKeyModel
+/**
  * Model SkinAnalysis
  * 
  */

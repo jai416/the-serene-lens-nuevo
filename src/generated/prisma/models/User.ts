@@ -423,6 +423,7 @@ export type UserWhereInput = {
   validatedTransfers?: Prisma.TransferPaymentListRelationFilter
   activatedTransfers?: Prisma.TransferPaymentListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  serviceKeys?: Prisma.ServiceKeyListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   ticketResponses?: Prisma.SupportTicketResponseListRelationFilter
@@ -493,6 +494,7 @@ export type UserOrderByWithRelationInput = {
   validatedTransfers?: Prisma.TransferPaymentOrderByRelationAggregateInput
   activatedTransfers?: Prisma.TransferPaymentOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  serviceKeys?: Prisma.ServiceKeyOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
   ticketResponses?: Prisma.SupportTicketResponseOrderByRelationAggregateInput
@@ -566,6 +568,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   validatedTransfers?: Prisma.TransferPaymentListRelationFilter
   activatedTransfers?: Prisma.TransferPaymentListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  serviceKeys?: Prisma.ServiceKeyListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
   ticketResponses?: Prisma.SupportTicketResponseListRelationFilter
@@ -699,6 +702,7 @@ export type UserCreateInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -769,6 +773,7 @@ export type UserUncheckedCreateInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -837,6 +842,7 @@ export type UserUpdateInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -907,6 +913,7 @@ export type UserUncheckedUpdateInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -1204,6 +1211,20 @@ export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSessionsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutServiceKeysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceKeysInput, Prisma.UserUncheckedCreateWithoutServiceKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutServiceKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceKeysInput, Prisma.UserUncheckedCreateWithoutServiceKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceKeysInput
+  upsert?: Prisma.UserUpsertWithoutServiceKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutServiceKeysInput, Prisma.UserUpdateWithoutServiceKeysInput>, Prisma.UserUncheckedUpdateWithoutServiceKeysInput>
 }
 
 export type UserCreateNestedOneWithoutAnalysesInput = {
@@ -1849,6 +1870,7 @@ export type UserCreateWithoutAnalysisJobsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -1918,6 +1940,7 @@ export type UserUncheckedCreateWithoutAnalysisJobsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -2001,6 +2024,7 @@ export type UserUpdateWithoutAnalysisJobsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -2070,6 +2094,7 @@ export type UserUncheckedUpdateWithoutAnalysisJobsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -2137,6 +2162,7 @@ export type UserCreateWithoutAccountsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -2206,6 +2232,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -2289,6 +2316,7 @@ export type UserUpdateWithoutAccountsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -2358,6 +2386,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -2425,6 +2454,7 @@ export type UserCreateWithoutSessionsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -2494,6 +2524,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -2577,6 +2608,7 @@ export type UserUpdateWithoutSessionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -2621,6 +2653,299 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByEstheticianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  analyses?: Prisma.SkinAnalysisUncheckedUpdateManyWithoutUserNestedInput
+  analysisJobs?: Prisma.AnalysisJobUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  purchasePacks?: Prisma.PurchasePackUncheckedUpdateManyWithoutUserNestedInput
+  usageRecords?: Prisma.UsageTrackingUncheckedUpdateManyWithoutUserNestedInput
+  clinic?: Prisma.ClinicUncheckedUpdateOneWithoutOwnerNestedInput
+  clients?: Prisma.ClientUncheckedUpdateManyWithoutEstheticianNestedInput
+  surveyFeedback?: Prisma.SurveyFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  communityPosts?: Prisma.CommunityPostUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  skinDiary?: Prisma.SkinDiaryUncheckedUpdateManyWithoutUserNestedInput
+  userChallenges?: Prisma.UserChallengeUncheckedUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUncheckedUpdateManyWithoutUserNestedInput
+  referralsOwned?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  referralsReferred?: Prisma.ReferralUncheckedUpdateManyWithoutReferredNestedInput
+  groupsOwned?: Prisma.GroupAnalyticsUncheckedUpdateManyWithoutReferrerNestedInput
+  digitalPurchases?: Prisma.DigitalProductPurchaseUncheckedUpdateManyWithoutUserNestedInput
+  affiliateClicks?: Prisma.AffiliateClickUncheckedUpdateManyWithoutUserNestedInput
+  evolution?: Prisma.UserEvolutionUncheckedUpdateOneWithoutUserNestedInput
+  checkIns?: Prisma.DailyCheckInUncheckedUpdateManyWithoutUserNestedInput
+  transferPayments?: Prisma.TransferPaymentUncheckedUpdateManyWithoutUserNestedInput
+  validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
+  activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
+  chatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutUserNestedInput
+  contactMessages?: Prisma.ContactMessageUncheckedUpdateManyWithoutUserNestedInput
+  communityGroups?: Prisma.CommunityGroupUncheckedUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedUpdateManyWithoutUserNestedInput
+  postReactions?: Prisma.PostReactionUncheckedUpdateManyWithoutUserNestedInput
+  giftPacksBought?: Prisma.GiftPackUncheckedUpdateManyWithoutBuyerNestedInput
+  giftPacksRedeemed?: Prisma.GiftPackUncheckedUpdateManyWithoutRedeemedByNestedInput
+  reminders?: Prisma.UserReminderUncheckedUpdateManyWithoutUserNestedInput
+  savedProducts?: Prisma.UserSavedProductUncheckedUpdateManyWithoutUserNestedInput
+  userBadges?: Prisma.UserBadgeUncheckedUpdateManyWithoutUserNestedInput
+  weatherLogs?: Prisma.WeatherLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutServiceKeysInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  username?: string | null
+  role?: string
+  plan?: string
+  analysisLimit?: number
+  analysisUsed?: number
+  analysisResetAt?: Date | string | null
+  telegramId?: string | null
+  telegramTrialStartedAt?: Date | string | null
+  isTelegramPremiumActive?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  currentStreak?: number
+  maxStreak?: number
+  lastCheckInDate?: Date | string | null
+  trialEndsAt?: Date | string | null
+  qvapayId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  analyses?: Prisma.SkinAnalysisCreateNestedManyWithoutUserInput
+  analysisJobs?: Prisma.AnalysisJobCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  purchasePacks?: Prisma.PurchasePackCreateNestedManyWithoutUserInput
+  usageRecords?: Prisma.UsageTrackingCreateNestedManyWithoutUserInput
+  clinic?: Prisma.ClinicCreateNestedOneWithoutOwnerInput
+  clients?: Prisma.ClientCreateNestedManyWithoutEstheticianInput
+  surveyFeedback?: Prisma.SurveyFeedbackCreateNestedManyWithoutUserInput
+  communityPosts?: Prisma.CommunityPostCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  skinDiary?: Prisma.SkinDiaryCreateNestedManyWithoutUserInput
+  userChallenges?: Prisma.UserChallengeCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewCreateNestedManyWithoutUserInput
+  referralsOwned?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  referralsReferred?: Prisma.ReferralCreateNestedManyWithoutReferredInput
+  groupsOwned?: Prisma.GroupAnalyticsCreateNestedManyWithoutReferrerInput
+  digitalPurchases?: Prisma.DigitalProductPurchaseCreateNestedManyWithoutUserInput
+  affiliateClicks?: Prisma.AffiliateClickCreateNestedManyWithoutUserInput
+  evolution?: Prisma.UserEvolutionCreateNestedOneWithoutUserInput
+  checkIns?: Prisma.DailyCheckInCreateNestedManyWithoutUserInput
+  transferPayments?: Prisma.TransferPaymentCreateNestedManyWithoutUserInput
+  validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
+  activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
+  chatMessages?: Prisma.ChatMessageCreateNestedManyWithoutUserInput
+  contactMessages?: Prisma.ContactMessageCreateNestedManyWithoutUserInput
+  communityGroups?: Prisma.CommunityGroupCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberCreateNestedManyWithoutUserInput
+  postReactions?: Prisma.PostReactionCreateNestedManyWithoutUserInput
+  giftPacksBought?: Prisma.GiftPackCreateNestedManyWithoutBuyerInput
+  giftPacksRedeemed?: Prisma.GiftPackCreateNestedManyWithoutRedeemedByInput
+  reminders?: Prisma.UserReminderCreateNestedManyWithoutUserInput
+  referredBy?: Prisma.ClinicCreateNestedOneWithoutReferredUsersInput
+  savedProducts?: Prisma.UserSavedProductCreateNestedManyWithoutUserInput
+  userBadges?: Prisma.UserBadgeCreateNestedManyWithoutUserInput
+  weatherLogs?: Prisma.WeatherLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutServiceKeysInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  username?: string | null
+  role?: string
+  plan?: string
+  analysisLimit?: number
+  analysisUsed?: number
+  analysisResetAt?: Date | string | null
+  telegramId?: string | null
+  telegramTrialStartedAt?: Date | string | null
+  isTelegramPremiumActive?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  currentStreak?: number
+  maxStreak?: number
+  lastCheckInDate?: Date | string | null
+  trialEndsAt?: Date | string | null
+  qvapayId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByEstheticianId?: string | null
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  analyses?: Prisma.SkinAnalysisUncheckedCreateNestedManyWithoutUserInput
+  analysisJobs?: Prisma.AnalysisJobUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  purchasePacks?: Prisma.PurchasePackUncheckedCreateNestedManyWithoutUserInput
+  usageRecords?: Prisma.UsageTrackingUncheckedCreateNestedManyWithoutUserInput
+  clinic?: Prisma.ClinicUncheckedCreateNestedOneWithoutOwnerInput
+  clients?: Prisma.ClientUncheckedCreateNestedManyWithoutEstheticianInput
+  surveyFeedback?: Prisma.SurveyFeedbackUncheckedCreateNestedManyWithoutUserInput
+  communityPosts?: Prisma.CommunityPostUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  skinDiary?: Prisma.SkinDiaryUncheckedCreateNestedManyWithoutUserInput
+  userChallenges?: Prisma.UserChallengeUncheckedCreateNestedManyWithoutUserInput
+  productReviews?: Prisma.ProductReviewUncheckedCreateNestedManyWithoutUserInput
+  referralsOwned?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  referralsReferred?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferredInput
+  groupsOwned?: Prisma.GroupAnalyticsUncheckedCreateNestedManyWithoutReferrerInput
+  digitalPurchases?: Prisma.DigitalProductPurchaseUncheckedCreateNestedManyWithoutUserInput
+  affiliateClicks?: Prisma.AffiliateClickUncheckedCreateNestedManyWithoutUserInput
+  evolution?: Prisma.UserEvolutionUncheckedCreateNestedOneWithoutUserInput
+  checkIns?: Prisma.DailyCheckInUncheckedCreateNestedManyWithoutUserInput
+  transferPayments?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutUserInput
+  validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
+  activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
+  chatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutUserInput
+  contactMessages?: Prisma.ContactMessageUncheckedCreateNestedManyWithoutUserInput
+  communityGroups?: Prisma.CommunityGroupUncheckedCreateNestedManyWithoutCreatorInput
+  communityMemberships?: Prisma.CommunityMemberUncheckedCreateNestedManyWithoutUserInput
+  postReactions?: Prisma.PostReactionUncheckedCreateNestedManyWithoutUserInput
+  giftPacksBought?: Prisma.GiftPackUncheckedCreateNestedManyWithoutBuyerInput
+  giftPacksRedeemed?: Prisma.GiftPackUncheckedCreateNestedManyWithoutRedeemedByInput
+  reminders?: Prisma.UserReminderUncheckedCreateNestedManyWithoutUserInput
+  savedProducts?: Prisma.UserSavedProductUncheckedCreateNestedManyWithoutUserInput
+  userBadges?: Prisma.UserBadgeUncheckedCreateNestedManyWithoutUserInput
+  weatherLogs?: Prisma.WeatherLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutServiceKeysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceKeysInput, Prisma.UserUncheckedCreateWithoutServiceKeysInput>
+}
+
+export type UserUpsertWithoutServiceKeysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutServiceKeysInput, Prisma.UserUncheckedUpdateWithoutServiceKeysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceKeysInput, Prisma.UserUncheckedCreateWithoutServiceKeysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutServiceKeysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutServiceKeysInput, Prisma.UserUncheckedUpdateWithoutServiceKeysInput>
+}
+
+export type UserUpdateWithoutServiceKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  analysisLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  analysisUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  analysisResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  telegramId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telegramTrialStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isTelegramPremiumActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  analyses?: Prisma.SkinAnalysisUpdateManyWithoutUserNestedInput
+  analysisJobs?: Prisma.AnalysisJobUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  purchasePacks?: Prisma.PurchasePackUpdateManyWithoutUserNestedInput
+  usageRecords?: Prisma.UsageTrackingUpdateManyWithoutUserNestedInput
+  clinic?: Prisma.ClinicUpdateOneWithoutOwnerNestedInput
+  clients?: Prisma.ClientUpdateManyWithoutEstheticianNestedInput
+  surveyFeedback?: Prisma.SurveyFeedbackUpdateManyWithoutUserNestedInput
+  communityPosts?: Prisma.CommunityPostUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  skinDiary?: Prisma.SkinDiaryUpdateManyWithoutUserNestedInput
+  userChallenges?: Prisma.UserChallengeUpdateManyWithoutUserNestedInput
+  productReviews?: Prisma.ProductReviewUpdateManyWithoutUserNestedInput
+  referralsOwned?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  referralsReferred?: Prisma.ReferralUpdateManyWithoutReferredNestedInput
+  groupsOwned?: Prisma.GroupAnalyticsUpdateManyWithoutReferrerNestedInput
+  digitalPurchases?: Prisma.DigitalProductPurchaseUpdateManyWithoutUserNestedInput
+  affiliateClicks?: Prisma.AffiliateClickUpdateManyWithoutUserNestedInput
+  evolution?: Prisma.UserEvolutionUpdateOneWithoutUserNestedInput
+  checkIns?: Prisma.DailyCheckInUpdateManyWithoutUserNestedInput
+  transferPayments?: Prisma.TransferPaymentUpdateManyWithoutUserNestedInput
+  validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
+  activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
+  chatMessages?: Prisma.ChatMessageUpdateManyWithoutUserNestedInput
+  contactMessages?: Prisma.ContactMessageUpdateManyWithoutUserNestedInput
+  communityGroups?: Prisma.CommunityGroupUpdateManyWithoutCreatorNestedInput
+  communityMemberships?: Prisma.CommunityMemberUpdateManyWithoutUserNestedInput
+  postReactions?: Prisma.PostReactionUpdateManyWithoutUserNestedInput
+  giftPacksBought?: Prisma.GiftPackUpdateManyWithoutBuyerNestedInput
+  giftPacksRedeemed?: Prisma.GiftPackUpdateManyWithoutRedeemedByNestedInput
+  reminders?: Prisma.UserReminderUpdateManyWithoutUserNestedInput
+  referredBy?: Prisma.ClinicUpdateOneWithoutReferredUsersNestedInput
+  savedProducts?: Prisma.UserSavedProductUpdateManyWithoutUserNestedInput
+  userBadges?: Prisma.UserBadgeUpdateManyWithoutUserNestedInput
+  weatherLogs?: Prisma.WeatherLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutServiceKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  analysisLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  analysisUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  analysisResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  telegramId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telegramTrialStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isTelegramPremiumActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  currentStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByEstheticianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   analyses?: Prisma.SkinAnalysisUncheckedUpdateManyWithoutUserNestedInput
   analysisJobs?: Prisma.AnalysisJobUncheckedUpdateManyWithoutUserNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
@@ -2713,6 +3038,7 @@ export type UserCreateWithoutAnalysesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -2782,6 +3108,7 @@ export type UserUncheckedCreateWithoutAnalysesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -2865,6 +3192,7 @@ export type UserUpdateWithoutAnalysesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -2934,6 +3262,7 @@ export type UserUncheckedUpdateWithoutAnalysesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -3001,6 +3330,7 @@ export type UserCreateWithoutPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -3070,6 +3400,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -3153,6 +3484,7 @@ export type UserUpdateWithoutPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -3222,6 +3554,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -3289,6 +3622,7 @@ export type UserCreateWithoutTransferPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -3358,6 +3692,7 @@ export type UserUncheckedCreateWithoutTransferPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -3430,6 +3765,7 @@ export type UserCreateWithoutValidatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentCreateNestedManyWithoutUserInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -3499,6 +3835,7 @@ export type UserUncheckedCreateWithoutValidatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutUserInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -3571,6 +3908,7 @@ export type UserCreateWithoutActivatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentCreateNestedManyWithoutUserInput
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -3640,6 +3978,7 @@ export type UserUncheckedCreateWithoutActivatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutUserInput
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -3723,6 +4062,7 @@ export type UserUpdateWithoutTransferPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -3792,6 +4132,7 @@ export type UserUncheckedUpdateWithoutTransferPaymentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -3870,6 +4211,7 @@ export type UserUpdateWithoutValidatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUpdateManyWithoutUserNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -3939,6 +4281,7 @@ export type UserUncheckedUpdateWithoutValidatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedUpdateManyWithoutUserNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -4017,6 +4360,7 @@ export type UserUpdateWithoutActivatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUpdateManyWithoutUserNestedInput
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -4086,6 +4430,7 @@ export type UserUncheckedUpdateWithoutActivatedTransfersInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedUpdateManyWithoutUserNestedInput
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -4153,6 +4498,7 @@ export type UserCreateWithoutAuditLogsInput = {
   transferPayments?: Prisma.TransferPaymentCreateNestedManyWithoutUserInput
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -4222,6 +4568,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutUserInput
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -4305,6 +4652,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   transferPayments?: Prisma.TransferPaymentUpdateManyWithoutUserNestedInput
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -4374,6 +4722,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   transferPayments?: Prisma.TransferPaymentUncheckedUpdateManyWithoutUserNestedInput
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -4441,6 +4790,7 @@ export type UserCreateWithoutSubscriptionsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -4510,6 +4860,7 @@ export type UserUncheckedCreateWithoutSubscriptionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -4593,6 +4944,7 @@ export type UserUpdateWithoutSubscriptionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -4662,6 +5014,7 @@ export type UserUncheckedUpdateWithoutSubscriptionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -4729,6 +5082,7 @@ export type UserCreateWithoutPurchasePacksInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -4798,6 +5152,7 @@ export type UserUncheckedCreateWithoutPurchasePacksInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -4881,6 +5236,7 @@ export type UserUpdateWithoutPurchasePacksInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -4950,6 +5306,7 @@ export type UserUncheckedUpdateWithoutPurchasePacksInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -5017,6 +5374,7 @@ export type UserCreateWithoutUsageRecordsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -5086,6 +5444,7 @@ export type UserUncheckedCreateWithoutUsageRecordsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -5169,6 +5528,7 @@ export type UserUpdateWithoutUsageRecordsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -5238,6 +5598,7 @@ export type UserUncheckedUpdateWithoutUsageRecordsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -5305,6 +5666,7 @@ export type UserCreateWithoutClinicInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -5374,6 +5736,7 @@ export type UserUncheckedCreateWithoutClinicInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -5447,6 +5810,7 @@ export type UserCreateWithoutReferredByInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -5515,6 +5879,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -5603,6 +5968,7 @@ export type UserUpdateWithoutClinicInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -5672,6 +6038,7 @@ export type UserUncheckedUpdateWithoutClinicInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -5786,6 +6153,7 @@ export type UserCreateWithoutAffiliateClicksInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -5855,6 +6223,7 @@ export type UserUncheckedCreateWithoutAffiliateClicksInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -5938,6 +6307,7 @@ export type UserUpdateWithoutAffiliateClicksInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -6007,6 +6377,7 @@ export type UserUncheckedUpdateWithoutAffiliateClicksInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -6075,6 +6446,7 @@ export type UserCreateWithoutContactMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -6144,6 +6516,7 @@ export type UserUncheckedCreateWithoutContactMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -6227,6 +6600,7 @@ export type UserUpdateWithoutContactMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -6296,6 +6670,7 @@ export type UserUncheckedUpdateWithoutContactMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -6362,6 +6737,7 @@ export type UserCreateWithoutEvolutionInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -6431,6 +6807,7 @@ export type UserUncheckedCreateWithoutEvolutionInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -6514,6 +6891,7 @@ export type UserUpdateWithoutEvolutionInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -6583,6 +6961,7 @@ export type UserUncheckedUpdateWithoutEvolutionInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -6650,6 +7029,7 @@ export type UserCreateWithoutSurveyFeedbackInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -6719,6 +7099,7 @@ export type UserUncheckedCreateWithoutSurveyFeedbackInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -6802,6 +7183,7 @@ export type UserUpdateWithoutSurveyFeedbackInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -6871,6 +7253,7 @@ export type UserUncheckedUpdateWithoutSurveyFeedbackInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -6938,6 +7321,7 @@ export type UserCreateWithoutCommunityPostsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -7007,6 +7391,7 @@ export type UserUncheckedCreateWithoutCommunityPostsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -7090,6 +7475,7 @@ export type UserUpdateWithoutCommunityPostsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -7159,6 +7545,7 @@ export type UserUncheckedUpdateWithoutCommunityPostsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -7226,6 +7613,7 @@ export type UserCreateWithoutCommentsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -7295,6 +7683,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -7378,6 +7767,7 @@ export type UserUpdateWithoutCommentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -7447,6 +7837,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -7515,6 +7906,7 @@ export type UserCreateWithoutCommunityGroupsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -7584,6 +7976,7 @@ export type UserUncheckedCreateWithoutCommunityGroupsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -7667,6 +8060,7 @@ export type UserUpdateWithoutCommunityGroupsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -7736,6 +8130,7 @@ export type UserUncheckedUpdateWithoutCommunityGroupsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -7803,6 +8198,7 @@ export type UserCreateWithoutCommunityMembershipsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -7872,6 +8268,7 @@ export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -7955,6 +8352,7 @@ export type UserUpdateWithoutCommunityMembershipsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -8024,6 +8422,7 @@ export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -8091,6 +8490,7 @@ export type UserCreateWithoutPostReactionsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -8160,6 +8560,7 @@ export type UserUncheckedCreateWithoutPostReactionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -8243,6 +8644,7 @@ export type UserUpdateWithoutPostReactionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -8312,6 +8714,7 @@ export type UserUncheckedUpdateWithoutPostReactionsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -8378,6 +8781,7 @@ export type UserCreateWithoutSkinDiaryInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -8447,6 +8851,7 @@ export type UserUncheckedCreateWithoutSkinDiaryInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -8530,6 +8935,7 @@ export type UserUpdateWithoutSkinDiaryInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -8599,6 +9005,7 @@ export type UserUncheckedUpdateWithoutSkinDiaryInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -8666,6 +9073,7 @@ export type UserCreateWithoutUserChallengesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -8735,6 +9143,7 @@ export type UserUncheckedCreateWithoutUserChallengesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -8818,6 +9227,7 @@ export type UserUpdateWithoutUserChallengesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -8887,6 +9297,7 @@ export type UserUncheckedUpdateWithoutUserChallengesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -8954,6 +9365,7 @@ export type UserCreateWithoutProductReviewsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -9023,6 +9435,7 @@ export type UserUncheckedCreateWithoutProductReviewsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -9106,6 +9519,7 @@ export type UserUpdateWithoutProductReviewsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -9175,6 +9589,7 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -9242,6 +9657,7 @@ export type UserCreateWithoutGroupsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -9311,6 +9727,7 @@ export type UserUncheckedCreateWithoutGroupsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -9394,6 +9811,7 @@ export type UserUpdateWithoutGroupsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -9463,6 +9881,7 @@ export type UserUncheckedUpdateWithoutGroupsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -9530,6 +9949,7 @@ export type UserCreateWithoutReferralsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -9599,6 +10019,7 @@ export type UserUncheckedCreateWithoutReferralsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -9671,6 +10092,7 @@ export type UserCreateWithoutReferralsReferredInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -9740,6 +10162,7 @@ export type UserUncheckedCreateWithoutReferralsReferredInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -9823,6 +10246,7 @@ export type UserUpdateWithoutReferralsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -9892,6 +10316,7 @@ export type UserUncheckedUpdateWithoutReferralsOwnedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -9970,6 +10395,7 @@ export type UserUpdateWithoutReferralsReferredInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -10039,6 +10465,7 @@ export type UserUncheckedUpdateWithoutReferralsReferredInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -10106,6 +10533,7 @@ export type UserCreateWithoutDigitalPurchasesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -10175,6 +10603,7 @@ export type UserUncheckedCreateWithoutDigitalPurchasesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -10258,6 +10687,7 @@ export type UserUpdateWithoutDigitalPurchasesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -10327,6 +10757,7 @@ export type UserUncheckedUpdateWithoutDigitalPurchasesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -10394,6 +10825,7 @@ export type UserCreateWithoutCheckInsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -10463,6 +10895,7 @@ export type UserUncheckedCreateWithoutCheckInsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -10546,6 +10979,7 @@ export type UserUpdateWithoutCheckInsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -10615,6 +11049,7 @@ export type UserUncheckedUpdateWithoutCheckInsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -10682,6 +11117,7 @@ export type UserCreateWithoutClientsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -10751,6 +11187,7 @@ export type UserUncheckedCreateWithoutClientsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -10834,6 +11271,7 @@ export type UserUpdateWithoutClientsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -10903,6 +11341,7 @@ export type UserUncheckedUpdateWithoutClientsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -10971,6 +11410,7 @@ export type UserCreateWithoutNotificationsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageCreateNestedManyWithoutUserInput
@@ -11040,6 +11480,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutUserInput
@@ -11123,6 +11564,7 @@ export type UserUpdateWithoutNotificationsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUpdateManyWithoutUserNestedInput
@@ -11192,6 +11634,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutUserNestedInput
@@ -11259,6 +11702,7 @@ export type UserCreateWithoutSupportTicketsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageCreateNestedManyWithoutUserInput
@@ -11328,6 +11772,7 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutUserInput
@@ -11411,6 +11856,7 @@ export type UserUpdateWithoutSupportTicketsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUpdateManyWithoutUserNestedInput
@@ -11480,6 +11926,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutUserNestedInput
@@ -11547,6 +11994,7 @@ export type UserCreateWithoutTicketResponsesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageCreateNestedManyWithoutUserInput
@@ -11616,6 +12064,7 @@ export type UserUncheckedCreateWithoutTicketResponsesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   chatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutUserInput
@@ -11699,6 +12148,7 @@ export type UserUpdateWithoutTicketResponsesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUpdateManyWithoutUserNestedInput
@@ -11768,6 +12218,7 @@ export type UserUncheckedUpdateWithoutTicketResponsesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   chatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutUserNestedInput
@@ -11835,6 +12286,7 @@ export type UserCreateWithoutChatMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -11904,6 +12356,7 @@ export type UserUncheckedCreateWithoutChatMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -11987,6 +12440,7 @@ export type UserUpdateWithoutChatMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -12056,6 +12510,7 @@ export type UserUncheckedUpdateWithoutChatMessagesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -12123,6 +12578,7 @@ export type UserCreateWithoutGiftPacksBoughtInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -12192,6 +12648,7 @@ export type UserUncheckedCreateWithoutGiftPacksBoughtInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -12264,6 +12721,7 @@ export type UserCreateWithoutGiftPacksRedeemedInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -12333,6 +12791,7 @@ export type UserUncheckedCreateWithoutGiftPacksRedeemedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -12416,6 +12875,7 @@ export type UserUpdateWithoutGiftPacksBoughtInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -12485,6 +12945,7 @@ export type UserUncheckedUpdateWithoutGiftPacksBoughtInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -12563,6 +13024,7 @@ export type UserUpdateWithoutGiftPacksRedeemedInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -12632,6 +13094,7 @@ export type UserUncheckedUpdateWithoutGiftPacksRedeemedInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -12699,6 +13162,7 @@ export type UserCreateWithoutRemindersInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -12768,6 +13232,7 @@ export type UserUncheckedCreateWithoutRemindersInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -12851,6 +13316,7 @@ export type UserUpdateWithoutRemindersInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -12920,6 +13386,7 @@ export type UserUncheckedUpdateWithoutRemindersInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -12987,6 +13454,7 @@ export type UserCreateWithoutSavedProductsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -13056,6 +13524,7 @@ export type UserUncheckedCreateWithoutSavedProductsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -13139,6 +13608,7 @@ export type UserUpdateWithoutSavedProductsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -13208,6 +13678,7 @@ export type UserUncheckedUpdateWithoutSavedProductsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -13275,6 +13746,7 @@ export type UserCreateWithoutUserBadgesInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -13344,6 +13816,7 @@ export type UserUncheckedCreateWithoutUserBadgesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -13427,6 +13900,7 @@ export type UserUpdateWithoutUserBadgesInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -13496,6 +13970,7 @@ export type UserUncheckedUpdateWithoutUserBadgesInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -13563,6 +14038,7 @@ export type UserCreateWithoutWeatherLogsInput = {
   validatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseCreateNestedManyWithoutUserInput
@@ -13632,6 +14108,7 @@ export type UserUncheckedCreateWithoutWeatherLogsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutValidatorInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedCreateNestedManyWithoutActivatorInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedCreateNestedManyWithoutUserInput
@@ -13715,6 +14192,7 @@ export type UserUpdateWithoutWeatherLogsInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -13784,6 +14262,7 @@ export type UserUncheckedUpdateWithoutWeatherLogsInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -13878,6 +14357,7 @@ export type UserUpdateWithoutReferredByInput = {
   validatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUpdateManyWithoutUserNestedInput
@@ -13946,6 +14426,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   validatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutValidatorNestedInput
   activatedTransfers?: Prisma.TransferPaymentUncheckedUpdateManyWithoutActivatorNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  serviceKeys?: Prisma.ServiceKeyUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
   ticketResponses?: Prisma.SupportTicketResponseUncheckedUpdateManyWithoutUserNestedInput
@@ -14020,6 +14501,7 @@ export type UserCountOutputType = {
   validatedTransfers: number
   activatedTransfers: number
   auditLogs: number
+  serviceKeys: number
   notifications: number
   supportTickets: number
   ticketResponses: number
@@ -14062,6 +14544,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   validatedTransfers?: boolean | UserCountOutputTypeCountValidatedTransfersArgs
   activatedTransfers?: boolean | UserCountOutputTypeCountActivatedTransfersArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  serviceKeys?: boolean | UserCountOutputTypeCountServiceKeysArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
   ticketResponses?: boolean | UserCountOutputTypeCountTicketResponsesArgs
@@ -14266,6 +14749,13 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountServiceKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceKeyWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
 }
@@ -14415,6 +14905,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   validatedTransfers?: boolean | Prisma.User$validatedTransfersArgs<ExtArgs>
   activatedTransfers?: boolean | Prisma.User$activatedTransfersArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  serviceKeys?: boolean | Prisma.User$serviceKeysArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   ticketResponses?: boolean | Prisma.User$ticketResponsesArgs<ExtArgs>
@@ -14548,6 +15039,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   validatedTransfers?: boolean | Prisma.User$validatedTransfersArgs<ExtArgs>
   activatedTransfers?: boolean | Prisma.User$activatedTransfersArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  serviceKeys?: boolean | Prisma.User$serviceKeysArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   ticketResponses?: boolean | Prisma.User$ticketResponsesArgs<ExtArgs>
@@ -14602,6 +15094,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     validatedTransfers: Prisma.$TransferPaymentPayload<ExtArgs>[]
     activatedTransfers: Prisma.$TransferPaymentPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    serviceKeys: Prisma.$ServiceKeyPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
     ticketResponses: Prisma.$SupportTicketResponsePayload<ExtArgs>[]
@@ -15065,6 +15558,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   validatedTransfers<T extends Prisma.User$validatedTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$validatedTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activatedTransfers<T extends Prisma.User$activatedTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activatedTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serviceKeys<T extends Prisma.User$serviceKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$serviceKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ticketResponses<T extends Prisma.User$ticketResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ticketResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -16170,6 +16664,30 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.serviceKeys
+ */
+export type User$serviceKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceKey
+   */
+  select?: Prisma.ServiceKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceKey
+   */
+  omit?: Prisma.ServiceKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceKeyInclude<ExtArgs> | null
+  where?: Prisma.ServiceKeyWhereInput
+  orderBy?: Prisma.ServiceKeyOrderByWithRelationInput | Prisma.ServiceKeyOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceKeyScalarFieldEnum | Prisma.ServiceKeyScalarFieldEnum[]
 }
 
 /**

@@ -28,6 +28,7 @@ export type SkinAnalysisMinAggregateOutputType = {
   id: string | null
   userId: string | null
   clientId: string | null
+  jobId: string | null
   imageUrl: string | null
   skinType: string | null
   concerns: string | null
@@ -41,6 +42,7 @@ export type SkinAnalysisMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   clientId: string | null
+  jobId: string | null
   imageUrl: string | null
   skinType: string | null
   concerns: string | null
@@ -54,6 +56,7 @@ export type SkinAnalysisCountAggregateOutputType = {
   id: number
   userId: number
   clientId: number
+  jobId: number
   imageUrl: number
   skinType: number
   concerns: number
@@ -69,6 +72,7 @@ export type SkinAnalysisMinAggregateInputType = {
   id?: true
   userId?: true
   clientId?: true
+  jobId?: true
   imageUrl?: true
   skinType?: true
   concerns?: true
@@ -82,6 +86,7 @@ export type SkinAnalysisMaxAggregateInputType = {
   id?: true
   userId?: true
   clientId?: true
+  jobId?: true
   imageUrl?: true
   skinType?: true
   concerns?: true
@@ -95,6 +100,7 @@ export type SkinAnalysisCountAggregateInputType = {
   id?: true
   userId?: true
   clientId?: true
+  jobId?: true
   imageUrl?: true
   skinType?: true
   concerns?: true
@@ -181,6 +187,7 @@ export type SkinAnalysisGroupByOutputType = {
   id: string
   userId: string | null
   clientId: string | null
+  jobId: string | null
   imageUrl: string | null
   skinType: string | null
   concerns: string | null
@@ -215,6 +222,7 @@ export type SkinAnalysisWhereInput = {
   id?: Prisma.StringFilter<"SkinAnalysis"> | string
   userId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   clientId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
+  jobId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   imageUrl?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   skinType?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   concerns?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
@@ -231,6 +239,7 @@ export type SkinAnalysisOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  jobId?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   skinType?: Prisma.SortOrderInput | Prisma.SortOrder
   concerns?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -245,6 +254,7 @@ export type SkinAnalysisOrderByWithRelationInput = {
 
 export type SkinAnalysisWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  jobId?: string
   AND?: Prisma.SkinAnalysisWhereInput | Prisma.SkinAnalysisWhereInput[]
   OR?: Prisma.SkinAnalysisWhereInput[]
   NOT?: Prisma.SkinAnalysisWhereInput | Prisma.SkinAnalysisWhereInput[]
@@ -260,12 +270,13 @@ export type SkinAnalysisWhereUniqueInput = Prisma.AtLeast<{
   feedback?: Prisma.XOR<Prisma.FeedbackNullableScalarRelationFilter, Prisma.FeedbackWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
-}, "id">
+}, "id" | "jobId">
 
 export type SkinAnalysisOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  jobId?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   skinType?: Prisma.SortOrderInput | Prisma.SortOrder
   concerns?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -285,6 +296,7 @@ export type SkinAnalysisScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"SkinAnalysis"> | string
   userId?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
   clientId?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
+  jobId?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
   skinType?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
   concerns?: Prisma.StringNullableWithAggregatesFilter<"SkinAnalysis"> | string | null
@@ -296,6 +308,7 @@ export type SkinAnalysisScalarWhereWithAggregatesInput = {
 
 export type SkinAnalysisCreateInput = {
   id?: string
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -312,6 +325,7 @@ export type SkinAnalysisUncheckedCreateInput = {
   id?: string
   userId?: string | null
   clientId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -324,6 +338,7 @@ export type SkinAnalysisUncheckedCreateInput = {
 
 export type SkinAnalysisUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -340,6 +355,7 @@ export type SkinAnalysisUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -354,6 +370,7 @@ export type SkinAnalysisCreateManyInput = {
   id?: string
   userId?: string | null
   clientId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -365,6 +382,7 @@ export type SkinAnalysisCreateManyInput = {
 
 export type SkinAnalysisUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -378,6 +396,7 @@ export type SkinAnalysisUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -401,6 +420,7 @@ export type SkinAnalysisCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   skinType?: Prisma.SortOrder
   concerns?: Prisma.SortOrder
@@ -414,6 +434,7 @@ export type SkinAnalysisMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   skinType?: Prisma.SortOrder
   concerns?: Prisma.SortOrder
@@ -427,6 +448,7 @@ export type SkinAnalysisMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
+  jobId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   skinType?: Prisma.SortOrder
   concerns?: Prisma.SortOrder
@@ -541,6 +563,7 @@ export type SkinAnalysisUncheckedUpdateManyWithoutClientNestedInput = {
 
 export type SkinAnalysisCreateWithoutUserInput = {
   id?: string
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -555,6 +578,7 @@ export type SkinAnalysisCreateWithoutUserInput = {
 export type SkinAnalysisUncheckedCreateWithoutUserInput = {
   id?: string
   clientId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -598,6 +622,7 @@ export type SkinAnalysisScalarWhereInput = {
   id?: Prisma.StringFilter<"SkinAnalysis"> | string
   userId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   clientId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
+  jobId?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   imageUrl?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   skinType?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
   concerns?: Prisma.StringNullableFilter<"SkinAnalysis"> | string | null
@@ -609,6 +634,7 @@ export type SkinAnalysisScalarWhereInput = {
 
 export type SkinAnalysisCreateWithoutFeedbackInput = {
   id?: string
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -624,6 +650,7 @@ export type SkinAnalysisUncheckedCreateWithoutFeedbackInput = {
   id?: string
   userId?: string | null
   clientId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -651,6 +678,7 @@ export type SkinAnalysisUpdateToOneWithWhereWithoutFeedbackInput = {
 
 export type SkinAnalysisUpdateWithoutFeedbackInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -666,6 +694,7 @@ export type SkinAnalysisUncheckedUpdateWithoutFeedbackInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -677,6 +706,7 @@ export type SkinAnalysisUncheckedUpdateWithoutFeedbackInput = {
 
 export type SkinAnalysisCreateWithoutClientInput = {
   id?: string
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -691,6 +721,7 @@ export type SkinAnalysisCreateWithoutClientInput = {
 export type SkinAnalysisUncheckedCreateWithoutClientInput = {
   id?: string
   userId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -730,6 +761,7 @@ export type SkinAnalysisUpdateManyWithWhereWithoutClientInput = {
 export type SkinAnalysisCreateManyUserInput = {
   id?: string
   clientId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -741,6 +773,7 @@ export type SkinAnalysisCreateManyUserInput = {
 
 export type SkinAnalysisUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -755,6 +788,7 @@ export type SkinAnalysisUpdateWithoutUserInput = {
 export type SkinAnalysisUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -768,6 +802,7 @@ export type SkinAnalysisUncheckedUpdateWithoutUserInput = {
 export type SkinAnalysisUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -780,6 +815,7 @@ export type SkinAnalysisUncheckedUpdateManyWithoutUserInput = {
 export type SkinAnalysisCreateManyClientInput = {
   id?: string
   userId?: string | null
+  jobId?: string | null
   imageUrl?: string | null
   skinType?: string | null
   concerns?: string | null
@@ -791,6 +827,7 @@ export type SkinAnalysisCreateManyClientInput = {
 
 export type SkinAnalysisUpdateWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -805,6 +842,7 @@ export type SkinAnalysisUpdateWithoutClientInput = {
 export type SkinAnalysisUncheckedUpdateWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -818,6 +856,7 @@ export type SkinAnalysisUncheckedUpdateWithoutClientInput = {
 export type SkinAnalysisUncheckedUpdateManyWithoutClientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skinType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   concerns?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -833,6 +872,7 @@ export type SkinAnalysisSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   userId?: boolean
   clientId?: boolean
+  jobId?: boolean
   imageUrl?: boolean
   skinType?: boolean
   concerns?: boolean
@@ -849,6 +889,7 @@ export type SkinAnalysisSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   userId?: boolean
   clientId?: boolean
+  jobId?: boolean
   imageUrl?: boolean
   skinType?: boolean
   concerns?: boolean
@@ -864,6 +905,7 @@ export type SkinAnalysisSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   userId?: boolean
   clientId?: boolean
+  jobId?: boolean
   imageUrl?: boolean
   skinType?: boolean
   concerns?: boolean
@@ -879,6 +921,7 @@ export type SkinAnalysisSelectScalar = {
   id?: boolean
   userId?: boolean
   clientId?: boolean
+  jobId?: boolean
   imageUrl?: boolean
   skinType?: boolean
   concerns?: boolean
@@ -888,7 +931,7 @@ export type SkinAnalysisSelectScalar = {
   createdAt?: boolean
 }
 
-export type SkinAnalysisOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "clientId" | "imageUrl" | "skinType" | "concerns" | "observations" | "recommendations" | "routine" | "createdAt", ExtArgs["result"]["skinAnalysis"]>
+export type SkinAnalysisOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "clientId" | "jobId" | "imageUrl" | "skinType" | "concerns" | "observations" | "recommendations" | "routine" | "createdAt", ExtArgs["result"]["skinAnalysis"]>
 export type SkinAnalysisInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   feedback?: boolean | Prisma.SkinAnalysis$feedbackArgs<ExtArgs>
   user?: boolean | Prisma.SkinAnalysis$userArgs<ExtArgs>
@@ -914,6 +957,7 @@ export type $SkinAnalysisPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     userId: string | null
     clientId: string | null
+    jobId: string | null
     imageUrl: string | null
     skinType: string | null
     concerns: string | null
@@ -1350,6 +1394,7 @@ export interface SkinAnalysisFieldRefs {
   readonly id: Prisma.FieldRef<"SkinAnalysis", 'String'>
   readonly userId: Prisma.FieldRef<"SkinAnalysis", 'String'>
   readonly clientId: Prisma.FieldRef<"SkinAnalysis", 'String'>
+  readonly jobId: Prisma.FieldRef<"SkinAnalysis", 'String'>
   readonly imageUrl: Prisma.FieldRef<"SkinAnalysis", 'String'>
   readonly skinType: Prisma.FieldRef<"SkinAnalysis", 'String'>
   readonly concerns: Prisma.FieldRef<"SkinAnalysis", 'String'>

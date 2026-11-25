@@ -1,6 +1,6 @@
 import { analyzeSkinWithGroq } from "@/lib/groq"
 import { checkAndDeductUsage } from "@/lib/usage"
-import { getCachedAnalysis, setCachedAnalysis } from "@/lib/analysis-cache"
+import { buildAnalysisCacheKey, getCachedAnalysis, setCachedAnalysis } from "@/lib/analysis-cache"
 import { AnalysisRepository } from "@/lib/repositories"
 import { logger, getCorrelationId } from "@/lib/logger"
 import { getWeather, buildClimateContext } from "@/lib/weather"
@@ -46,116 +46,23 @@ function normalizeAnalysisResult(result: Record<string, unknown>) {
   return { skinType, observations, recommendations, routine }
 }
 
-export const AnalysisService = {
-  async processAnalysis(userId: string, files: File[], body: Record<string, string>, clientId?: string) {
-    const usage = await checkAndDeductUsage(userId)
-    if (!usage.allowed) {
-      throw new AnalysisError(usage.error || "Límite de análisis alcanzado", "USAGE_LIMIT")
-    }
-
-    const oversized = files.find((f) => f.size > 10 * 1024 * 1024)
-    if (oversized) throw new AnalysisError("Una imagen supera los 10MB", "VALIDATION")
-
-    // Fetch analysis history for contextual AI + weather for real climate data
-    let previousSkinType: string | null = null
-    let previousObservations: string[] = []
-    let historyContext = ""
-    let climateContext = buildClimateContext(null, null, body.climate)
-    try {
-      const { db } = await import("@/lib/db")
-      const user = await db.user.findUnique({
-        where: { id: userId },
-        select: { latitude: true, longitude: true },
-      })
-
-      // Fetch last 10 analyses for richer history context
-      const pastAnalyses = await db.skinAnalysis.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        select: { skinType: true, observations: true, concerns: true, createdAt: true },
-      })
-
-      const latest = pastAnalyses[0]
-      previousSkinType = latest?.skinType || null
-      previousObservations = latest?.observations
-        ? (() => { try { return JSON.parse(latest.observations) } catch { return [] } })()
-        : []
-
-      // Build history summary from all past analyses
-      if (pastAnalyses.length > 0) {
-        const historyLines = pastAnalyses.slice(0, 5).map((a, i) => {
-          const date = a.createdAt.toISOString().split("T")[0]
-          const obs = parseObservations(a.observations)
-          const topObs = obs.list.slice(0, 2).join(", ")
-          return `[${date}] Tipo: ${a.skinType || "no determinado"}. ${a.concerns ? `Preocupaciones: ${a.concerns}.` : ""} ${topObs ? `Hallazgos: ${topObs}.` : ""}`
-        })
-        historyContext = `HISTORIAL DEL USUARIO:\n${historyLines.join("\n")}\n\nUsa este historial para dar seguimiento: si ves mejoras o empeoramientos, COMPARA y destaca los cambios. Menciona explícitamente "En tu último análisis vimos X, ahora notamos Y" y refiérete a patrones observados en el historial.`
-      }
-
-      if (user?.latitude != null && user?.longitude != null) {
-        const weather = await getWeather(user.latitude, user.longitude)
-        if (weather) {
-          climateContext = `Clima actual: ${weather.temp}°C, ${weather.description}. Humedad: ${weather.humidity}%.`
-        } else {
-          climateContext = buildClimateContext(user.latitude, user.longitude, body.climate)
-        }
-      }
-    } catch {
-      // Context enrichment is optional — skip if DB or weather API fails
-    }
-
-    // Cache check
-    const cacheKeyFiles = files.slice(0, 2)
-    const cacheKeyBase64 = (await Promise.all(
-      cacheKeyFiles.map(async (f) => {
-        const buf = Buffer.from(await f.arrayBuffer())
-        return buf.toString("base64").slice(0, 200)
-      })
-    )).join("|")
-
-    const cached = await getCachedAnalysis([cacheKeyBase64], body.concerns, body.age)
-    if (cached) {
-      const skinType = (cached as { skinType?: string })?.skinType || null
-      const observations = (cached as { observations?: string[] })?.observations || []
-      const recommendations = (cached as { recommendations?: string[] })?.recommendations || []
-      const routine = (cached as { routine?: { morning?: string[]; evening?: string[] } })?.routine || null
-
-      const analysis = await AnalysisRepository.create({
-        userId,
-        clientId: body.clientId || null,
-        skinType,
-        concerns: body.concerns || null,
-        observations: buildObservations(cached as Record<string, unknown>, {
-          skinType,
-          observations,
-          recommendations,
-          routine,
-        }),
-        recommendations: JSON.stringify(recommendations),
-        routine: routine ? JSON.stringify(routine) : null,
-      })
-
-      return { analysis, result: cached }
-    }
-
-    let result: Record<string, unknown>
-    try {
-      result = await analyzeSkinWithGroq(files, {
-        age: body.age,
-        concerns: body.concerns,
-        gender: body.gender,
-        climate: climateContext,
-        routine: body.routine,
-        previousSkinType: previousSkinType,
-        previousObservations,
-        history: historyContext,
-      })
-      await setCachedAnalysis([cacheKeyBase64], body.concerns, body.age, result).catch((e) => logger.error("Cache analysis failed", { error: e }))
-    } catch (e) {
-      throw mapAiError(e)
-    }
-
+/**
+ * M3.5.21 — Materialización de un resultado YA obtenido (flujo normal y
+ * camino de recuperación cuando existe job.result: NUNCA re-llama a la IA).
+ * Normalización + SkinAnalysis + efectos secundarios (diario, referido,
+ * insignias) idénticos al flujo normal.
+ *
+ * F3 — `opts.jobId` liga el `SkinAnalysis` al job (unique en BD): dos
+ * materializaciones del MISMO job (carrera recuperación↔worker o crash
+ * entre crear y vincular) no pueden crear dos filas — la segunda recibe
+ * P2002 y el llamador reutiliza la fila ganadora.
+ */
+export async function materializeAnalysis(
+  userId: string,
+  body: Record<string, string>,
+  result: Record<string, unknown>,
+  opts?: { jobId?: string }
+) {
     const { skinType, observations, recommendations, routine } = normalizeAnalysisResult(result)
 
     let analysis
@@ -163,6 +70,7 @@ export const AnalysisService = {
       analysis = await AnalysisRepository.create({
         userId,
         clientId: body.clientId || null,
+        ...(opts?.jobId ? { jobId: opts.jobId } : {}), // F3: solo en flujos con job
         skinType,
         concerns: body.concerns || null,
         observations: buildObservations(result, {
@@ -241,6 +149,165 @@ export const AnalysisService = {
       })
     }
 
+  return analysis
+}
+
+/** M3.5.21 — Opciones del flujo por trabajos (job) de análisis. */
+export interface ProcessAnalysisOptions {
+  /** La cuota se descontó al CREAR el job: no descontar de nuevo. */
+  skipDeduct?: boolean
+  /** Persistir el resultado de la IA ANTES de materializar SkinAnalysis. */
+  onResult?: (result: Record<string, unknown>) => Promise<void>
+  /** Job dueño del cargo de cuota (para ligarlo en usageTracking). */
+  jobId?: string
+}
+
+export const AnalysisService = {
+  async processAnalysis(
+    userId: string,
+    files: File[],
+    body: Record<string, string>,
+    clientId?: string,
+    opts?: ProcessAnalysisOptions
+  ) {
+    if (!opts?.skipDeduct) {
+      const usage = await checkAndDeductUsage(userId, opts?.jobId ? { jobId: opts.jobId } : undefined)
+      if (!usage.allowed) {
+        throw new AnalysisError(usage.error || "Límite de análisis alcanzado", "USAGE_LIMIT")
+      }
+    }
+
+    const oversized = files.find((f) => f.size > 10 * 1024 * 1024)
+    if (oversized) throw new AnalysisError("Una imagen supera los 10MB", "VALIDATION")
+
+    // Fetch analysis history for contextual AI + weather for real climate data
+    let previousSkinType: string | null = null
+    let previousObservations: string[] = []
+    let historyContext = ""
+    let climateContext = buildClimateContext(null, null, body.climate)
+    // N3-FIX B: las MISMAS filas de la query take10 (sin consultas extra)
+    // alimentan el fingerprint del historial de la key de caché v4.
+    let historyRowsForCache: Array<{ createdAt: Date; skinType: string | null; observations: string; concerns: string | null }> = []
+    try {
+      const { db } = await import("@/lib/db")
+      const user = await db.user.findUnique({
+        where: { id: userId },
+        select: { latitude: true, longitude: true },
+      })
+
+      // Fetch last 10 analyses for richer history context
+      const pastAnalyses = await db.skinAnalysis.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+        select: { skinType: true, observations: true, concerns: true, createdAt: true },
+      })
+      historyRowsForCache = pastAnalyses
+
+      const latest = pastAnalyses[0]
+      previousSkinType = latest?.skinType || null
+      previousObservations = latest?.observations
+        ? (() => { try { return JSON.parse(latest.observations) } catch { return [] } })()
+        : []
+
+      // Build history summary from all past analyses
+      if (pastAnalyses.length > 0) {
+        const historyLines = pastAnalyses.slice(0, 5).map((a, i) => {
+          const date = a.createdAt.toISOString().split("T")[0]
+          const obs = parseObservations(a.observations)
+          const topObs = obs.list.slice(0, 2).join(", ")
+          return `[${date}] Tipo: ${a.skinType || "no determinado"}. ${a.concerns ? `Preocupaciones: ${a.concerns}.` : ""} ${topObs ? `Hallazgos: ${topObs}.` : ""}`
+        })
+        historyContext = `HISTORIAL DEL USUARIO:\n${historyLines.join("\n")}\n\nUsa este historial para dar seguimiento: si ves mejoras o empeoramientos, COMPARA y destaca los cambios. Menciona explícitamente "En tu último análisis vimos X, ahora notamos Y" y refiérete a patrones observados en el historial.`
+      }
+
+      if (user?.latitude != null && user?.longitude != null) {
+        const weather = await getWeather(user.latitude, user.longitude)
+        if (weather) {
+          climateContext = `Clima actual: ${weather.temp}°C, ${weather.description}. Humedad: ${weather.humidity}%.`
+        } else {
+          climateContext = buildClimateContext(user.latitude, user.longitude, body.climate)
+        }
+      }
+    } catch {
+      // Context enrichment is optional — skip if DB or weather API fails
+    }
+
+    // Cache check — N3-FIX C/G: key v4 por equivalencia demostrable.
+    // Todas las fotos (sin truncar) + usuario + clienta + contexto real del
+    // prompt + historial (query take10) + flujo + versiones. Sin fotos
+    // válidas → key null → MISS forzado (nunca una key reutilizable).
+    const photosBase64 = await Promise.all(
+      files.map(async (f) => Buffer.from(await f.arrayBuffer()).toString("base64"))
+    )
+    const cacheKey = buildAnalysisCacheKey({
+      flow: "main",
+      photosBase64,
+      userId,
+      clientId: body.clientId || null,
+      age: body.age,
+      concerns: body.concerns,
+      climate: body.climate,
+      routine: body.routine,
+      historyRows: historyRowsForCache,
+    })
+    const cached = cacheKey ? await getCachedAnalysis(cacheKey) : null
+    if (cached) {
+      const skinType = (cached as { skinType?: string })?.skinType || null
+      const observations = (cached as { observations?: string[] })?.observations || []
+      const recommendations = (cached as { recommendations?: string[] })?.recommendations || []
+      const routine = (cached as { routine?: { morning?: string[]; evening?: string[] } })?.routine || null
+
+      const analysis = await AnalysisRepository.create({
+        userId,
+        clientId: body.clientId || null,
+        ...(opts?.jobId ? { jobId: opts.jobId } : {}), // F3: unicidad por job también en el camino de caché
+        skinType,
+        concerns: body.concerns || null,
+        observations: buildObservations(cached as Record<string, unknown>, {
+          skinType,
+          observations,
+          recommendations,
+          routine,
+        }),
+        recommendations: JSON.stringify(recommendations),
+        routine: routine ? JSON.stringify(routine) : null,
+      })
+
+      return { analysis, result: cached }
+    }
+
+    let result: Record<string, unknown>
+    try {
+      result = await analyzeSkinWithGroq(files, {
+        age: body.age,
+        concerns: body.concerns,
+        gender: body.gender,
+        climate: climateContext,
+        routine: body.routine,
+        previousSkinType: previousSkinType,
+        previousObservations,
+        history: historyContext,
+      })
+      if (cacheKey) {
+        await setCachedAnalysis(cacheKey, result).catch((e) => logger.error("Cache analysis failed", { error: e }))
+      }
+    } catch (e) {
+      throw mapAiError(e)
+    }
+
+    // M3.5.21 §2: el resultado se PERSISTE (en el job) antes de materializar.
+    // Fuera del catch de IA: sus errores NO se remapean (mantienen DB_ERROR
+    // para que la clasificación del worker lo trate como reintentable).
+    if (opts?.onResult) {
+      try {
+        await opts.onResult(result)
+      } catch (e) {
+        throw new AnalysisError("No se pudo persistir el resultado parcial en el job.", "DB_ERROR", e)
+      }
+    }
+
+    const analysis = await materializeAnalysis(userId, body, result, { jobId: opts?.jobId })
     return { analysis, result }
   },
 

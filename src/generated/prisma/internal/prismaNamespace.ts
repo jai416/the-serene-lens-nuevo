@@ -402,6 +402,7 @@ export const ModelName = {
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
+  ServiceKey: 'ServiceKey',
   SkinAnalysis: 'SkinAnalysis',
   BlogPost: 'BlogPost',
   Product: 'Product',
@@ -474,7 +475,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "analysisJob" | "account" | "session" | "verificationToken" | "skinAnalysis" | "blogPost" | "product" | "payment" | "transferPayment" | "auditLog" | "subscription" | "purchasePack" | "usageTracking" | "feedback" | "clinic" | "affiliateClick" | "contactMessage" | "botLog" | "botKnowledge" | "botFeedback" | "cache" | "webhookEvent" | "userEvolution" | "rateLimit" | "appConfig" | "surveyFeedback" | "communityPost" | "comment" | "communityGroup" | "communityMember" | "postReaction" | "conversationState" | "skinDiary" | "challenge" | "userChallenge" | "productReview" | "groupAnalytics" | "referral" | "digitalProduct" | "digitalProductPurchase" | "dailyCheckIn" | "ingredientKB" | "client" | "telegramAuth" | "telegramLog" | "notification" | "telegramAlert" | "discountCode" | "telegramReminder" | "supportTicket" | "supportTicketResponse" | "chatMessage" | "leadMagnet" | "giftPack" | "userReminder" | "userSavedProduct" | "badge" | "userBadge" | "weatherLog" | "trend" | "trendSource"
+    modelProps: "user" | "analysisJob" | "account" | "session" | "verificationToken" | "serviceKey" | "skinAnalysis" | "blogPost" | "product" | "payment" | "transferPayment" | "auditLog" | "subscription" | "purchasePack" | "usageTracking" | "feedback" | "clinic" | "affiliateClick" | "contactMessage" | "botLog" | "botKnowledge" | "botFeedback" | "cache" | "webhookEvent" | "userEvolution" | "rateLimit" | "appConfig" | "surveyFeedback" | "communityPost" | "comment" | "communityGroup" | "communityMember" | "postReaction" | "conversationState" | "skinDiary" | "challenge" | "userChallenge" | "productReview" | "groupAnalytics" | "referral" | "digitalProduct" | "digitalProductPurchase" | "dailyCheckIn" | "ingredientKB" | "client" | "telegramAuth" | "telegramLog" | "notification" | "telegramAlert" | "discountCode" | "telegramReminder" | "supportTicket" | "supportTicketResponse" | "chatMessage" | "leadMagnet" | "giftPack" | "userReminder" | "userSavedProduct" | "badge" | "userBadge" | "weatherLog" | "trend" | "trendSource"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -845,6 +846,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.VerificationTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.VerificationTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    ServiceKey: {
+      payload: Prisma.$ServiceKeyPayload<ExtArgs>
+      fields: Prisma.ServiceKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ServiceKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ServiceKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.ServiceKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ServiceKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        findMany: {
+          args: Prisma.ServiceKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>[]
+        }
+        create: {
+          args: Prisma.ServiceKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        createMany: {
+          args: Prisma.ServiceKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ServiceKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.ServiceKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        update: {
+          args: Prisma.ServiceKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ServiceKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ServiceKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ServiceKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ServiceKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.ServiceKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateServiceKey>
+        }
+        groupBy: {
+          args: Prisma.ServiceKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ServiceKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceKeyCountAggregateOutputType> | number
         }
       }
     }
@@ -5143,10 +5218,17 @@ export const AnalysisJobScalarFieldEnum = {
   priority: 'priority',
   attempts: 'attempts',
   photos: 'photos',
+  photosHash: 'photosHash',
+  idempotencyKey: 'idempotencyKey',
+  clientId: 'clientId',
+  analysisId: 'analysisId',
   body: 'body',
   result: 'result',
   error: 'error',
   position: 'position',
+  leaseUntil: 'leaseUntil',
+  aiStartedAt: 'aiStartedAt',
+  quotaRefundedAt: 'quotaRefundedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -5191,10 +5273,29 @@ export const VerificationTokenScalarFieldEnum = {
 export type VerificationTokenScalarFieldEnum = (typeof VerificationTokenScalarFieldEnum)[keyof typeof VerificationTokenScalarFieldEnum]
 
 
+export const ServiceKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  userId: 'userId',
+  scopes: 'scopes',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type ServiceKeyScalarFieldEnum = (typeof ServiceKeyScalarFieldEnum)[keyof typeof ServiceKeyScalarFieldEnum]
+
+
 export const SkinAnalysisScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   clientId: 'clientId',
+  jobId: 'jobId',
   imageUrl: 'imageUrl',
   skinType: 'skinType',
   concerns: 'concerns',
@@ -5336,6 +5437,7 @@ export const UsageTrackingScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   type: 'type',
+  jobId: 'jobId',
   createdAt: 'createdAt'
 } as const
 
@@ -6278,6 +6380,7 @@ export type GlobalOmitConfig = {
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
   verificationToken?: Prisma.VerificationTokenOmit
+  serviceKey?: Prisma.ServiceKeyOmit
   skinAnalysis?: Prisma.SkinAnalysisOmit
   blogPost?: Prisma.BlogPostOmit
   product?: Prisma.ProductOmit

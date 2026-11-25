@@ -56,6 +56,7 @@ export const ModelName = {
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
+  ServiceKey: 'ServiceKey',
   SkinAnalysis: 'SkinAnalysis',
   BlogPost: 'BlogPost',
   Product: 'Product',
@@ -169,10 +170,17 @@ export const AnalysisJobScalarFieldEnum = {
   priority: 'priority',
   attempts: 'attempts',
   photos: 'photos',
+  photosHash: 'photosHash',
+  idempotencyKey: 'idempotencyKey',
+  clientId: 'clientId',
+  analysisId: 'analysisId',
   body: 'body',
   result: 'result',
   error: 'error',
   position: 'position',
+  leaseUntil: 'leaseUntil',
+  aiStartedAt: 'aiStartedAt',
+  quotaRefundedAt: 'quotaRefundedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -217,10 +225,29 @@ export const VerificationTokenScalarFieldEnum = {
 export type VerificationTokenScalarFieldEnum = (typeof VerificationTokenScalarFieldEnum)[keyof typeof VerificationTokenScalarFieldEnum]
 
 
+export const ServiceKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  userId: 'userId',
+  scopes: 'scopes',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type ServiceKeyScalarFieldEnum = (typeof ServiceKeyScalarFieldEnum)[keyof typeof ServiceKeyScalarFieldEnum]
+
+
 export const SkinAnalysisScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   clientId: 'clientId',
+  jobId: 'jobId',
   imageUrl: 'imageUrl',
   skinType: 'skinType',
   concerns: 'concerns',
@@ -362,6 +389,7 @@ export const UsageTrackingScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   type: 'type',
+  jobId: 'jobId',
   createdAt: 'createdAt'
 } as const
 

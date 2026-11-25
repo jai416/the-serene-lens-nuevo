@@ -38,11 +38,13 @@ export const AnalysisRepository = {
     observations: string
     recommendations: string
     routine?: string | null
+    jobId?: string | null // M3.5.21 F3: unicidad por job (evita SkinAnalysis duplicados)
   }) {
     return db.skinAnalysis.create({
       data: {
         user: { connect: { id: data.userId } },
         ...(data.clientId ? { client: { connect: { id: data.clientId } } } : {}),
+        ...(data.jobId ? { jobId: data.jobId } : {}),
         skinType: data.skinType,
         concerns: data.concerns,
         observations: data.observations,

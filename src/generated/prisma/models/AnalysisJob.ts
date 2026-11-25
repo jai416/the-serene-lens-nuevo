@@ -45,10 +45,17 @@ export type AnalysisJobMinAggregateOutputType = {
   priority: number | null
   attempts: number | null
   photos: string | null
+  photosHash: string | null
+  idempotencyKey: string | null
+  clientId: string | null
+  analysisId: string | null
   body: string | null
   result: string | null
   error: string | null
   position: number | null
+  leaseUntil: Date | null
+  aiStartedAt: Date | null
+  quotaRefundedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,10 +67,17 @@ export type AnalysisJobMaxAggregateOutputType = {
   priority: number | null
   attempts: number | null
   photos: string | null
+  photosHash: string | null
+  idempotencyKey: string | null
+  clientId: string | null
+  analysisId: string | null
   body: string | null
   result: string | null
   error: string | null
   position: number | null
+  leaseUntil: Date | null
+  aiStartedAt: Date | null
+  quotaRefundedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -75,10 +89,17 @@ export type AnalysisJobCountAggregateOutputType = {
   priority: number
   attempts: number
   photos: number
+  photosHash: number
+  idempotencyKey: number
+  clientId: number
+  analysisId: number
   body: number
   result: number
   error: number
   position: number
+  leaseUntil: number
+  aiStartedAt: number
+  quotaRefundedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -104,10 +125,17 @@ export type AnalysisJobMinAggregateInputType = {
   priority?: true
   attempts?: true
   photos?: true
+  photosHash?: true
+  idempotencyKey?: true
+  clientId?: true
+  analysisId?: true
   body?: true
   result?: true
   error?: true
   position?: true
+  leaseUntil?: true
+  aiStartedAt?: true
+  quotaRefundedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -119,10 +147,17 @@ export type AnalysisJobMaxAggregateInputType = {
   priority?: true
   attempts?: true
   photos?: true
+  photosHash?: true
+  idempotencyKey?: true
+  clientId?: true
+  analysisId?: true
   body?: true
   result?: true
   error?: true
   position?: true
+  leaseUntil?: true
+  aiStartedAt?: true
+  quotaRefundedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -134,10 +169,17 @@ export type AnalysisJobCountAggregateInputType = {
   priority?: true
   attempts?: true
   photos?: true
+  photosHash?: true
+  idempotencyKey?: true
+  clientId?: true
+  analysisId?: true
   body?: true
   result?: true
   error?: true
   position?: true
+  leaseUntil?: true
+  aiStartedAt?: true
+  quotaRefundedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -236,10 +278,17 @@ export type AnalysisJobGroupByOutputType = {
   priority: number
   attempts: number
   photos: string
+  photosHash: string | null
+  idempotencyKey: string | null
+  clientId: string | null
+  analysisId: string | null
   body: string | null
   result: string | null
   error: string | null
   position: number
+  leaseUntil: Date | null
+  aiStartedAt: Date | null
+  quotaRefundedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: AnalysisJobCountAggregateOutputType | null
@@ -274,10 +323,17 @@ export type AnalysisJobWhereInput = {
   priority?: Prisma.IntFilter<"AnalysisJob"> | number
   attempts?: Prisma.IntFilter<"AnalysisJob"> | number
   photos?: Prisma.StringFilter<"AnalysisJob"> | string
+  photosHash?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  clientId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  analysisId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   body?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   result?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   error?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   position?: Prisma.IntFilter<"AnalysisJob"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  aiStartedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  quotaRefundedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -290,10 +346,17 @@ export type AnalysisJobOrderByWithRelationInput = {
   priority?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   photos?: Prisma.SortOrder
+  photosHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  analysisId?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotaRefundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -301,6 +364,7 @@ export type AnalysisJobOrderByWithRelationInput = {
 
 export type AnalysisJobWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  userId_idempotencyKey?: Prisma.AnalysisJobUserIdIdempotencyKeyCompoundUniqueInput
   AND?: Prisma.AnalysisJobWhereInput | Prisma.AnalysisJobWhereInput[]
   OR?: Prisma.AnalysisJobWhereInput[]
   NOT?: Prisma.AnalysisJobWhereInput | Prisma.AnalysisJobWhereInput[]
@@ -309,14 +373,21 @@ export type AnalysisJobWhereUniqueInput = Prisma.AtLeast<{
   priority?: Prisma.IntFilter<"AnalysisJob"> | number
   attempts?: Prisma.IntFilter<"AnalysisJob"> | number
   photos?: Prisma.StringFilter<"AnalysisJob"> | string
+  photosHash?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  clientId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  analysisId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   body?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   result?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   error?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   position?: Prisma.IntFilter<"AnalysisJob"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  aiStartedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  quotaRefundedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "userId_idempotencyKey">
 
 export type AnalysisJobOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -325,10 +396,17 @@ export type AnalysisJobOrderByWithAggregationInput = {
   priority?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   photos?: Prisma.SortOrder
+  photosHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  analysisId?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrderInput | Prisma.SortOrder
   result?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotaRefundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AnalysisJobCountOrderByAggregateInput
@@ -348,10 +426,17 @@ export type AnalysisJobScalarWhereWithAggregatesInput = {
   priority?: Prisma.IntWithAggregatesFilter<"AnalysisJob"> | number
   attempts?: Prisma.IntWithAggregatesFilter<"AnalysisJob"> | number
   photos?: Prisma.StringWithAggregatesFilter<"AnalysisJob"> | string
+  photosHash?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
+  clientId?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
+  analysisId?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
   body?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
   result?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
   error?: Prisma.StringNullableWithAggregatesFilter<"AnalysisJob"> | string | null
   position?: Prisma.IntWithAggregatesFilter<"AnalysisJob"> | number
+  leaseUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"AnalysisJob"> | Date | string | null
+  aiStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AnalysisJob"> | Date | string | null
+  quotaRefundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AnalysisJob"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AnalysisJob"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AnalysisJob"> | Date | string
 }
@@ -362,10 +447,17 @@ export type AnalysisJobCreateInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutAnalysisJobsInput
@@ -378,10 +470,17 @@ export type AnalysisJobUncheckedCreateInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -392,10 +491,17 @@ export type AnalysisJobUpdateInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutAnalysisJobsNestedInput
@@ -408,10 +514,17 @@ export type AnalysisJobUncheckedUpdateInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -423,10 +536,17 @@ export type AnalysisJobCreateManyInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -437,10 +557,17 @@ export type AnalysisJobUpdateManyMutationInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -452,10 +579,17 @@ export type AnalysisJobUncheckedUpdateManyInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -470,6 +604,11 @@ export type AnalysisJobOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type AnalysisJobUserIdIdempotencyKeyCompoundUniqueInput = {
+  userId: string
+  idempotencyKey: string
+}
+
 export type AnalysisJobCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -477,10 +616,17 @@ export type AnalysisJobCountOrderByAggregateInput = {
   priority?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   photos?: Prisma.SortOrder
+  photosHash?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
+  analysisId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   result?: Prisma.SortOrder
   error?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
+  aiStartedAt?: Prisma.SortOrder
+  quotaRefundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -498,10 +644,17 @@ export type AnalysisJobMaxOrderByAggregateInput = {
   priority?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   photos?: Prisma.SortOrder
+  photosHash?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
+  analysisId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   result?: Prisma.SortOrder
   error?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
+  aiStartedAt?: Prisma.SortOrder
+  quotaRefundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -513,10 +666,17 @@ export type AnalysisJobMinOrderByAggregateInput = {
   priority?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   photos?: Prisma.SortOrder
+  photosHash?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
+  analysisId?: Prisma.SortOrder
   body?: Prisma.SortOrder
   result?: Prisma.SortOrder
   error?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  leaseUntil?: Prisma.SortOrder
+  aiStartedAt?: Prisma.SortOrder
+  quotaRefundedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -575,10 +735,17 @@ export type AnalysisJobCreateWithoutUserInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -589,10 +756,17 @@ export type AnalysisJobUncheckedCreateWithoutUserInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -633,10 +807,17 @@ export type AnalysisJobScalarWhereInput = {
   priority?: Prisma.IntFilter<"AnalysisJob"> | number
   attempts?: Prisma.IntFilter<"AnalysisJob"> | number
   photos?: Prisma.StringFilter<"AnalysisJob"> | string
+  photosHash?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  clientId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
+  analysisId?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   body?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   result?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   error?: Prisma.StringNullableFilter<"AnalysisJob"> | string | null
   position?: Prisma.IntFilter<"AnalysisJob"> | number
+  leaseUntil?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  aiStartedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
+  quotaRefundedAt?: Prisma.DateTimeNullableFilter<"AnalysisJob"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AnalysisJob"> | Date | string
 }
@@ -647,10 +828,17 @@ export type AnalysisJobCreateManyUserInput = {
   priority?: number
   attempts?: number
   photos?: string
+  photosHash?: string | null
+  idempotencyKey?: string | null
+  clientId?: string | null
+  analysisId?: string | null
   body?: string | null
   result?: string | null
   error?: string | null
   position?: number
+  leaseUntil?: Date | string | null
+  aiStartedAt?: Date | string | null
+  quotaRefundedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -661,10 +849,17 @@ export type AnalysisJobUpdateWithoutUserInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,10 +870,17 @@ export type AnalysisJobUncheckedUpdateWithoutUserInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -689,10 +891,17 @@ export type AnalysisJobUncheckedUpdateManyWithoutUserInput = {
   priority?: Prisma.IntFieldUpdateOperationsInput | number
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   photos?: Prisma.StringFieldUpdateOperationsInput | string
+  photosHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analysisId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quotaRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -706,10 +915,17 @@ export type AnalysisJobSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   priority?: boolean
   attempts?: boolean
   photos?: boolean
+  photosHash?: boolean
+  idempotencyKey?: boolean
+  clientId?: boolean
+  analysisId?: boolean
   body?: boolean
   result?: boolean
   error?: boolean
   position?: boolean
+  leaseUntil?: boolean
+  aiStartedAt?: boolean
+  quotaRefundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -722,10 +938,17 @@ export type AnalysisJobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   priority?: boolean
   attempts?: boolean
   photos?: boolean
+  photosHash?: boolean
+  idempotencyKey?: boolean
+  clientId?: boolean
+  analysisId?: boolean
   body?: boolean
   result?: boolean
   error?: boolean
   position?: boolean
+  leaseUntil?: boolean
+  aiStartedAt?: boolean
+  quotaRefundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -738,10 +961,17 @@ export type AnalysisJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   priority?: boolean
   attempts?: boolean
   photos?: boolean
+  photosHash?: boolean
+  idempotencyKey?: boolean
+  clientId?: boolean
+  analysisId?: boolean
   body?: boolean
   result?: boolean
   error?: boolean
   position?: boolean
+  leaseUntil?: boolean
+  aiStartedAt?: boolean
+  quotaRefundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -754,15 +984,22 @@ export type AnalysisJobSelectScalar = {
   priority?: boolean
   attempts?: boolean
   photos?: boolean
+  photosHash?: boolean
+  idempotencyKey?: boolean
+  clientId?: boolean
+  analysisId?: boolean
   body?: boolean
   result?: boolean
   error?: boolean
   position?: boolean
+  leaseUntil?: boolean
+  aiStartedAt?: boolean
+  quotaRefundedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AnalysisJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "status" | "priority" | "attempts" | "photos" | "body" | "result" | "error" | "position" | "createdAt" | "updatedAt", ExtArgs["result"]["analysisJob"]>
+export type AnalysisJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "status" | "priority" | "attempts" | "photos" | "photosHash" | "idempotencyKey" | "clientId" | "analysisId" | "body" | "result" | "error" | "position" | "leaseUntil" | "aiStartedAt" | "quotaRefundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["analysisJob"]>
 export type AnalysisJobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -785,10 +1022,17 @@ export type $AnalysisJobPayload<ExtArgs extends runtime.Types.Extensions.Interna
     priority: number
     attempts: number
     photos: string
+    photosHash: string | null
+    idempotencyKey: string | null
+    clientId: string | null
+    analysisId: string | null
     body: string | null
     result: string | null
     error: string | null
     position: number
+    leaseUntil: Date | null
+    aiStartedAt: Date | null
+    quotaRefundedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["analysisJob"]>
@@ -1221,10 +1465,17 @@ export interface AnalysisJobFieldRefs {
   readonly priority: Prisma.FieldRef<"AnalysisJob", 'Int'>
   readonly attempts: Prisma.FieldRef<"AnalysisJob", 'Int'>
   readonly photos: Prisma.FieldRef<"AnalysisJob", 'String'>
+  readonly photosHash: Prisma.FieldRef<"AnalysisJob", 'String'>
+  readonly idempotencyKey: Prisma.FieldRef<"AnalysisJob", 'String'>
+  readonly clientId: Prisma.FieldRef<"AnalysisJob", 'String'>
+  readonly analysisId: Prisma.FieldRef<"AnalysisJob", 'String'>
   readonly body: Prisma.FieldRef<"AnalysisJob", 'String'>
   readonly result: Prisma.FieldRef<"AnalysisJob", 'String'>
   readonly error: Prisma.FieldRef<"AnalysisJob", 'String'>
   readonly position: Prisma.FieldRef<"AnalysisJob", 'Int'>
+  readonly leaseUntil: Prisma.FieldRef<"AnalysisJob", 'DateTime'>
+  readonly aiStartedAt: Prisma.FieldRef<"AnalysisJob", 'DateTime'>
+  readonly quotaRefundedAt: Prisma.FieldRef<"AnalysisJob", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AnalysisJob", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AnalysisJob", 'DateTime'>
 }

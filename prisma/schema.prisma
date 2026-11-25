@@ -61,6 +61,7 @@ model User {
   validatedTransfers TransferPayment[] @relation("TransferValidator")
   activatedTransfers TransferPayment[] @relation("TransferActivator")
   auditLogs         AuditLog[]
+  serviceKeys       ServiceKey[]
   notifications     Notification[]
   supportTickets    SupportTicket[]
   ticketResponses   SupportTicketResponse[]
@@ -86,22 +87,32 @@ model User {
 }
 
 model AnalysisJob {
-  id        String   @id @default(cuid())
-  userId    String
-  status    String   @default("PENDING")
-  priority  Int      @default(0)
-  attempts  Int      @default(0)
-  photos    String   @default("[]") // JSON array of base64
-  body      String?  // JSON with concerns, age, gender, etc
+  id              String    @id @default(cuid())
+  userId          String
+  status          String    @default("PENDING")
+  priority        Int       @default(0)
+  attempts        Int       @default(0)
+  photos          String    @default("[]") // JSON array of base64
+  photosHash      String?   // M3.5.21: sha256 del contenido (dedupe por operación lógica)
+  idempotencyKey  String?   // M3.5.21: clave del cliente (misma clave+usuario → mismo job)
+  clientId        String?   // M3.5.21: vinculación a clienta (se perdía en la rama encolada)
+  analysisId      String?   // M3.5.21: SkinAnalysis materializado desde este job
+  body            String?  // JSON with concerns, age, gender, etc
   result    String?  // JSON result from Groq
   error     String?
-  position  Int      @default(0)
+  position  Int       @default(0)
+  leaseUntil      DateTime? // M3.5.21: lease del worker (recuperación por lease, NO por antigüedad)
+  aiStartedAt     DateTime? // M3.5.21: la IA llegó a iniciarse (incertidumbre → sin reintento ciego)
+  quotaRefundedAt DateTime? // M3.5.21: reembolso de cuota idempotente (una sola vez)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, idempotencyKey])
   @@index([status, createdAt])
+  @@index([status, leaseUntil])
+  @@index([userId, photosHash])
   @@index([userId])
 }
 
@@ -141,10 +152,37 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+// M3.5.21-G1 (blueprint OPS-4) — ServiceKey: credenciales independientes por consumidor.
+// Identidad propietaria SIEMPRE `userId` (nunca campos elegidos por el cliente: sin T1).
+// Clave completa formato gsk_v1_<prefix12hex>_<secret64hex> — NUNCA se almacena;
+// en keyHash solo se guarda el formato futuro "salt:hex" (sha256 de alta entropía).
+// createdBy sin relación: auditoría ligera por campo (las acciones se registran en AuditLog).
+model ServiceKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyPrefix  String    @unique
+  keyHash    String
+  userId     String
+  scopes     String    @default("analyze:read,analyze:write")
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([revokedAt])
+  @@index([createdAt])
+}
+
 model SkinAnalysis {
   id              String   @id @default(cuid())
   userId          String?
   clientId        String?
+  jobId           String?  @unique // M3.5.21 F3:1 análisis por job (evita duplicados por carrera; NULL = flujos sin job)
   imageUrl        String?
   skinType        String?
   concerns        String?
@@ -325,11 +363,13 @@ model UsageTracking {
   id        String   @id @default(cuid())
   userId    String
   type      String
+  jobId     String?  // M3.5.21: cargo vinculado al job (reembolso idempotente por job)
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([jobId])
 }
 
 model Feedback {

@@ -7,7 +7,7 @@ import { validateCsrf } from "@/lib/csrf-middleware"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { checkAndDeductUsage } from "@/lib/usage"
 import { analyzeSkinWithGroq } from "@/lib/groq"
-import { getCachedAnalysis, setCachedAnalysis } from "@/lib/analysis-cache"
+import { buildAnalysisCacheKey, getCachedAnalysis, setCachedAnalysis } from "@/lib/analysis-cache"
 import { NextRequest } from "next/server"
 import { logger } from "@/lib/logger"
 import { getClientIp } from "@/lib/client-ip"
@@ -35,7 +35,6 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData()
     const files = formData.getAll("photos") as File[]
     const concerns = formData.get("concerns") as string || ""
-    const age = formData.get("age") as string || ""
 
     if (files.length === 0) {
       stream.sendError("No se recibieron fotos")
@@ -44,16 +43,22 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // Cache check
-    const cacheKeyFiles = files.slice(0, 2)
-    const cacheKeyBase64 = (await Promise.all(
-      cacheKeyFiles.map(async (f) => {
-        const buf = Buffer.from(await f.arrayBuffer())
-        return buf.toString("base64").slice(0, 200)
-      })
-    )).join("|")
-
-    const cached = await getCachedAnalysis([cacheKeyBase64], concerns || undefined, age || undefined)
+    // Cache check — N3-FIX C/H: namespace independiente (`flow:stream`) con
+    // TODAS las fotos y usuario/clientId hasheados. El prompt de Stream es
+    // `analyzeSkinWithGroq(files)` SIN contexto → age/concerns/climate/
+    // routine/history NO se pasan al builder (además el builder los
+    // enmascara para flow=stream): ningún cambio en ellos puede producir
+    // misses artificiales, y Main jamás consume estas entradas.
+    const photosBase64 = await Promise.all(
+      files.map(async (f) => Buffer.from(await f.arrayBuffer()).toString("base64"))
+    )
+    const cacheKey = buildAnalysisCacheKey({
+      flow: "stream",
+      photosBase64,
+      userId: session.user.id,
+      clientId: null, // Stream no trabaja por clienta (sin clientId en su contrato)
+    })
+    const cached = cacheKey ? await getCachedAnalysis(cacheKey) : null
     if (cached) {
       stream.sendProgress("saving", "Usando análisis en caché...")
       const analysis = await db.skinAnalysis.create({
@@ -79,7 +84,9 @@ export async function POST(req: NextRequest) {
     stream.sendProgress("analyzing-texture", "Analizando textura de la piel...")
 
     const result = await analyzeSkinWithGroq(files)
-    await setCachedAnalysis([cacheKeyBase64], concerns || undefined, age || undefined, result).catch((e) => logger.error("Cache analysis failed", { error: e }))
+    if (cacheKey) {
+      await setCachedAnalysis(cacheKey, result).catch((e) => logger.error("Cache analysis failed", { error: e }))
+    }
 
     stream.sendProgress("saving", "Guardando resultados...")
 

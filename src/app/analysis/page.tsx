@@ -17,10 +17,19 @@ import { validatePhoto } from "@/lib/photo-quality"
 import { getPhotoSteps } from "@/lib/photo-steps"
 import { apiFetch } from "@/lib/csrf-client"
 import { trackAnalysisStarted, trackAnalysisPhotoUploaded, trackAnalysisAbandoned, trackGuestAnalysisDone } from "@/lib/tracking"
+import { payloadSignature, nextIdemKey, restartIdemKey } from "@/lib/analysis-idempotency"
 import Link from "next/link"
 import { errMessage } from "@/lib/api-response"
 const photoSteps = getPhotoSteps()
 const STORAGE_KEY = "tsl_analysis_draft"
+
+/** Clave idempotente POR INTENTO (formato aceptado por el servidor: [A-Za-z0-9_-]{16,64}). */
+function makeIdemKey(): string {
+  try {
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
+  } catch { /* sin crypto */ }
+  return `${Date.now().toString(36)}${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`
+}
 
 const STEPS = [
   { id: "consent", label: "Consentimiento" },
@@ -73,6 +82,17 @@ export default function AnalysisPage() {
   const hasTrackedStart = useRef(false)
   const abandonTracked = useRef(false)
 
+  //── M3.5.21: idempotencia y recuperación de trabajos ──
+  const idemKeyRef = useRef<string>(makeIdemKey())
+  const [activeJobId, setActiveJobId] = useState<string | null>(null)
+  const [pollMessage, setPollMessage] = useState<string | null>(null)
+  const pollStartedAt = useRef<number>(0)
+  // F8 — firma del último payload enviado: la clave solo cambia si el payload
+  // cambia (reintento idéntico = MISMA clave = mismo job en el servidor).
+  const lastSigRef = useRef<string | null>(null)
+  // F8 — el usuario ya empezó un flujo nuevo → el restore NO lo secuestra.
+  const userStartedRef = useRef(false)
+
   const stepIndex = STEPS.findIndex((s) => s.id === step)
   const currentStep = step
 
@@ -93,6 +113,7 @@ export default function AnalysisPage() {
   }
 
   const handlePhoto = useCallback(async (slotId: string, file: File) => {
+    userStartedRef.current = true // F8: el flujo es del usuario; el restore no interviene
     if (!file.type.startsWith("image/")) { setError("Por favor selecciona una imagen válida"); return }
     if (file.size > 10 * 1024 * 1024) { setError("La imagen no debe superar los 10MB"); return }
     setError("")
@@ -143,6 +164,117 @@ export default function AnalysisPage() {
     return () => clearTimeout(timeout)
   }, [consentAccepted, age, gender, climate, concerns, routine])
 
+  // F8 — cualquier campo materialmente relevante cambió = operación lógica
+  // distinta → clave nueva; si NADA cambió, la clave se CONSERVA (el
+  // reintento idéntico devuelve el mismo job en el servidor).
+  const signatureInput = () => ({
+    photoSlots: photoSteps.map((s) => {
+      const f = photos[s.id]?.file
+      return f ? { name: f.name, size: f.size, lastModified: f.lastModified } : null
+    }),
+    age, gender, climate, concerns, routine,
+  })
+  useEffect(() => {
+    const sig = payloadSignature(signatureInput())
+    if (lastSigRef.current !== null) {
+      idemKeyRef.current = nextIdemKey(idemKeyRef.current, lastSigRef.current, sig, makeIdemKey)
+    }
+    lastSigRef.current = sig
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photos, age, gender, climate, concerns, routine])
+
+  //── M3.5.21 — Recuperación tras recargar/reabrir (GET /api/analyze/active) ──
+  // F8 — NUNCA secuestra un flujo nuevo: si el usuario ya subió fotos o
+  // envió un análisis, el restore de un job reciente se descarta.
+  useEffect(() => {
+    if (status !== "authenticated") return
+    if (userStartedRef.current) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await apiFetch("/api/analyze/active")
+        if (!res.ok) return
+        const d = await res.json()
+        const job = d?.data ?? d
+        if (cancelled || userStartedRef.current || !job?.jobId) return
+        if (job.status === "COMPLETED" && job.analysisId) {
+          router.push(`/analysis/results/${job.analysisId}`)
+          return
+        }
+        if (job.status === "FAILED") {
+          idemKeyRef.current = restartIdemKey(makeIdemKey) // fallo previo = nuevo intento
+          setError(job.error || "El análisis anterior falló. Puedes intentarlo de nuevo.")
+          return
+        }
+        if (job.status === "PENDING" || job.status === "PROCESSING") {
+          setActiveJobId(String(job.jobId))
+          setIsAnalyzing(true)
+          setPollMessage("Retomando tu análisis en curso…")
+        }
+      } catch { /* sin conexión: la página sigue siendo usable */ }
+    })()
+    return () => { cancelled = true }
+  }, [status, router])
+
+  //── M3.5.21 — Polling del trabajo (la desconexión del navegador NUNCA cancela el job) ──
+  useEffect(() => {
+    if (!activeJobId) return
+    pollStartedAt.current = Date.now()
+    let stopped = false
+    const tick = async () => {
+      if (stopped) return
+      if (Date.now() - pollStartedAt.current > 10 * 60 * 1000) {
+        stopped = true
+        setIsAnalyzing(false)
+        setPollMessage(null)
+        setActiveJobId(null)
+        setError("Tu análisis sigue en el servidor. Revisa tu historial en unos minutos; no hace falta reintentar.")
+        return
+      }
+      try {
+        const res = await apiFetch(`/api/analyze/queue-status?jobId=${encodeURIComponent(activeJobId)}`)
+        if (!res.ok) {
+          stopped = true
+          const d = await res.json().catch(() => null)
+          setIsAnalyzing(false)
+          setPollMessage(null)
+          setActiveJobId(null)
+          setError(errMessage(d, "No se pudo consultar el estado del análisis"))
+          return
+        }
+        const d = await res.json()
+        const st = d?.data ?? d
+        if (st.status === "PENDING" || st.status === "QUEUED") {
+          setPollMessage(st.position > 1 ? `En cola (posición ${st.position})…` : "Preparando tu análisis…")
+        } else if (st.status === "PROCESSING") {
+          setPollMessage("Analizando tu piel…")
+        } else if (st.status === "COMPLETED") {
+          if (st.analysisId) {
+            stopped = true
+            clearDraft()
+            setActiveJobId(null)
+            setPollMessage(null)
+            setIsAnalyzing(false)
+            router.push(`/analysis/results/${st.analysisId}`)
+          }
+          // sin analysisId aún: materializando → el siguiente tick lo resuelve
+        } else if (st.status === "FAILED") {
+          stopped = true
+          setIsAnalyzing(false)
+          setPollMessage(null)
+          setActiveJobId(null)
+          idemKeyRef.current = restartIdemKey(makeIdemKey) // fallo terminal = nuevo intento
+          setError(st.error || "El análisis falló. Puedes intentarlo de nuevo.")
+        }
+      } catch {
+        // Caída temporal de red: el job vive en el servidor y el siguiente tick reintenta
+      }
+    }
+    const iv = setInterval(tick, 2500)
+    void tick()
+    return () => { stopped = true; clearInterval(iv) }
+  }, [activeJobId, router])
+
   const removePhoto = (slotId: string) => setPhotos((prev) => ({ ...prev, [slotId]: { file: null, preview: null } }))
 
   const requiredPhotosDone = photoSteps.length === 2
@@ -152,6 +284,7 @@ export default function AnalysisPage() {
 
   const handleAnalyze = async () => {
     if (!requiredPhotosDone) return
+    userStartedRef.current = true // F8: un envío propio anula cualquier restore pendiente
     setIsAnalyzing(true)
     if (!hasTrackedStart.current) { hasTrackedStart.current = true; trackAnalysisStarted() }
 
@@ -162,14 +295,24 @@ export default function AnalysisPage() {
 
     try {
       const res = await apiFetch("/api/analyze", {
-        method: "POST", body: formData })
-      if (!res.ok) { const d = await res.json(); throw new Error(errMessage(d, "Error al analizar")) }
+        method: "POST",
+        headers: { "Idempotency-Key": idemKeyRef.current },
+        body: formData })
+      if (!res.ok) {
+        const d = await res.json().catch(() => null)
+        // F8 —409 = el servidor detectó otra operación bajo ESTA clave:
+        // reinicio intencional con clave nueva. Cualquier otro error NO
+        // renueva la clave: un reintento con el mismo payload debe devolver
+        // el MISMO job (si el servidor ya lo creó, no se duplica).
+        if (res.status === 409) idemKeyRef.current = restartIdemKey(makeIdemKey)
+        throw new Error(errMessage(d, "Error al analizar"))
+      }
       const payload = await res.json()
       // ok() envuelve en { success, data: {...} }; las respuestas raw (ej: cola 202) van directo
       const data = payload?.data ?? payload
-      clearDraft()
       if (data.guest) {
         // Invitado: el resultado se muestra aquí (no se guardó en la cuenta)
+        clearDraft()
         setGuestResult(data.result)
         setIsAnalyzing(false)
         // Embudo: registra que este navegador ya hizo un análisis como invitado
@@ -178,17 +321,32 @@ export default function AnalysisPage() {
         try { localStorage.setItem("tsl_guest_analysis_done", "1") } catch {}
         return
       }
-      if (payload?.status === "QUEUED") {
-        setError(payload.message || "El análisis está en cola. Se procesará automáticamente en unos minutos.")
-        setIsAnalyzing(false)
+      if (data.jobId) {
+        // M3.5.21: trabajo persistente e idempotente → polling con la MISMA clave
+        // (un reenvío con la misma clave devuelve este mismo job: sin doble IA).
+        // F8: el borrador NO se borra aquí — se limpia al COMPLETED (o si el
+        // usuario empieza otro flujo), para no perder datos si el job falla.
+        setActiveJobId(String(data.jobId))
+        setError("")
+        setPollMessage(
+          data.status === "QUEUED" || data.position > 1
+            ? `En cola (posición ${data.position})…`
+            : "Preparando tu análisis…"
+        )
         return
       }
       if (data.analysis?.id) {
+        // Compatibilidad: respuesta síncrona legacy
+        clearDraft()
         router.push(`/analysis/results/${data.analysis.id}`)
       } else {
         throw new Error("Respuesta inesperada del servidor. Intenta de nuevo.")
       }
     } catch (e: any) {
+      // F8 — la clave NO se renueva aquí: si el request llegó al servidor y la
+      // respuesta se perdió, el reintento con la MISMA clave reutiliza el job
+      // (sin doble IA ni doble cargo). La firma del payload solo regenera la
+      // clave cuando los datos cambian (efecto de firma) o en409/fallo terminal.
       setError(e.message || "Error al analizar las imágenes")
       setIsAnalyzing(false)
     }
@@ -278,6 +436,11 @@ export default function AnalysisPage() {
           </div>
         )}
 
+        {isAnalyzing && pollMessage && (
+          <div className="mb-4 p-3 rounded-xl bg-[#E2ECE0] border border-[#88B078] text-center text-sm text-[#1A1A1A]">
+            {pollMessage}
+          </div>
+        )}
         {!isAnalyzing ? (
           <div className="space-y-6">
             {/* ─── STEP 1: Consentimiento ─── */}
