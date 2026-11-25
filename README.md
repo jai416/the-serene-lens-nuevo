@@ -71,8 +71,12 @@ Observación cosmética de tu piel con inteligencia artificial.
 ```bash
 npm run dev              # Desarrollo
 npm run build            # Build producción (~10 min)
-npm test                 # Tests (Vitest, 244 tests, 27 archivos)
+npm test                 # Tests UNITARIOS (Vitest; ficheros *.test.ts — resultados por fase en docs/M3.5.21-CLOSURE.md)
 npm run type-check       # tsc --noEmit
+npm run lint             # ESLint
+# Tests de INTEGRACIÓN PostgreSQL (*.itest.ts, NO incluidos en `npm test`).
+# Requiere DATABASE_URL apuntando a una base aislada; el harness aborta si no coincide:
+#   npx vitest run --config vitest.integration.config.ts --fileParallelism=false
 npm run seed             # Seed principal (productos, challenges, digital products)
 npm run seed:guides      # Seed guías digitales (64 guías con SVGs/PDFs)
 npm run seed:community   # Seed comunidades (6 grupos, 8 insignias)
@@ -138,6 +142,18 @@ Ver `CRON-SETUP.md` para configuración detallada. Todos requieren header `Autho
 | `DOC-validator.md` | Rol VALIDADOR: validación de pagos por Transfermóvil |
 | `DOC-payments.md` | Pasarelas, planes, packs y solución de problemas |
 | `CRON-SETUP.md` | Configuración de los cron jobs en cron-job.org |
+| `docs/QUEUE-WORKER.md` | Worker interno de la cola durable: ciclo de vida, coberturas y límites |
+| `docs/API-ANALYZE.md` | Contrato asíncrono de `POST /api/analyze` (202+jobId), estado y compatibilidad |
+| `docs/SERVICE-KEY.md` | ServiceKey: formato, scopes, matriz de permisos, integración en las3 rutas y administración |
+| `docs/M3.5.21-CLOSURE.md` | Consolidación M3.5.21: arquitectura, fases, resultados, estado Git/Prisma y pendientes |
+| `docs/MANUAL-QA.md` | Checklist de QA manual de interfaz para staging (preparada, no ejecutada) |
+| `docs/BACKUP-RESTORE.md` | Procedimiento de backup, verificación de integridad y restauración aislada |
+| `docs/PRODUCTION-MIGRATION.md` | Runbook de migración de esquema a producción (preparado, no ejecutado) |
+| `docs/M3.5.21-FINAL-REPORT.md` | Informe final A–Q de M3.5.21-FINAL-CLOSE (estado, plan de commits, veredicto) |
+| `docs/MANUAL-QA.md` | Checklist de QA manual para staging (preparada, no ejecutada) |
+| `docs/BACKUP-RESTORE.md` | Procedimiento de backup/verificación/restauración en instancia aislada (preparado, no ejecutado) |
+| `docs/PRODUCTION-MIGRATION.md` | Runbook de migración de esquema a producción (preparado; producción NO verificada) |
+| `docs/M3.5.21-FINAL-REPORT.md` | Informe final A–Q de M3.5.21-FINAL-CLOSE: estado, planes y veredicto |
 
 ## Licencia
 

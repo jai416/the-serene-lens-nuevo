@@ -29,7 +29,7 @@ Authorization: Bearer $CRON_SECRET        (o header x-cron-secret)
 | Reintentos | habilitados (3) — el endpoint es idempotente (upsert por slug) |
 
 ⚠️ El job **no está creado todavía**: hazlo tras aplicar la migración de M1
-(ver abajo). Ver `docs/CRON-SETUP.md` para el patrón con la API de cron-job.org.
+(ver abajo). Ver `CRON-SETUP.md` para el patrón con la API de cron-job.org.
 
 ## Fuentes (allowlist anti-SSRF)
 
