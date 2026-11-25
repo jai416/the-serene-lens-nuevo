@@ -32,6 +32,9 @@ Thumbs.db
 dist/
 build/
 
+# Editorial artifact custody (M3.5.15 — local persistent storage, never committed)
+data/
+
 # Role documentation (local only, not committed)
 DOC-admin.md
 DOC-validator.md
