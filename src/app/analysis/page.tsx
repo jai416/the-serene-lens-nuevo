@@ -292,6 +292,9 @@ export default function AnalysisPage() {
     Object.entries(photos).forEach(([id, p]) => { if (p.file) formData.append("photos", p.file) })
     formData.append("age", age); formData.append("gender", gender)
     formData.append("climate", climate); formData.append("concerns", concerns); formData.append("routine", routine)
+    // FASE A — el consentimiento aceptado en el paso inicial viaja al
+    // servidor, que lo valida (defensa en profundidad).
+    formData.append("consentAccepted", String(consentAccepted))
 
     try {
       const res = await apiFetch("/api/analyze", {
@@ -479,7 +482,7 @@ export default function AnalysisPage() {
                     style={{ accentColor: "#88B078", borderColor: "#E8E8E8" }}
                   />
                   <span className="text-sm" style={{ color: "#666666" }}>
-                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis fotos por IA según la{" "}
+                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis fotos por IA (Google Gemini) según la{" "}
                     <Link href="/privacy" className="underline hover:text-[#88B078]">Política de Privacidad</Link>.
                   </span>
                 </label>

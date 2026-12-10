@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-6">
           Política de <span className="gradient-text">Privacidad</span>
         </h1>
-        <p className="text-sm text-[#666666] mb-8">Última actualización: julio 2026</p>
+        <p className="text-sm text-[#666666] mb-8">Última actualización: diciembre 2026</p>
 
         <div className="space-y-6 text-sm text-[#666666] leading-relaxed">
           <section>
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
             </ul>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Información de pago:</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li>Los pagos se procesan a través de PayPal o Transfermóvil</li>
+              <li>Los pagos se procesan a través de Transfermóvil (Cuba) y, para pagos internacionales, QvaPay; el pago con PayPal está deshabilitado actualmente</li>
               <li>NO almacenamos números de tarjeta de crédito ni datos bancarios</li>
               <li>Solo conservamos el registro de la transacción (monto, fecha, plan)</li>
             </ul>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">2. Cómo usamos tu información</h2>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Para proporcionar el servicio:</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li>Analizar las fotos de tu piel usando inteligencia artificial (Gemini 2.0 Flash)</li>
+              <li>Analizar las fotos de tu piel usando inteligencia artificial (Google Gemini, modelo <code className="text-xs">gemini-3.5-flash-lite</code>)</li>
               <li>Generar rutinas de cuidado personalizadas</li>
               <li>Recomendar productos según tu tipo de piel</li>
               <li>Enviar recordatorios de cuidado de la piel</li>
@@ -68,7 +68,16 @@ export default function PrivacyPage() {
                   <li>Las fotos se usan exclusivamente para el análisis solicitado.</li>
                   <li>Se envían a la API de Gemini (Google) para su procesamiento con IA.</li>
                   <li>No compartimos tus imágenes con terceros fuera del proceso de análisis.</li>
-                  <li>No usamos tus fotos para entrenar modelos de IA. Google no entrena sus modelos con tus imágenes.</li>
+                  <li>
+                    No usamos tus fotos para entrenar nuestros propios modelos. En el <strong>nivel gratuito</strong> de
+                    Gemini, Google puede usar el contenido para mejorar sus productos (según sus términos); en nivel de
+                    pago, no. Por eso solo usamos proveedores cuyos términos permitan tratar fotos reales — así se
+                    retiró NVIDIA NIM de este flujo.
+                  </li>
+                  <li>
+                    Debes <strong>aceptar explícitamente</strong> el tratamiento de fotos por IA en el paso
+                    “Consentimiento” antes de cada análisis; puedes retirar tu consentimiento en cualquier momento.
+                  </li>
                   <li>Puedes eliminar tus fotos y análisis en cualquier momento desde tu dashboard.</li>
                   <li>Puedes solicitar la eliminación completa de tus datos escribiendo a theserenelens@gmail.com.</li>
                 </ul>
@@ -112,12 +121,13 @@ export default function PrivacyPage() {
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">6. Compartición con terceros</h2>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Proveedores de servicio necesarios:</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li><strong>Gemini (Google)</strong> — procesamiento de IA para análisis de piel y escáner de ingredientes</li>
-              <li><strong>Groq</strong> — procesamiento de IA para chat y asistente virtual</li>
+              <li><strong>Google Gemini</strong> — procesamiento de IA para análisis de piel, escáner de ingredientes y generación de texto de respaldo</li>
+              <li><strong>Groq</strong> — procesamiento de IA de texto para chat, asistente virtual y recomendaciones (sus términos prohíben usar tus envíos para entrenar modelos)</li>
               <li><strong>Supabase</strong> — alojamiento de base de datos</li>
               <li><strong>Render</strong> — alojamiento de la aplicación</li>
               <li><strong>Google</strong> — inicio de sesión OAuth (opcional)</li>
-              <li><strong>PayPal</strong> — procesamiento de pagos internacionales</li>
+              <li><strong>Transfermóvil (ETECSA)</strong> — pagos en Cuba</li>
+              <li><strong>QvaPay</strong> — pagos internacionales (pendiente de activación)</li>
             </ul>
             <p className="mt-2"><strong>NO</strong> compartimos tus datos con anunciantes, redes publicitarias, vendedores de datos ni compañías farmacéuticas.</p>
           </section>
@@ -135,7 +145,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">8. Transferencia internacional de datos</h2>
-            <p>Tus datos se almacenan en servidores en Estados Unidos (AWS us-east-2). Al usar el servicio, consientes la transferencia internacional de tus datos.</p>
+            <p>Tus datos se almacenan en servidores en Estados Unidos (AWS us-east-2). Al usar el servicio, consientes la transferencia internacional de tus datos. Las fotos y el texto del chat se transmiten también a Google (Gemini) y Groq (EE. UU.) para el procesamiento de IA descrito en esta política.</p>
           </section>
 
           <section>

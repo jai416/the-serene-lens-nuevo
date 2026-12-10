@@ -52,8 +52,8 @@ const MAX_VALUE_BYTES = 512 * 1024
 
 /** Fase D — versiones explícitas (bump obligatorio ante cada cambio indicado). */
 export const CACHE_VERSIONS = {
-  /** Conjunto y configuración de modelos con fallback (nvidia-vision + gemini-vision). */
-  modelSet: "vision:nemotron-3.5-super-vl-120b+gemini-2.5-flash",
+  /** Conjunto y configuración de modelos con fallback (FASE A: solo Gemini). */
+  modelSet: "vision:gemini-3.5-flash-lite",
   /** Versión del PROMPT (bump ante cambio de buildSystemPrompt/userPrompt). */
   prompt: "v4",
   /** Versión del PIPELINE de postproceso (normalize/buildObservations/etiquetas). */

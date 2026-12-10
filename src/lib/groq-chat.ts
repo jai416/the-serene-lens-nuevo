@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger"
+import { generateGeminiText } from "@/lib/gemini-text"
 
 const GROQ_API_BASE = "https://api.groq.com/openai/v1"
 // gpt-oss-120b: el modelo más capaz disponible en la key actual (llama-3.3-70b fue retirado)
@@ -37,6 +38,42 @@ class NonRetryableGroqError extends Error {
 }
 
 export async function groqChat(
+  messages: { role: string; content: string }[],
+  options?: {
+    temperature?: number
+    maxTokens?: number
+    responseFormat?: "json"
+    signal?: AbortSignal
+    system?: string
+  }
+): Promise<string> {
+  try {
+    return await callGroq(messages, options)
+  } catch (e) {
+    // FASE A — fallback de texto: Groq es el proveedor primario; ante un
+    // fallo definitivo (timeout,4xx/5xx, red) se intenta Gemini para no
+    // dejar al usuario sin respuesta. Si el fallback también falla, se
+    // propaga el error ORIGINAL de Groq (es el diagnóstico relevante).
+    logger.warn("Groq chat failed, attempting Gemini fallback", {
+      error: e instanceof Error ? e.message : String(e),
+    })
+    try {
+      return await generateGeminiText(messages, {
+        system: options?.system,
+        responseFormat: options?.responseFormat,
+        maxTokens: options?.maxTokens,
+        signal: options?.signal,
+      })
+    } catch (e2) {
+      logger.error("Gemini text fallback failed", {
+        error: e2 instanceof Error ? e2.message : String(e2),
+      })
+      throw e
+    }
+  }
+}
+
+async function callGroq(
   messages: { role: string; content: string }[],
   options?: {
     temperature?: number

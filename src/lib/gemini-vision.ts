@@ -1,7 +1,11 @@
 import { logger } from "@/lib/logger"
 import { captureError, captureMessage } from "@/lib/sentry"
 
-const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+// FASE A: gemini-2.5-flash deprecado (2026-12-01) → sucesor oficial
+// gemini-3.5-flash-lite. OJO: temperature/top_p/top_k están deprecados en
+// 3.5-flash-lite — se IGNORAN hoy y devolverán400 en futuras versiones, así
+// que no se envían (la determinismo se logra con el system prompt).
+const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
 
 function getApiKey(): string {
   const key = process.env.GEMINI_API_KEY
@@ -47,7 +51,6 @@ export async function analyzeImageWithGemini(
       ],
     }],
     generationConfig: {
-      temperature: options?.temperature ?? 0.2,
       maxOutputTokens: options?.maxTokens ?? 2048,
     },
   }
@@ -116,7 +119,6 @@ export async function analyzeMultipleImagesWithGemini(
   const body = {
     contents: [{ parts }],
     generationConfig: {
-      temperature: options?.temperature ?? 0.2,
       maxOutputTokens: options?.maxTokens ?? 4096,
     },
   }

@@ -58,13 +58,16 @@ import { GET as activeGet } from "../active/route"
 
 const KEY = "550e8400-e29b-41d4-a716-446655440000"
 
-function analyzeRequest(opts: { headers?: Record<string, string>; clientId?: string; extra?: Record<string, string> } = {}) {
+function analyzeRequest(opts: { headers?: Record<string, string>; clientId?: string; extra?: Record<string, string>; withoutConsent?: boolean } = {}) {
   const fd = new FormData()
   fd.append("photos", new File(["foto-de-prueba"], "p.jpg", { type: "image/jpeg" }))
   fd.append("age", "25-30")
   fd.append("gender", "femenino")
   fd.append("climate", "tropical")
   fd.append("concerns", "manchas")
+  // FASE A: el consentimiento es obligatorio en el servidor; los tests
+  // válidos lo envían (el caso sin consentimiento se prueba explícitamente).
+  if (!opts.withoutConsent) fd.append("consentAccepted", "true")
   if (opts.clientId) fd.append("clientId", opts.clientId)
   // campos arbitrarios (tests de inyección: userId/telegramId jamás deben importar)
   if (opts.extra) for (const [k, v] of Object.entries(opts.extra)) fd.append(k, v)
@@ -99,6 +102,14 @@ describe("POST /api/analyze — trabajo idempotente", () => {
   it("Idempotency-Key malformada →400 sin crear nada", async () => {
     const res = await analyzePost(analyzeRequest({ headers: { "idempotency-key": "mala!! clave" } }) as never)
     expect(res.status).toBe(400)
+    expect(m.add).not.toHaveBeenCalled()
+  })
+
+  it("FASE A: sin consentAccepted →400 y no se procesa nada", async () => {
+    const res = await analyzePost(analyzeRequest({ withoutConsent: true }) as never)
+    expect(res.status).toBe(400)
+    const body = await res.json()
+    expect(body.error?.message).toContain("consentimiento")
     expect(m.add).not.toHaveBeenCalled()
   })
 

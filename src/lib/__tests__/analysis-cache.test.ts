@@ -198,7 +198,7 @@ describe("key v4 — contexto de Main", () => {
 describe("key v4 — versionado", () => {
   it("18 — MODEL_SET_VERSION distinto → key distinta", () => {
     expect(key({ versions: { modelSet: "vision:otro-modelo" } })).not.toBe(key())
-    expect(CACHE_VERSIONS.modelSet).toContain("nemotron") // conjunto actual documentado
+    expect(CACHE_VERSIONS.modelSet).toContain("gemini-3.5-flash-lite") // FASE A: conjunto actual documentado
   })
 
   it("19 — PROMPT_VERSION distinto → key distinta (invalidación por prompt)", () => {

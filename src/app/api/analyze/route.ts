@@ -88,6 +88,12 @@ export async function POST(req: NextRequest) {
       const guestPhotos = guestFormData.getAll("photos") as File[]
       if (!guestPhotos || guestPhotos.length === 0) return error("Se requieren fotos")
 
+      // FASE A — consentimiento explícito de tratamiento de fotos por IA
+      // (checkbox del paso "Consentimiento"; versión aceptada:2026-12).
+      if (guestFormData.get("consentAccepted") !== "true") {
+        return error("Debes aceptar el consentimiento de tratamiento de fotos por IA para analizar", 400)
+      }
+
       const guestBody: Record<string, string> = {}
       for (const key of ["age", "gender", "climate", "concerns", "routine", "language"]) {
         const val = guestFormData.get(key)
@@ -126,6 +132,12 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData()
     const photos = formData.getAll("photos") as File[]
     if (!photos || photos.length === 0) return error("Se requieren fotos")
+
+    // FASE A — consentimiento explícito exigido al servidor (defensa en
+    // profundidad: el UI ya lo exige en el paso "Consentimiento").
+    if (formData.get("consentAccepted") !== "true") {
+      return error("Debes aceptar el consentimiento de tratamiento de fotos por IA para analizar", 400)
+    }
 
     const body: Record<string, string> = {}
     for (const key of ["concerns", "age", "gender", "climate", "routine", "language", "clientId"]) {
@@ -182,6 +194,9 @@ export async function POST(req: NextRequest) {
       userId,
       photoCount: photos.length,
       hasKey: Boolean(rawKey),
+      // FASE A — auditoría ligera del consentimiento (versión aceptada en el
+      // UI; sin sistema nuevo, igual que la clave de idempotencia)
+      consentVersion: "2026-12",
       // auditoría ligera (sin sistema nuevo): solo metadatos de la clave, NUNCA el header ni el secreto
       ...(serviceIdentity ? { serviceKeyId: serviceIdentity.keyId, serviceKeyPrefix: serviceIdentity.keyPrefix } : {}),
     })
