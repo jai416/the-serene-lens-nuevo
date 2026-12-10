@@ -11,6 +11,8 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "demo:editorial": "tsx scripts/demo-editorial.ts",
+    "produce:visuals": "tsx scripts/produce-visuals.ts",
     "e2e": "echo 'No e2e tests configured; remove this script when ready'",
     "prepare": "husky",
     "db:generate": "prisma generate",
