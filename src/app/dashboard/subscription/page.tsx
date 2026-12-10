@@ -176,7 +176,7 @@ export default function SubscriptionPage() {
                 {subscription?.currentPeriodEnd && (
                   <p className="text-xs text-[#666666] mt-1">
                     Vence el {new Date(subscription.currentPeriodEnd).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { day: "numeric", month: "long", year: "numeric" })}
-                    {subscription.provider === "transfer" ? " · Transfermovil" : " · PayPal"}
+                    {subscription.provider === "transfer" ? " · Transfermovil" : subscription.provider === "qvapay" ? " · QvaPay" : " · PayPal"}
                   </p>
                 )}
               </div>

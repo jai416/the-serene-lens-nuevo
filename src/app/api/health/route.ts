@@ -39,6 +39,34 @@ export async function GET() {
     overallStatus = "degraded"
   }
 
+  // PayPal config check (PHASE 2): solo diagnóstico — presencia de variables
+  // y clasificación sandbox/live de la URL. NUNCA se imprimen valores.
+  try {
+    const missing: string[] = []
+    if (!process.env.PAYPAL_CLIENT_ID) missing.push("PAYPAL_CLIENT_ID")
+    if (!process.env.PAYPAL_CLIENT_SECRET) missing.push("PAYPAL_CLIENT_SECRET")
+
+    const apiUrl = process.env.PAYPAL_API_URL
+    const environment = !apiUrl
+      ? "live (URL por defecto)"
+      : apiUrl.includes("sandbox")
+      ? "sandbox"
+      : "live"
+
+    if (missing.length > 0) {
+      checks.paypal = {
+        status: "degraded",
+        detail: `Faltan: ${missing.join(", ")} · entorno: ${environment}`,
+      }
+      overallStatus = "degraded"
+    } else {
+      checks.paypal = { status: "ok", detail: `Configurado · entorno: ${environment}` }
+    }
+  } catch {
+    checks.paypal = { status: "error", detail: "No se pudo verificar" }
+    overallStatus = "degraded"
+  }
+
   // Cache check
   try {
     const cacheCount = await db.cache.count()

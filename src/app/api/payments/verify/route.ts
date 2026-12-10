@@ -3,9 +3,13 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { ok, error, unauthorized, serverError } from "@/lib/api-response"
-import { verifyPayPalOrder } from "@/lib/paypal"
 import { validateCsrf } from "@/lib/csrf-middleware"
 import { logger } from "@/lib/logger"
+import {
+  AlreadyActivatedError,
+  claimPaymentCompletion,
+  confirmPayPalOrder,
+} from "@/lib/paypal-confirmation"
 
 import { PACK_ANALYSES, getPack } from "@/lib/pricing"
 
@@ -47,18 +51,28 @@ export async function POST(req: NextRequest) {
       return ok({ alreadyCompleted: true })
     }
 
-    let paypalStatus: { status: string; amount: number }
-    try {
-      paypalStatus = await verifyPayPalOrder(paypalOrderId)
-    } catch (e) {
-      logger.error("PayPal status check failed", { error: e instanceof Error ? e.message : "Unknown", paypalOrderId })
+    // PHASE 2: verificar → (si APPROVED) capturar → re-verificar → exigir
+    // COMPLETED + importe/moneda coincidentes con el registro local.
+    const confirmation = await confirmPayPalOrder(paypalOrderId, {
+      amount: payment.amount,
+      currency: payment.currency,
+    })
+
+    logger.info("Payment verify result", {
+      paypalOrderId,
+      outcome: confirmation.outcome,
+      paymentStatus: payment.status,
+    })
+
+    if (confirmation.outcome === "paypal_error") {
       return error("No se pudo verificar el estado del pago")
     }
-
-    logger.info("Payment verify result", { paypalOrderId, paypalStatus: paypalStatus.status, paymentStatus: payment.status })
-
-    if (paypalStatus.status !== "COMPLETED" && paypalStatus.status !== "APPROVED") {
-      return ok({ completed: false, status: paypalStatus.status || "unknown" })
+    if (confirmation.outcome === "pending") {
+      return ok({ completed: false, status: confirmation.status })
+    }
+    if (confirmation.outcome === "mismatch") {
+      // Falla cerrada: importe/moneda discordantes → nada se activa.
+      return error("El pago confirmado por PayPal no coincide con el importe del pedido", 400)
     }
 
     // Regalo: si esta orden pertenece a un GiftPack se activa SOLO el regalo.
@@ -66,16 +80,18 @@ export async function POST(req: NextRequest) {
     // cuando canjea el código).
     const gift = await db.giftPack.findUnique({ where: { paypalOrderId } })
     if (gift) {
-      await db.$transaction(async (tx) => {
-        await tx.payment.update({
-          where: { id: payment.id },
-          data: { status: "completed", confirmedAt: new Date() },
+      try {
+        await db.$transaction(async (tx) => {
+          await claimPaymentCompletion(tx, payment.id)
+          await tx.giftPack.update({
+            where: { id: gift.id },
+            data: { status: "pending" },
+          })
         })
-        await tx.giftPack.update({
-          where: { id: gift.id },
-          data: { status: "pending" },
-        })
-      })
+      } catch (e) {
+        if (e instanceof AlreadyActivatedError) return ok({ alreadyCompleted: true })
+        throw e
+      }
       const { createGiftNotification } = await import("@/lib/notifications")
       createGiftNotification(gift.buyerId, gift.giftCode, gift.analyses).catch((e) =>
         logger.error("Gift notif failed", { error: e instanceof Error ? e.message : String(e) })
@@ -89,51 +105,52 @@ export async function POST(req: NextRequest) {
     const amountUsd = payment.amount
     const cupRate = Number(process.env.NEXT_PUBLIC_CUP_FALLBACK) || 500
 
-    await db.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: "completed",
-          confirmedAt: new Date(),
-        },
+    try {
+      await db.$transaction(async (tx) => {
+        // Reclamo atómico: si otra solicitud (webhook) activó ya este pago,
+        // count === 0 → revierte todo y no se duplica nada.
+        await claimPaymentCompletion(tx, payment.id)
+
+        if (isPack && packDef) {
+          const analyses = packDef.analyses || PACK_ANALYSES[payment.plan] || 0
+          await tx.purchasePack.create({
+            data: {
+              userId: payment.userId,
+              packType: payment.plan,
+              provider: "paypal",
+              amountUsd,
+              amountCup: amountUsd * cupRate,
+              analyses,
+              status: "completed",
+            },
+          })
+        } else if (payment.plan) {
+          const isAnnual = payment.plan.endsWith("_ANNUAL")
+          const periodEnd = new Date()
+          periodEnd.setDate(periodEnd.getDate() + (isAnnual ? 365 : 30))
+
+          await tx.user.update({
+            where: { id: payment.userId },
+            data: { plan: payment.plan },
+          })
+
+          await tx.subscription.create({
+            data: {
+              userId: payment.userId,
+              provider: "paypal",
+              paypalSubscriptionId: paypalOrderId,
+              plan: payment.plan,
+              status: "active",
+              currentPeriodStart: new Date(),
+              currentPeriodEnd: periodEnd,
+            },
+          })
+        }
       })
-
-      if (isPack && packDef) {
-        const analyses = packDef.analyses || PACK_ANALYSES[payment.plan] || 0
-        await tx.purchasePack.create({
-          data: {
-            userId: payment.userId,
-            packType: payment.plan,
-            provider: "paypal",
-            amountUsd,
-            amountCup: amountUsd * cupRate,
-            analyses,
-            status: "completed",
-          },
-        })
-      } else if (payment.plan) {
-        const isAnnual = payment.plan.endsWith("_ANNUAL")
-        const periodEnd = new Date()
-        periodEnd.setDate(periodEnd.getDate() + (isAnnual ? 365 : 30))
-
-        await tx.user.update({
-          where: { id: payment.userId },
-          data: { plan: payment.plan },
-        })
-
-        await tx.subscription.create({
-          data: {
-            userId: payment.userId,
-            provider: "paypal",
-            paypalSubscriptionId: paypalOrderId,
-            plan: payment.plan,
-            status: "active",
-            currentPeriodStart: new Date(),
-            currentPeriodEnd: periodEnd,
-          },
-        })
-      }
-    })
+    } catch (e) {
+      if (e instanceof AlreadyActivatedError) return ok({ alreadyCompleted: true })
+      throw e
+    }
 
     return ok({ completed: true })
   } catch (e) {

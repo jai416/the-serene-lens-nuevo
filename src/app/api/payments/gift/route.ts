@@ -6,7 +6,7 @@ import { ok, error, unauthorized, serverError } from "@/lib/api-response"
 import { handlePrismaError } from "@/lib/prisma-error"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { validateCsrf } from "@/lib/csrf-middleware"
-import { createPayPalOrder } from "@/lib/paypal"
+import { createPayPalOrder, isPaypalCheckoutEnabled } from "@/lib/paypal"
 import { z } from "zod"
 import { logger } from "@/lib/logger"
 import { getPack, PACK_ANALYSES } from "@/lib/pricing"
@@ -33,6 +33,13 @@ export async function POST(req: NextRequest) {
 
     const session = await getServerSession(authOptions)
     if (!session?.user) return unauthorized()
+
+    // FASE A: los regalos de pago usan PayPal → canal deshabilitado por
+    // defecto. (QvaPay para regalos queda pendiente: GiftPack no tiene
+    // columna qvapayId.)
+    if (!isPaypalCheckoutEnabled()) {
+      return error("El pago con PayPal no está disponible en este momento.", 503)
+    }
 
     let body: unknown
     try { body = await req.json() } catch { return error("Cuerpo de solicitud inválido") }
@@ -82,7 +89,7 @@ export async function POST(req: NextRequest) {
       const order = await createPayPalOrder({
         amount,
         description: `Regalo: Pack ${packDef.name} - The Serene Lens`,
-        returnUrl: appUrl + "/pricing/success?provider=paypal&token=",
+        returnUrl: appUrl + "/pricing/success",
         cancelUrl: appUrl + "/pricing?cancelled=true&gift=1",
       })
       approvalUrl = order.approvalUrl

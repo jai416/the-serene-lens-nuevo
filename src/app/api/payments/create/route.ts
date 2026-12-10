@@ -5,7 +5,7 @@ import { db } from "@/lib/db"
 import { ok, error, serverError, unauthorized } from "@/lib/api-response"
 import { handlePrismaError } from "@/lib/prisma-error"
 import { checkRateLimit } from "@/lib/rate-limit"
-import { createPayPalOrder, isPaypalConfigured } from "@/lib/paypal"
+import { createPayPalOrder, isPaypalConfigured, isPaypalCheckoutEnabled } from "@/lib/paypal"
 import { getPlan, getPack } from "@/lib/pricing"
 import { getCUPRate } from "@/lib/cup-rate"
 import { z } from "zod"
@@ -28,6 +28,13 @@ export async function POST(req: NextRequest) {
 
     const session = await getServerSession(authOptions)
     if (!session?.user) return unauthorized()
+
+    // FASE A: checkout de PayPal deshabilitado por defecto (cuenta no admitida
+    // para residentes en Cuba). El código se conserva; solo se bloquea aquí
+    // la CREACIÓN de órdenes nuevas.
+    if (!isPaypalCheckoutEnabled()) {
+      return error("El pago con PayPal no está disponible en este momento. Usa Transfermóvil.", 503)
+    }
 
     let body: unknown
     try {
@@ -95,7 +102,7 @@ export async function POST(req: NextRequest) {
       paypalOrder = await createPayPalOrder({
         amount,
         description: isPack ? `${packDef!.name} - The Serene Lens` : `Plan ${planDef!.name} - The Serene Lens`,
-        returnUrl: appUrl + "/pricing/success?provider=paypal&token=",
+        returnUrl: appUrl + "/pricing/success",
         cancelUrl: appUrl + "/pricing?cancelled=true",
       })
     } catch (e) {

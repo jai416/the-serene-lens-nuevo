@@ -3,9 +3,13 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { ok, error, unauthorized, forbidden, serverError } from "@/lib/api-response"
-import { verifyPayPalOrder } from "@/lib/paypal"
 import { logger } from "@/lib/logger"
 import { validateCsrf } from "@/lib/csrf-middleware"
+import {
+  AlreadyActivatedError,
+  claimGuideCompletion,
+  confirmPayPalOrder,
+} from "@/lib/paypal-confirmation"
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,29 +47,41 @@ export async function POST(req: NextRequest) {
       return ok({ alreadyCompleted: true, downloadUrl: purchase.downloadUrl })
     }
 
-    let paypalStatus: { status: string; amount: number }
-    try {
-      paypalStatus = await verifyPayPalOrder(paypalOrderId)
-    } catch (e) {
-      logger.error("PayPal guide status check failed", { error: e instanceof Error ? e.message : "Unknown", paypalOrderId })
+    // PHASE 2: mismo protocolo que /payments/verify — verificar, capturar si
+    // APPROVED, exigir COMPLETED confirmado + importe/moneda del registro.
+    const confirmation = await confirmPayPalOrder(paypalOrderId, {
+      amount: purchase.amount,
+      currency: purchase.currency,
+    })
+
+    logger.info("Guide purchase verify result", {
+      paypalOrderId,
+      outcome: confirmation.outcome,
+      purchaseStatus: purchase.status,
+    })
+
+    if (confirmation.outcome === "paypal_error") {
       return error("No se pudo verificar el estado del pago")
     }
-
-    logger.info("Guide purchase verify result", { paypalOrderId, paypalStatus: paypalStatus.status, purchaseStatus: purchase.status })
-
-    if (paypalStatus.status !== "COMPLETED" && paypalStatus.status !== "APPROVED") {
-      return ok({ completed: false, status: paypalStatus.status || "unknown" })
+    if (confirmation.outcome === "pending") {
+      return ok({ completed: false, status: confirmation.status })
+    }
+    if (confirmation.outcome === "mismatch") {
+      return error("El pago confirmado por PayPal no coincide con el importe del pedido", 400)
     }
 
     const downloadUrl = purchase.digitalProduct?.fileUrl || ""
 
-    await db.digitalProductPurchase.update({
-      where: { id: purchase.id },
-      data: {
-        status: "completed",
-        downloadUrl,
-      },
-    })
+    try {
+      await db.$transaction(async (tx) => {
+        await claimGuideCompletion(tx, purchase.id, downloadUrl)
+      })
+    } catch (e) {
+      if (e instanceof AlreadyActivatedError) {
+        return ok({ alreadyCompleted: true, downloadUrl })
+      }
+      throw e
+    }
 
     logger.info("Guide purchase completed", { guideId: purchase.digitalProductId, userId: session.user.id })
 

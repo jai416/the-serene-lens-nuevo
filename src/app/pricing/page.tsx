@@ -18,6 +18,7 @@ import { apiFetch } from "@/lib/csrf-client"
 import { errMessage } from "@/lib/api-response"
 
 type Tab = "subscriptions" | "packs"
+type PayProvider = "paypal" | "qvapay"
 
 interface TransferData {
   referenceCode: string
@@ -31,13 +32,17 @@ interface TransferData {
 export default function PricingPage() {
   const { data: session } = useSession()
   const router = useRouter()
+  // FASE A/B — canales de cobro por flag de entorno (deshabilitados por
+  // defecto; NEXT_PUBLIC se embebe en el bundle durante el build).
+  const paypalEnabled = process.env.NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED === "true"
+  const qvapayEnabled = process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED === "true"
   const [tab, setTab] = useState<Tab>("subscriptions")
   const [loading, setLoading] = useState<string | null>(null)
   const [loadingElapsed, setLoadingElapsed] = useState(0)
   const [error, setError] = useState("")
   const [selectedTransfer, setSelectedTransfer] = useState<TransferData | null>(null)
   const [giftModal, setGiftModal] = useState<{ packId: string; email: string; sending: boolean } | null>(null)
-  const [confirmPurchase, setConfirmPurchase] = useState<{ id: string; type: "plan" | "pack" } | null>(null)
+  const [confirmPurchase, setConfirmPurchase] = useState<{ id: string; type: "plan" | "pack"; provider: PayProvider } | null>(null)
   const loadingStartRef = useRef(0)
 
   useEffect(() => {
@@ -58,25 +63,26 @@ export default function PricingPage() {
     return "Aún conectando... por favor no recargues ni cierres esta página"
   }
 
-  const handleSubscribe = async (planId: string) => {
+  const handleSubscribe = async (planId: string, provider: PayProvider = "paypal") => {
     if (!session) {
       router.push("/login?callbackUrl=/pricing")
       return
     }
 
-    setConfirmPurchase({ id: planId, type: "plan" })
+    setConfirmPurchase({ id: planId, type: "plan", provider })
   }
 
-  const executeSubscribe = async (planId: string) => {
+  const executeSubscribe = async (planId: string, provider: PayProvider = "paypal") => {
     setConfirmPurchase(null)
-    setLoading(`${planId}-paypal`)
+    setLoading(`${planId}-${provider}`)
     setError("")
 
     try {
-      const res = await apiFetch("/api/payments/create", {
+      const endpoint = provider === "qvapay" ? "/api/payments/create-qvapay" : "/api/payments/create"
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: planId, provider: "paypal" }) })
+        body: JSON.stringify(provider === "qvapay" ? { plan: planId } : { plan: planId, provider: "paypal" }) })
 
       const data = await res.json()
       const payload = data?.data || data
@@ -99,25 +105,26 @@ export default function PricingPage() {
     }
   }
 
-  const handleBuyPack = async (packId: string) => {
+  const handleBuyPack = async (packId: string, provider: PayProvider = "paypal") => {
     if (!session) {
       router.push("/login?callbackUrl=/pricing")
       return
     }
 
-    setConfirmPurchase({ id: packId, type: "pack" })
+    setConfirmPurchase({ id: packId, type: "pack", provider })
   }
 
-  const executeBuyPack = async (packId: string) => {
+  const executeBuyPack = async (packId: string, provider: PayProvider = "paypal") => {
     setConfirmPurchase(null)
-    setLoading(`${packId}-paypal`)
+    setLoading(`${packId}-${provider}`)
     setError("")
 
     try {
-      const res = await apiFetch("/api/payments/create-pack", {
+      const endpoint = provider === "qvapay" ? "/api/payments/create-qvapay" : "/api/payments/create-pack"
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packType: packId, provider: "paypal" }) })
+        body: JSON.stringify(provider === "qvapay" ? { plan: packId } : { packType: packId, provider: "paypal" }) })
 
       const data = await res.json()
       const payload = data?.data || data
@@ -173,7 +180,7 @@ export default function PricingPage() {
   }
 
   const isLoadingPlan = (id: string) =>
-    loading === `${id}-paypal` || loading === `${id}-transfer`
+    loading === `${id}-paypal` || loading === `${id}-qvapay` || loading === `${id}-transfer`
 
   const handleGiftPack = (packId: string) => {
     if (!session) { router.push("/login?callbackUrl=/pricing"); return }
@@ -254,8 +261,8 @@ export default function PricingPage() {
               <div className="flex flex-col gap-2">
                 <Button
                   onClick={() => {
-                    if (confirmPurchase.type === "plan") executeSubscribe(confirmPurchase.id)
-                    else executeBuyPack(confirmPurchase.id)
+                    if (confirmPurchase.type === "plan") executeSubscribe(confirmPurchase.id, confirmPurchase.provider)
+                    else executeBuyPack(confirmPurchase.id, confirmPurchase.provider)
                   }}
                   variant="primary"
                   className="w-full py-4"
@@ -268,7 +275,9 @@ export default function PricingPage() {
                 </Button>
               </div>
               <p className="text-xs text-center text-[#666666] mt-4">
-                Pago procesado de forma segura por PayPal. No almacenamos información de pago.
+                {confirmPurchase.provider === "qvapay"
+                  ? "Pago procesado de forma segura por QvaPay. No almacenamos información de pago."
+                  : "Pago procesado de forma segura por PayPal. No almacenamos información de pago."}
               </p>
             </div>
           </div>
@@ -488,20 +497,38 @@ export default function PricingPage() {
 
                 {plan.priceUSD > 0 ? (
                   <div className="flex flex-col gap-2">
-                    <Button
-                      onClick={() => handleSubscribe(plan.id)}
-                      disabled={isLoadingPlan(plan.id)}
-                      variant={plan.popular ? "primary" : "secondary"}
-                      className="w-full py-4"
-                      aria-label={`${plan.name} - PayPal`}
-                    >
-                      {loading === `${plan.id}-paypal` ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <WalletCards className="w-4 h-4 mr-2" />
-                      )}
-                      {loading === `${plan.id}-paypal` ? getPaymentLoadingText() : "Pagar con PayPal"}
-                    </Button>
+                    {qvapayEnabled && (
+                      <Button
+                        onClick={() => handleSubscribe(plan.id, "qvapay")}
+                        disabled={isLoadingPlan(plan.id)}
+                        variant={plan.popular ? "primary" : "secondary"}
+                        className="w-full py-4"
+                        aria-label={`${plan.name} - QvaPay`}
+                      >
+                        {loading === `${plan.id}-qvapay` ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <WalletCards className="w-4 h-4 mr-2" />
+                        )}
+                        {loading === `${plan.id}-qvapay` ? getPaymentLoadingText() : "Pagar con QvaPay"}
+                      </Button>
+                    )}
+                    {paypalEnabled && (
+                      <Button
+                        onClick={() => handleSubscribe(plan.id, "paypal")}
+                        disabled={isLoadingPlan(plan.id)}
+                        variant={plan.popular ? "primary" : "secondary"}
+                        className="w-full py-4"
+                        aria-label={`${plan.name} - PayPal`}
+                      >
+                        {loading === `${plan.id}-paypal` ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <WalletCards className="w-4 h-4 mr-2" />
+                        )}
+                        {loading === `${plan.id}-paypal` ? getPaymentLoadingText() : "Pagar con PayPal"}
+                      </Button>
+                    )}
                     <Button
                       onClick={() => handleTransfer(plan.id, plan.priceUSD)}
                       disabled={isLoadingPlan(plan.id)}
@@ -588,20 +615,38 @@ export default function PricingPage() {
                 </ul>
 
                 <div className="flex flex-col gap-2">
-                  <Button
-                    onClick={() => handleBuyPack(pack.id)}
-                    disabled={isLoadingPlan(pack.id)}
-                    variant={pack.popular ? "primary" : "secondary"}
-                    className="w-full py-4"
-                    aria-label={`${pack.name} - PayPal`}
-                  >
-                    {loading === `${pack.id}-paypal` ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <WalletCards className="w-4 h-4 mr-2" />
-                    )}
-                    {loading === `${pack.id}-paypal` ? getPaymentLoadingText() : "Pagar con PayPal"}
-                  </Button>
+                  {qvapayEnabled && (
+                    <Button
+                      onClick={() => handleBuyPack(pack.id, "qvapay")}
+                      disabled={isLoadingPlan(pack.id)}
+                      variant={pack.popular ? "primary" : "secondary"}
+                      className="w-full py-4"
+                      aria-label={`${pack.name} - QvaPay`}
+                    >
+                      {loading === `${pack.id}-qvapay` ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <WalletCards className="w-4 h-4 mr-2" />
+                      )}
+                      {loading === `${pack.id}-qvapay` ? getPaymentLoadingText() : "Pagar con QvaPay"}
+                    </Button>
+                  )}
+                  {paypalEnabled && (
+                    <Button
+                      onClick={() => handleBuyPack(pack.id, "paypal")}
+                      disabled={isLoadingPlan(pack.id)}
+                      variant={pack.popular ? "primary" : "secondary"}
+                      className="w-full py-4"
+                      aria-label={`${pack.name} - PayPal`}
+                    >
+                      {loading === `${pack.id}-paypal` ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <WalletCards className="w-4 h-4 mr-2" />
+                      )}
+                      {loading === `${pack.id}-paypal` ? getPaymentLoadingText() : "Pagar con PayPal"}
+                    </Button>
+                  )}
                   <Button
                     onClick={() => handleTransfer(pack.id, pack.priceUSD)}
                     disabled={isLoadingPlan(pack.id)}
@@ -616,15 +661,17 @@ export default function PricingPage() {
                     )}
                     {loading === `${pack.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermovil"}
                     </Button>
-                    <Button
-                      onClick={() => handleGiftPack(pack.id)}
-                      disabled={isLoadingPlan(pack.id)}
-                      variant="outline"
-                      className="w-full py-2.5 text-xs border-[#88B078] text-[#88B078] hover:bg-[#E2ECE0]"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 mr-1.5" />
-                      Regalar
-                    </Button>
+                    {paypalEnabled && (
+                      <Button
+                        onClick={() => handleGiftPack(pack.id)}
+                        disabled={isLoadingPlan(pack.id)}
+                        variant="outline"
+                        className="w-full py-2.5 text-xs border-[#88B078] text-[#88B078] hover:bg-[#E2ECE0]"
+                      >
+                        <CreditCard className="w-3.5 h-3.5 mr-1.5" />
+                        Regalar
+                      </Button>
+                    )}
                 </div>
               </Card>
             ))}

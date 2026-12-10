@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { ok, error, unauthorized } from "@/lib/api-response"
-import { createPayPalOrder } from "@/lib/paypal"
+import { createPayPalOrder, isPaypalCheckoutEnabled } from "@/lib/paypal"
 import { getPack } from "@/lib/pricing"
 import { getCUPRate } from "@/lib/cup-rate"
 import { z } from "zod"
@@ -20,6 +20,11 @@ export async function POST(req: NextRequest) {
 
     const session = await getServerSession(authOptions)
     if (!session?.user) return unauthorized()
+
+    // FASE A: checkout de PayPal deshabilitado por defecto (ver paypal.ts).
+    if (!isPaypalCheckoutEnabled()) {
+      return error("El pago con PayPal no está disponible en este momento. Usa Transfermóvil.", 503)
+    }
 
     let body: unknown
     try {
@@ -83,7 +88,7 @@ export async function POST(req: NextRequest) {
       paypalOrder = await createPayPalOrder({
         amount,
         description: `Pack ${packDef.name} - The Serene Lens`,
-        returnUrl: appUrl + "/pricing/success?provider=paypal&token=",
+        returnUrl: appUrl + "/pricing/success",
         cancelUrl: appUrl + "/pricing?cancelled=true",
       })
     } catch (e) {
