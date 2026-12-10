@@ -6,6 +6,7 @@ import { buildContentBrief, type BriefInput } from "@/lib/editorial/brief"
 import { scoreEditorialOpportunity, type EditorialContext, type TrendSignals } from "@/lib/editorial/scoring"
 import { evaluateGap, type GapEvaluation } from "@/lib/editorial/gap"
 import type { DraftPayload } from "@/lib/editorial/content-writer"
+import { buildWriterMessages } from "@/lib/editorial/content-writer"
 
 // ── Fase B: contrato estructural de claimLinks (respuesta del modelo) ─────
 
@@ -251,5 +252,116 @@ describe("Claim ↔ evidence — integridad fail-closed (Fase C)", () => {
     } else {
       expect(["NEEDS_REVIEW", "BLOCKED"]).toContain(r.claimStatuses[0].status)
     }
+  })
+})
+
+// ── M3.5.27 — reproducción del SCHEMA_FAILED de M3.5.26 + fix de generación ──
+
+describe("M3.5.27 — M3.5.26 reproducido y reglas de generación corregidas", () => {
+  const slides6 = [1, 2, 3, 4, 5, 6].map((n) => ({
+    number: n,
+    title: `slide ${n}`,
+    text: `texto del slide ${n}`,
+    objective: "x",
+    visualIdea: "y",
+    scientificRef: "",
+  }))
+
+  /** Claim científico TAL COMO salió en M3.5.26 (pasaba el contrato). */
+  const m326Scientific = {
+    claim: "La AAD sugiere seguir sus recomendaciones para aplicar protector solar",
+    evidenceIds: ["ev-s80e5c183-0"],
+    claimType: "SCIENTIFIC",
+    slideNumber: 3,
+    scope: "UNKNOWN",
+    sourceUrl: "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen",
+  }
+
+  /** Consejo GENERAL_ADVICE tal como salió en M3.5.26: scope/sourceUrl vacíos. */
+  const m326General = (slide: number) => ({
+    claim: `Consejo general del slide ${slide}`,
+    evidenceIds: [],
+    claimType: "GENERAL_ADVICE",
+    slideNumber: slide,
+    scope: "",
+    sourceUrl: "",
+  })
+
+  const m326Draft = {
+    format: "CAROUSEL",
+    slides: slides6,
+    claimLinks: [m326Scientific, m326General(4), m326General(5), m326General(6)],
+  }
+
+  it("reproduce EXACTAMENTE los6 errores de M3.5.26 (el contrato sigue rechazando, intacto)", () => {
+    const r = checkClaimLinkContract(m326Draft)
+    expect(r.ok).toBe(false)
+    expect(r.issues).toHaveLength(6) //3 consejos × (scope + sourceUrl)
+    expect(r.issues.every((i) => i.code === "SCHEMA_INVALID_CLAIM_LINK" && i.severity === "BLOCKED")).toBe(true)
+    expect(r.issues.map((i) => `${i.index}.${i.field}`).sort()).toEqual([
+      "1.scope",
+      "1.sourceUrl",
+      "2.scope",
+      "2.sourceUrl",
+      "3.scope",
+      "3.sourceUrl",
+    ])
+    // el claim científico de M3.5.26 no tuvo issues → sin regresión allí
+    expect(r.issues.some((i) => i.index === 0)).toBe(false)
+  })
+
+  it("draft corregido según las nuevas reglas →0 issues (scope específico + URLs reales de las fuentes)", () => {
+    const aad = "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+    const fda = "https://www.fda.gov/drugs/understanding-over-counter-medicines/sunscreen-how-help-protect-your-skin-sun"
+    const fixedGeneral = (slide: number, scope: string, url: string) => ({
+      claim: `Consejo general del slide ${slide}`,
+      evidenceIds: [],
+      claimType: "GENERAL_ADVICE",
+      slideNumber: slide,
+      scope,
+      sourceUrl: url,
+    })
+    const fixed = {
+      format: "CAROUSEL",
+      slides: slides6,
+      claimLinks: [
+        m326Scientific,
+        fixedGeneral(4, "Aplicación previa a la exposición según la guía de la AAD", aad),
+        fixedGeneral(5, "Reaplicación cada2 horas según la guía de la AAD", aad),
+        fixedGeneral(6, "Vigencia del producto y zonas de aplicación según la FDA", fda),
+      ],
+    }
+    const r = checkClaimLinkContract(fixed)
+    expect(r.issues).toEqual([])
+    expect(r.ok).toBe(true)
+  })
+
+  it("regresión: los casos inválidos SIGUEN bloqueados (el contrato no se debilitó)", () => {
+    // scope con solo espacios → trim deja vacío → BLOCKED
+    expect(checkClaimLinkContract(draftWith([{ ...validLink, scope: "   " }])).ok).toBe(false)
+    // sourceUrl sin protocolo / vacío → BLOCKED
+    expect(checkClaimLinkContract(draftWith([{ ...validLink, sourceUrl: "www.sin-protocolo.org/x" }])).ok).toBe(false)
+    expect(checkClaimLinkContract(draftWith([{ ...validLink, sourceUrl: "" }])).ok).toBe(false)
+    // SCIENTIFIC sin evidenceIds → sigue BLOCKED (trazabilidad)
+    expect(checkClaimLinkContract(draftWith([{ ...validLink, evidenceIds: [] }])).ok).toBe(false)
+    // claimLinks ausente → sigue BLOCKED
+    expect(checkClaimLinkContract({ format: "CAROUSEL", slides: [{ number: 1 }] }).ok).toBe(false)
+  })
+
+  it("el prompt de generación exige las reglas corregidas (system + packet)", () => {
+    const msgs = buildWriterMessages(brief(), SOURCES)
+    // regla científica corregida: sin claimLink respaldado y sin campos vacíos
+    expect(msgs.system).toContain("NO emitas su claimLink")
+    expect(msgs.system).toContain("scope/sourceUrl vacíos")
+    // consejos diferenciados (SIN evidenceIds)
+    expect(msgs.system).toContain("GENERAL_ADVICE")
+    // spec de claimLinks: requisitos obligatorios para TODO claimType
+    expect(msgs.system).toContain("scope=texto específico NO vacío")
+    expect(msgs.system).toContain("sourceUrl=URL EXACTA")
+    expect(msgs.system).toContain("sin URLs inventadas")
+    expect(msgs.system).toContain("sin fuente → NO emitas ese claimLink")
+    // packet: trazabilidad claim↔fuente intacta
+    expect(msgs.packet).toContain("claimLinks[].evidenceIds")
+    expect(msgs.packet).toContain("HECHO LITERAL")
   })
 })
