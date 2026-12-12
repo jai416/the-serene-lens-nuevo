@@ -167,6 +167,73 @@ export function isPaypalConfigured(): boolean {
 }
 
 /**
+ * ¿Este identificador corresponde a una suscripción real de PayPal?
+ *
+ * PayPal usa prefijos distintos por recurso:
+ * - suscripciones (`/v1/billing/subscriptions/...`): `I-...` (p. ej. `I-BW452GLLEP1G`)
+ * - órdenes de checkout (`/v2/checkout/orders/...`): 17 caracteres alfanuméricos
+ *   (p. ej. `5X1234567890ABCDE`), sin guion.
+ *
+ * El proyecto cobra con órdenes de pago ÚNICO (`intent: CAPTURE`), por lo que
+ * en `Subscription.paypalSubscriptionId` se guarda el **order id** (no una
+ * suscripción). Intentar cancelar contra la API de suscripciones con un order
+ * id devolvería 404 y, peor, daría una falsa sensación de que existe una
+ * suscripción recurrente que cancelar.
+ *
+ * Este discriminante permite decidir con honestidad:
+ * - suscripción real → llamar a `POST /v1/billing/subscriptions/{id}/cancel`
+ * - pago único → no hay nada que cancelar en PayPal; la cancelación es local
+ *   (marcar la suscripción local como cancelada y no renovar).
+ */
+export function isPayPalSubscriptionId(id: string | null | undefined): boolean {
+  if (!id) return false
+  return /^I-[A-Z0-9]+$/i.test(id.trim())
+}
+
+/**
+ * Cancela una suscripción REAL de PayPal (Billing Subscriptions API).
+ *
+ * Endpoint: `POST /v1/billing/subscriptions/{subscription_id}/cancel`
+ * Body: `{ "reason": "..." }` (obligatorio, 1–128 caracteres).
+ * Respuesta: `204 No Content` en éxito; `404` si no existe.
+ *
+ * Falla de forma explícita (lanza) para que el llamador pueda fallar cerrado:
+ * una cancelación confirmada en la UI sin haberla aplicado en PayPal sería un
+ * falso éxito. Nunca se registra el token de acceso.
+ */
+export async function cancelPayPalSubscription(
+  subscriptionId: string,
+  reason = "Cancelled by user from dashboard"
+): Promise<{ cancelled: boolean; id: string }> {
+  if (!isPayPalSubscriptionId(subscriptionId)) {
+    throw new Error("El identificador no corresponde a una suscripción de PayPal")
+  }
+
+  const token = await getAccessToken()
+  const res = await fetch(`${PAYPAL_API_URL}/v1/billing/subscriptions/${subscriptionId}/cancel`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ reason }),
+    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS)
+  })
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "unknown")
+    logger.error("PayPal cancel subscription error", {
+      subscriptionId,
+      status: res.status,
+      body: text.slice(0, 500)
+    })
+    throw new Error(`Error al cancelar la suscripción en PayPal (${res.status})`)
+  }
+
+  return { cancelled: true, id: subscriptionId }
+}
+
+/**
  * FASE A — Kill-switch del checkout de PayPal.
  *
  * Por defecto DESHABILITADO: PayPal no admite cuentas de residentes en Cuba,
