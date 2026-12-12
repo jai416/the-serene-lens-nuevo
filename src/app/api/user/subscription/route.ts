@@ -9,8 +9,11 @@ export async function GET() {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return unauthorized()
 
+    // Se incluyen las suscripciones canceladas: tras cancelar, el acceso
+    // sigue vigente hasta el final del período pagado y el usuario debe poder
+    // ver esa fecha ("acceso hasta el X").
     const subscription = await db.subscription.findFirst({
-      where: { userId: session.user.id, status: "active" },
+      where: { userId: session.user.id, status: { in: ["active", "cancelled"] } },
       orderBy: { createdAt: "desc" },
       select: {
         plan: true,
@@ -18,8 +21,8 @@ export async function GET() {
         provider: true,
         currentPeriodStart: true,
         currentPeriodEnd: true,
-        createdAt: true,
-      },
+        createdAt: true
+      }
     })
 
     return ok({ subscription })

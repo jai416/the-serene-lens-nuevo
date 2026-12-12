@@ -156,6 +156,16 @@ export type TranslationKey =
   | "subscription.status"
   | "subscription.paid"
   | "subscription.pending"
+  | "subscription.cancelled"
+  | "subscription.cancel"
+  | "subscription.cancelTitle"
+  | "subscription.cancelBody"
+  | "subscription.cancelConfirm"
+  | "subscription.cancelKeep"
+  | "subscription.cancelSuccess"
+  | "subscription.cancelError"
+  | "subscription.accessUntil"
+  | "subscription.noRefund"
   | "report.title"
   | "report.subtitle"
   | "report.monthlyComparison"
@@ -397,7 +407,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "common.select": "Select",
     "common.gotIt": "Got it",
     "common.somethingWentWrong": "Something went wrong",
-    "common.disclaimer": "This analysis is for informational purposes only and does not constitute a medical diagnosis. Always consult a healthcare professional for skin concerns.",
+    "common.disclaimer":
+      "This analysis is for informational purposes only and does not constitute a medical diagnosis. Always consult a healthcare professional for skin concerns.",
     "common.search": "Search",
     "common.status": "Status",
     "common.active": "Active",
@@ -467,6 +478,17 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "subscription.status": "Status",
     "subscription.paid": "Paid",
     "subscription.pending": "Pending",
+    "subscription.cancelled": "Cancelled",
+    "subscription.cancel": "Cancel subscription",
+    "subscription.cancelTitle": "Cancel your subscription?",
+    "subscription.cancelBody":
+      "You will keep access until the end of the period you already paid for. Cancelling does not automatically refund the paid period (you can request a refund within the first 7 days, see Refunds) and no further charge will be made.",
+    "subscription.cancelConfirm": "Yes, cancel my subscription",
+    "subscription.cancelKeep": "Keep my subscription",
+    "subscription.cancelSuccess": "Your subscription has been cancelled.",
+    "subscription.cancelError": "We could not cancel your subscription. Please try again.",
+    "subscription.accessUntil": "Access until",
+    "subscription.noRefund": "Cancelling does not automatically refund the paid period.",
     "report.title": "Report & Routine",
     "report.subtitle": "Your Personalized Report",
     "report.monthlyComparison": "Monthly Comparison",
@@ -579,14 +601,16 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "esthetician.flyerTitle": "Digital Flyer",
     "esthetician.emailTemplate": "Email Template",
     "esthetician.emailSubject": "I invite you to discover your skin with AI",
-    "esthetician.emailBody": "Hi! I'm using The Serene Lens with my clients. Use my code {code} when registering and get a special discount. It's an AI-powered skin analysis tool that helps us track your progress professionally.",
+    "esthetician.emailBody":
+      "Hi! I'm using The Serene Lens with my clients. Use my code {code} when registering and get a special discount. It's an AI-powered skin analysis tool that helps us track your progress professionally.",
     "esthetician.estheticianCodeLabel": "Esthetician Code (optional)",
     "esthetician.codePlaceholder": "e.g. EST-ABC123",
     "esthetician.codeHelp": "If an esthetician gave you a code, enter it here to link your account",
     "esthetician.codeInvalid": "Invalid esthetician code",
     "dashboard.greeting": "Hi, {name}!",
     "dashboard.heroTitle": "Know your skin better",
-    "dashboard.heroDesc": "Discover the visible characteristics of your skin with AI-powered cosmetic analysis. Observe, learn, and improve your personal care routine.",
+    "dashboard.heroDesc":
+      "Discover the visible characteristics of your skin with AI-powered cosmetic analysis. Observe, learn, and improve your personal care routine.",
     "dashboard.startAnalysis": "Start Analysis",
     "dashboard.seeHow": "See how it works",
     "dashboard.whatToDo": "What do you want to do today?",
@@ -619,7 +643,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "dashboard.analysisLabel": "Analysis {type}",
     "dashboard.errorLoading": "Error loading analyses",
     "community.showMore": "Show more",
-    "community.showLess": "Show less",
+    "community.showLess": "Show less"
   },
   es: {
     "app.name": "The Serene Lens",
@@ -707,7 +731,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "common.select": "Selecciona",
     "common.gotIt": "Entendido",
     "common.somethingWentWrong": "Algo salió mal",
-    "common.disclaimer": "Este análisis es solo informativo y no constituye un diagnóstico médico. Consulta siempre a un profesional de la salud para problemas de la piel.",
+    "common.disclaimer":
+      "Este análisis es solo informativo y no constituye un diagnóstico médico. Consulta siempre a un profesional de la salud para problemas de la piel.",
     "common.search": "Buscar",
     "common.status": "Estado",
     "common.active": "Activo",
@@ -777,6 +802,17 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "subscription.status": "Estado",
     "subscription.paid": "Pagado",
     "subscription.pending": "Pendiente",
+    "subscription.cancelled": "Cancelada",
+    "subscription.cancel": "Cancelar suscripción",
+    "subscription.cancelTitle": "¿Cancelar tu suscripción?",
+    "subscription.cancelBody":
+      "Conservas el acceso hasta el final del período que ya pagaste. La cancelación no genera reembolso automático del período pagado (puedes solicitarlo dentro de los primeros 7 días, ver Reembolsos) y no se realizará ningún cargo adicional.",
+    "subscription.cancelConfirm": "Sí, cancelar mi suscripción",
+    "subscription.cancelKeep": "Mantener mi suscripción",
+    "subscription.cancelSuccess": "Tu suscripción ha sido cancelada.",
+    "subscription.cancelError": "No pudimos cancelar tu suscripción. Intenta de nuevo.",
+    "subscription.accessUntil": "Acceso hasta",
+    "subscription.noRefund": "La cancelación no genera reembolso automático del período pagado.",
     "report.title": "Informe y Rutina",
     "report.subtitle": "Tu Informe Personalizado",
     "report.monthlyComparison": "Comparativa Mensual",
@@ -889,14 +925,16 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "esthetician.flyerTitle": "Flyer Digital",
     "esthetician.emailTemplate": "Plantilla de Email",
     "esthetician.emailSubject": "Te invito a descubrir tu piel con IA",
-    "esthetician.emailBody": "¡Hola! Estoy usando The Serene Lens con mis clientes. Usa mi código {code} al registrarte y obtén un descuento especial. Es una herramienta de análisis de piel con IA que nos ayuda a dar seguimiento profesional a tu progreso.",
+    "esthetician.emailBody":
+      "¡Hola! Estoy usando The Serene Lens con mis clientes. Usa mi código {code} al registrarte y obtén un descuento especial. Es una herramienta de análisis de piel con IA que nos ayuda a dar seguimiento profesional a tu progreso.",
     "esthetician.estheticianCodeLabel": "Código de Esteticista (opcional)",
     "esthetician.codePlaceholder": "ej. EST-ABC123",
     "esthetician.codeHelp": "Si un esteticista te dio un código, ingrésalo aquí para vincular tu cuenta",
     "esthetician.codeInvalid": "Código de esteticista inválido",
     "dashboard.greeting": "¡Hola, {name}!",
     "dashboard.heroTitle": "Conoce mejor tu piel",
-    "dashboard.heroDesc": "Descubre las características visibles de tu piel con análisis cosmético por IA. Observa, aprende y mejora tu rutina de cuidado personal.",
+    "dashboard.heroDesc":
+      "Descubre las características visibles de tu piel con análisis cosmético por IA. Observa, aprende y mejora tu rutina de cuidado personal.",
     "dashboard.startAnalysis": "Comenzar análisis",
     "dashboard.seeHow": "Ver cómo funciona",
     "dashboard.whatToDo": "¿Qué quieres hacer hoy?",
@@ -929,8 +967,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "dashboard.analysisLabel": "Análisis {type}",
     "dashboard.errorLoading": "Error al cargar análisis",
     "community.showMore": "Ver más",
-    "community.showLess": "Ver menos",
-  },
+    "community.showLess": "Ver menos"
+  }
 }
 
 export function t(key: TranslationKey, locale: Locale): string {
