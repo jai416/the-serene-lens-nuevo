@@ -3,6 +3,30 @@ import { db } from "@/lib/db"
 import Link from "next/link"
 
 export const revalidate = 3600
+
+/**
+ * Genera las rutas de producto en el build.
+ *
+ * Sin `generateStaticParams`, Next renderiza la ruta dinámica EN CADA request
+ * (`cache-control: private, no-cache`) ⇒ 1 query a Supabase por visita y
+ * ninguna caché posible. Con esta lista, los 39 productos quedan prerenderizados
+ * y se regeneran como máximo 1 vez por hora (`revalidate`).
+ *
+ * `dynamicParams` sigue en `true` (por defecto): un producto nuevo se
+ * renderiza bajo demanda la primera vez.
+ */
+export async function generateStaticParams() {
+  try {
+    const products = await db.product.findMany({
+      where: { isActive: true },
+      select: { slug: true }
+    })
+    return products.map((product) => ({ slug: product.slug }))
+  } catch {
+    // Si la BD no está disponible en el build, la ruta cae a render dinámico.
+    return []
+  }
+}
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -11,15 +35,11 @@ import Image from "next/image"
 import { SaveProductButton } from "@/components/save-product-button"
 import type { Metadata } from "next"
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const product = await db.product.findUnique({
     where: { slug, isActive: true },
-    select: { name: true, shortDesc: true, description: true, image: true, slug: true, category: true },
+    select: { name: true, shortDesc: true, description: true, image: true, slug: true, category: true }
   })
 
   if (!product) return { title: "Producto no encontrado" }
@@ -37,25 +57,21 @@ export async function generateMetadata({
       url,
       siteName: "The Serene Lens",
       locale: "es_ES",
-      images: product.image ? [{ url: product.image, alt: product.name }] : [],
+      images: product.image ? [{ url: product.image, alt: product.name }] : []
     },
     twitter: {
       card: "summary_large_image",
       title: product.name,
       description,
-      images: product.image ? [product.image] : [],
-    },
+      images: product.image ? [product.image] : []
+    }
   }
 }
 
-export default async function ProductDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const product = await db.product.findUnique({
-    where: { slug, isActive: true },
+    where: { slug, isActive: true }
   })
 
   if (!product) notFound()
@@ -71,9 +87,9 @@ export default async function ProductDetailPage({
     sku: product.id,
     brand: {
       "@type": "Organization",
-      name: "The Serene Lens",
+      name: "The Serene Lens"
     },
-    category: product.category,
+    category: product.category
   }
 
   const skinTypeLabels: Record<string, string> = {
@@ -82,15 +98,12 @@ export default async function ProductDetailPage({
     dry: "Piel seca",
     combination: "Piel mixta",
     sensitive: "Piel sensible",
-    normal: "Piel normal",
+    normal: "Piel normal"
   }
 
   return (
     <div className="min-h-screen px-4 py-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="max-w-4xl mx-auto">
         <Link href="/products">
           <Button variant="ghost" size="sm" className="mb-6">
@@ -114,36 +127,26 @@ export default async function ProductDetailPage({
             <Badge variant="secondary" className="mb-3">
               {product.category}
             </Badge>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mb-3">
-              {product.name}
-            </h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mb-3">{product.name}</h1>
 
-            {product.shortDesc && (
-              <p className="text-sm text-[#666666] mb-2">{product.shortDesc}</p>
-            )}
+            {product.shortDesc && <p className="text-sm text-[#666666] mb-2">{product.shortDesc}</p>}
 
             <p className="text-sm text-[#1A1A1A] mb-4">{product.description}</p>
 
             {product.skinTypes && product.skinTypes !== "all" && (
               <p className="text-sm mb-2">
                 <span className="font-medium text-[#1A1A1A]">Tipo de piel:</span>{" "}
-                <span className="text-[#666666]">
-                  {skinTypeLabels[product.skinTypes] || product.skinTypes}
-                </span>
+                <span className="text-[#666666]">{skinTypeLabels[product.skinTypes] || product.skinTypes}</span>
               </p>
             )}
 
             {product.ingredients && (
               <Card className="bg-[#F8F9FA] border-[#E8E8E8] mt-4">
                 <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-sm font-medium text-[#1A1A1A]">
-                    Ingredientes
-                  </CardTitle>
+                  <CardTitle className="text-sm font-medium text-[#1A1A1A]">Ingredientes</CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  <p className="text-xs text-[#666666] leading-relaxed">
-                    {product.ingredients}
-                  </p>
+                  <p className="text-xs text-[#666666] leading-relaxed">{product.ingredients}</p>
                 </CardContent>
               </Card>
             )}

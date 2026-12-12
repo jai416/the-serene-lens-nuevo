@@ -3,14 +3,20 @@ import type { Metadata } from "next"
 import BlogClient from "./blog-client"
 import type { BlogPost } from "./blog-client"
 
-export const dynamic = "force-dynamic"
+/**
+ * ISR: la lista del blog es contenido editorial (no depende de la sesión del
+ * usuario), así que se prerenderiza y se regenera cada 5 minutos. Antes era
+ * `force-dynamic` ⇒ 2 consultas a Supabase en CADA request y `cache-control:
+ * private, no-cache` (imposible de cachear en el edge).
+ */
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: "Blog de Skincare",
   description: "Artículos sobre cuidado de la piel, ingredientes activos, rutinas y tendencias en skincare.",
   openGraph: {
-    title: "Blog de Skincare | The Serene Lens",
-  },
+    title: "Blog de Skincare | The Serene Lens"
+  }
 }
 
 export default async function BlogPage() {
@@ -33,26 +39,21 @@ export default async function BlogPage() {
           category: true,
           readTime: true,
           views: true,
-          publishedAt: true,
+          publishedAt: true
         },
         take: POSTS_PER_PAGE,
-        orderBy: { publishedAt: "desc" },
+        orderBy: { publishedAt: "desc" }
       }),
-      db.blogPost.count({ where }),
+      db.blogPost.count({ where })
     ])
     posts = fetchedPosts.map((p) => ({
       ...p,
-      publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
+      publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null
     }))
     total = fetchedTotal
   } catch {}
 
   const totalPages = Math.ceil(total / POSTS_PER_PAGE) || 1
 
-  return (
-    <BlogClient
-      initialPosts={posts as BlogPost[]}
-      initialTotalPages={totalPages}
-    />
-  )
+  return <BlogClient initialPosts={posts as BlogPost[]} initialTotalPages={totalPages} />
 }
