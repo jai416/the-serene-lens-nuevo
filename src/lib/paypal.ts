@@ -2,6 +2,17 @@ import { logger } from "@/lib/logger"
 
 const PAYPAL_API_URL = process.env.PAYPAL_API_URL || "https://api-m.paypal.com"
 
+/**
+ * URL base de la API de PayPal leída EN EL MOMENTO de la llamada.
+ *
+ * `PAYPAL_API_URL` (module-level) se evalúa al importar el módulo; este helper
+ * permite que los chequeos de diagnóstico (health profundo) reflejen el entorno
+ * real sin depender del orden de importación. No devuelve secretos: solo la URL.
+ */
+export function getPayPalApiUrl(): string {
+  return process.env.PAYPAL_API_URL || "https://api-m.paypal.com"
+}
+
 /** Timeout de las llamadas de confirmación (verificación/captura/token). */
 const PAYPAL_TIMEOUT_MS = 15_000
 
@@ -15,10 +26,10 @@ async function getAccessToken(): Promise<string> {
     method: "POST",
     headers: {
       Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/x-www-form-urlencoded"
     },
     body: "grant_type=client_credentials",
-    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS),
+    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS)
   })
   if (!res.ok) {
     const text = await res.text().catch(() => "unknown")
@@ -38,31 +49,33 @@ export async function createPayPalOrder(options: {
   const token = await getAccessToken()
   const body = {
     intent: options.intent || "CAPTURE",
-    purchase_units: [{
-      amount: {
-        currency_code: "USD",
-        value: options.amount.toFixed(2),
-      },
-      description: options.description,
-    }],
+    purchase_units: [
+      {
+        amount: {
+          currency_code: "USD",
+          value: options.amount.toFixed(2)
+        },
+        description: options.description
+      }
+    ],
     payment_source: {
       paypal: {
         experience_context: {
           return_url: options.returnUrl,
           cancel_url: options.cancelUrl,
-          user_action: "PAY_NOW",
-        },
-      },
-    },
+          user_action: "PAY_NOW"
+        }
+      }
+    }
   }
 
   const res = await fetch(`${PAYPAL_API_URL}/v2/checkout/orders`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   })
 
   if (!res.ok) {
@@ -108,9 +121,9 @@ export async function capturePayPalOrder(orderId: string): Promise<{ status: str
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "PayPal-Request-Id": captureRequestId(orderId),
+      "PayPal-Request-Id": captureRequestId(orderId)
     },
-    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS),
+    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS)
   })
 
   if (!res.ok) {
@@ -126,12 +139,14 @@ export async function capturePayPalOrder(orderId: string): Promise<{ status: str
   return { status: captureStatus, id: captureId }
 }
 
-export async function verifyPayPalOrder(orderId: string): Promise<{ status: string; amount: number; currency: string | null }> {
+export async function verifyPayPalOrder(
+  orderId: string
+): Promise<{ status: string; amount: number; currency: string | null }> {
   const token = await getAccessToken()
   const res = await fetch(`${PAYPAL_API_URL}/v2/checkout/orders/${orderId}`, {
     headers: { Authorization: `Bearer ${token}` },
     // Fail-closed: un cuelgue de PayPal no debe dejar la confirmación en aire.
-    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS),
+    signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS)
   })
 
   if (!res.ok) {
@@ -164,10 +179,7 @@ export function isPaypalConfigured(): boolean {
  * para órdenes ya existentes.
  */
 export function isPaypalCheckoutEnabled(): boolean {
-  return (
-    process.env.PAYPAL_CHECKOUT_ENABLED === "true" ||
-    process.env.NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED === "true"
-  )
+  return process.env.PAYPAL_CHECKOUT_ENABLED === "true" || process.env.NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED === "true"
 }
 
 /* ------------------------------------------------------------------ */
@@ -183,22 +195,16 @@ export type WebhookSignatureHeaders = {
   authAlgo: string | null
 }
 
-export type WebhookSignatureFailure =
-  | "missing_headers"
-  | "missing_config"
-  | "invalid_signature"
-  | "verification_error"
+export type WebhookSignatureFailure = "missing_headers" | "missing_config" | "invalid_signature" | "verification_error"
 
-export type WebhookSignatureResult =
-  | { ok: true }
-  | { ok: false; reason: WebhookSignatureFailure; detail: string }
+export type WebhookSignatureResult = { ok: true } | { ok: false; reason: WebhookSignatureFailure; detail: string }
 
 const WEBHOOK_HEADER_NAMES: Array<[keyof WebhookSignatureHeaders, string]> = [
   ["transmissionId", "paypal-transmission-id"],
   ["transmissionTime", "paypal-transmission-time"],
   ["transmissionSig", "paypal-transmission-sig"],
   ["certUrl", "paypal-cert-url"],
-  ["authAlgo", "paypal-auth-algo"],
+  ["authAlgo", "paypal-auth-algo"]
 ]
 
 /** Extrae y valida los headers de transmisión de una petición webhook. */
@@ -211,7 +217,7 @@ export function extractWebhookSignatureHeaders(headers: Headers): {
     transmissionTime: headers.get("paypal-transmission-time"),
     transmissionSig: headers.get("paypal-transmission-sig"),
     certUrl: headers.get("paypal-cert-url"),
-    authAlgo: headers.get("paypal-auth-algo"),
+    authAlgo: headers.get("paypal-auth-algo")
   }
   const missing = WEBHOOK_HEADER_NAMES.filter(([key]) => !values[key]).map(([, name]) => name)
   return { values, missing }
@@ -239,7 +245,7 @@ export async function verifyPayPalWebhookSignature(
     return {
       ok: false,
       reason: "missing_headers",
-      detail: `Faltan headers de firma: ${missingHeaders.join(", ")}`,
+      detail: `Faltan headers de firma: ${missingHeaders.join(", ")}`
     }
   }
 
@@ -248,8 +254,7 @@ export async function verifyPayPalWebhookSignature(
     return {
       ok: false,
       reason: "missing_config",
-      detail:
-        "Webhook no verificable: falta PAYPAL_WEBHOOK_ID (id del webhook creado en el panel de PayPal)",
+      detail: "Webhook no verificable: falta PAYPAL_WEBHOOK_ID (id del webhook creado en el panel de PayPal)"
     }
   }
 
@@ -260,7 +265,7 @@ export async function verifyPayPalWebhookSignature(
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         auth_algo: headers.authAlgo,
@@ -269,18 +274,18 @@ export async function verifyPayPalWebhookSignature(
         transmission_sig: headers.transmissionSig,
         transmission_time: headers.transmissionTime,
         webhook_id: webhookId,
-        event,
+        event
       }),
-      signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS),
+      signal: AbortSignal.timeout(PAYPAL_TIMEOUT_MS)
     })
   } catch (e) {
     logger.error("PayPal webhook signature verification error", {
-      error: e instanceof Error ? e.message : "unknown",
+      error: e instanceof Error ? e.message : "unknown"
     })
     return {
       ok: false,
       reason: "verification_error",
-      detail: "No se pudo verificar la firma con PayPal (error o timeout)",
+      detail: "No se pudo verificar la firma con PayPal (error o timeout)"
     }
   }
 
@@ -288,12 +293,12 @@ export async function verifyPayPalWebhookSignature(
     const text = await res.text().catch(() => "unknown")
     logger.error("PayPal verify-webhook-signature error", {
       status: res.status,
-      body: text.slice(0, 500),
+      body: text.slice(0, 500)
     })
     return {
       ok: false,
       reason: "verification_error",
-      detail: `PayPal no pudo verificar la firma (${res.status})`,
+      detail: `PayPal no pudo verificar la firma (${res.status})`
     }
   }
 
@@ -303,7 +308,7 @@ export async function verifyPayPalWebhookSignature(
   }
 
   logger.warn("PayPal webhook signature rejected", {
-    verificationStatus: data?.verification_status || "unknown",
+    verificationStatus: data?.verification_status || "unknown"
   })
   return { ok: false, reason: "invalid_signature", detail: "Firma del webhook no válida" }
 }
