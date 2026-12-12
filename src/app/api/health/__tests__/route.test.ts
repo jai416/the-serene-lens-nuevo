@@ -1,20 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
-const {
-  mockQueryRaw,
-  mockUserCount,
-  mockCacheCount,
-  mockRateLimitCount,
-  mockAppConfigCount,
-  mockGetStats,
-} = vi.hoisted(() => ({
-  mockQueryRaw: vi.fn(),
-  mockUserCount: vi.fn(),
-  mockCacheCount: vi.fn(),
-  mockRateLimitCount: vi.fn(),
-  mockAppConfigCount: vi.fn(),
-  mockGetStats: vi.fn(),
-}))
+const { mockQueryRaw, mockUserCount, mockCacheCount, mockRateLimitCount, mockAppConfigCount, mockGetStats } =
+  vi.hoisted(() => ({
+    mockQueryRaw: vi.fn(),
+    mockUserCount: vi.fn(),
+    mockCacheCount: vi.fn(),
+    mockRateLimitCount: vi.fn(),
+    mockAppConfigCount: vi.fn(),
+    mockGetStats: vi.fn()
+  }))
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -22,12 +16,12 @@ vi.mock("@/lib/db", () => ({
     user: { count: mockUserCount },
     cache: { count: mockCacheCount },
     rateLimit: { count: mockRateLimitCount },
-    appConfig: { count: mockAppConfigCount },
-  },
+    appConfig: { count: mockAppConfigCount }
+  }
 }))
 vi.mock("@/lib/queue", () => ({ analysisQueue: { getStats: mockGetStats } }))
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() }
 }))
 
 import { GET } from "@/app/api/health/route"
@@ -46,7 +40,7 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
       GROQ_API_KEY: process.env.GROQ_API_KEY,
       QVAPAY_APP_ID: process.env.QVAPAY_APP_ID,
       QVAPAY_APP_SECRET: process.env.QVAPAY_APP_SECRET,
-      NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED: process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED,
+      NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED: process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED
     }
 
     mockQueryRaw.mockResolvedValue([])

@@ -18,7 +18,7 @@ const m = vi.hoisted(() => ({
   mockIsConfigured: vi.fn(),
   mockVerifySignature: vi.fn(),
   mockCheckRateLimit: vi.fn(),
-  mockCupRate: vi.fn(),
+  mockCupRate: vi.fn()
 }))
 
 vi.mock("@/lib/db", () => ({
@@ -28,19 +28,19 @@ vi.mock("@/lib/db", () => ({
     user: { update: m.mockUserUpdate },
     subscription: { create: m.mockSubCreate },
     purchasePack: { create: m.mockPackCreate },
-    $transaction: m.mockTransaction,
-  },
+    $transaction: m.mockTransaction
+  }
 }))
 vi.mock("@/lib/qvapay", () => ({
   getQvaPayTransaction: m.mockGetQvaPayTransaction,
   isQvapayConfigured: m.mockIsConfigured,
   verifyQvaPayWebhookSignature: m.mockVerifySignature,
-  QVAPAY_SIGNATURE_WINDOW_SEC: 300,
+  QVAPAY_SIGNATURE_WINDOW_SEC: 300
 }))
 vi.mock("@/lib/cup-rate", () => ({ getCUPRate: m.mockCupRate }))
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.mockCheckRateLimit }))
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
 }))
 
 import { POST } from "@/app/api/payments/webhook-qvapay/route"
@@ -49,13 +49,13 @@ function createRequest(body: unknown, headers?: Record<string, string>) {
   return new Request("http://localhost/api/payments/webhook-qvapay", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
-    body: typeof body === "string" ? body : JSON.stringify(body),
+    body: typeof body === "string" ? body : JSON.stringify(body)
   }) as any
 }
 
 const VALID_HEADERS = {
   "x-qvapay-signature": "firma-ficticia",
-  "x-qvapay-timestamp": "1800000000",
+  "x-qvapay-timestamp": "1800000000"
 }
 
 const BODY = { transaction_uuid: "uuid-1", remote_id: "pay_1", status: "paid", amount: 7.99 }
@@ -79,7 +79,7 @@ beforeEach(() => {
       user: { update: m.mockUserUpdate },
       subscription: { create: m.mockSubCreate },
       purchasePack: { create: m.mockPackCreate },
-      webhookEvent: { create: m.mockWebhookCreate },
+      webhookEvent: { create: m.mockWebhookCreate }
     })
   )
 })
@@ -87,7 +87,11 @@ beforeEach(() => {
 describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
   it("pago REAL confirmado por consulta directa → activa plan y crea webhookEvent (dedup)", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 7.99 })
 
@@ -100,17 +104,23 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
     expect(m.mockPaymentClaim).toHaveBeenCalledTimes(1)
     expect(m.mockUserUpdate).toHaveBeenCalledWith({ where: { id: "u1" }, data: { plan: "PREMIUM" } })
     expect(m.mockSubCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ plan: "PREMIUM", provider: "qvapay", status: "active" }) })
+      expect.objectContaining({
+        data: expect.objectContaining({ plan: "PREMIUM", provider: "qvapay", status: "active" })
+      })
     )
     // Dedup: evento registrado con el transaction_uuid
     expect(m.mockWebhookCreate).toHaveBeenCalledWith({
-      data: expect.objectContaining({ provider: "qvapay", eventType: "uuid-1" }),
+      data: expect.objectContaining({ provider: "qvapay", eventType: "uuid-1" })
     })
   })
 
   it("pack → crea PurchasePack con provider qvapay", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "BASIC", amount: 1.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "BASIC",
+      amount: 1.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 1.99 })
 
@@ -119,13 +129,17 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
     expect(data.data?.received).toBe(true)
     expect(m.mockPackCreate).toHaveBeenCalledWith({
-      data: expect.objectContaining({ packType: "BASIC", analyses: 3, provider: "qvapay", status: "completed" }),
+      data: expect.objectContaining({ packType: "BASIC", analyses: 3, provider: "qvapay", status: "completed" })
     })
     expect(m.mockSubCreate).not.toHaveBeenCalled()
   })
 
   it("firma inválida →401 y NO se procesa nada", async () => {
-    m.mockVerifySignature.mockResolvedValue({ ok: false, reason: "invalid_signature", detail: "Firma del webhook no válida" })
+    m.mockVerifySignature.mockResolvedValue({
+      ok: false,
+      reason: "invalid_signature",
+      detail: "Firma del webhook no válida"
+    })
 
     const res = await POST(createRequest(BODY, VALID_HEADERS))
     const data = await res.json()
@@ -138,7 +152,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
   })
 
   it("headers ausentes →400", async () => {
-    m.mockVerifySignature.mockResolvedValue({ ok: false, reason: "missing_headers", detail: "Faltan headers de firma: x-qvapay-signature" })
+    m.mockVerifySignature.mockResolvedValue({
+      ok: false,
+      reason: "missing_headers",
+      detail: "Faltan headers de firma: x-qvapay-signature"
+    })
 
     const res = await POST(createRequest(BODY))
     const data = await res.json()
@@ -149,7 +167,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
   })
 
   it("timestamp fuera de ventana (replay) →401", async () => {
-    m.mockVerifySignature.mockResolvedValue({ ok: false, reason: "stale_timestamp", detail: "Timestamp fuera de la ventana de ±300s (posible replay)" })
+    m.mockVerifySignature.mockResolvedValue({
+      ok: false,
+      reason: "stale_timestamp",
+      detail: "Timestamp fuera de la ventana de ±300s (posible replay)"
+    })
 
     const res = await POST(createRequest(BODY, VALID_HEADERS))
     expect(res.status).toBe(401)
@@ -202,7 +224,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("pago ya completado → received sin tocar nada", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "completed", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "completed",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
 
     const res = await POST(createRequest(BODY, VALID_HEADERS))
@@ -215,7 +241,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("QvaPay aún no confirma el pago (status pending) → verified:false sin activar", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "pending", amount: 7.99 })
 
@@ -229,7 +259,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("importe discordante → verified:false reason=amount sin activar", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 4.99 })
 
@@ -244,7 +278,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("error consultando QvaPay → error del servidor (sin falso éxito)", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockRejectedValue(new Error("timeout"))
 
@@ -259,20 +297,22 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("dos entregas simultáneas → UNA sola activación (reclamo atómico)", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 7.99 })
     // Solo la primera solicitud gana el reclamo pending→completed; la segunda
     // recibe count:0 → claimPaymentCompletion lanza AlreadyActivatedError →
     // la transacción se revierte y la ruta responde duplicate (comportamiento
     // real de la ruta, sin atajos en el mock).
-    m.mockPaymentClaim
-      .mockResolvedValueOnce({ count: 1 })
-      .mockResolvedValueOnce({ count: 0 })
+    m.mockPaymentClaim.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
 
     const [r1, r2] = await Promise.all([
       POST(createRequest(BODY, VALID_HEADERS)),
-      POST(createRequest(BODY, VALID_HEADERS)),
+      POST(createRequest(BODY, VALID_HEADERS))
     ])
     const d1 = await r1.json()
     const d2 = await r2.json()
@@ -291,7 +331,7 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
     const bigBody = JSON.stringify({
       transaction_uuid: "uuid-1",
       status: "paid",
-      pad: "x".repeat(70 * 1024),
+      pad: "x".repeat(70 * 1024)
     })
 
     const res = await POST(createRequest(bigBody, VALID_HEADERS))
@@ -306,7 +346,11 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
 
   it("la traza del evento se acota a4000 caracteres (payload sin persistir gigante)", async () => {
     m.mockPaymentFindUnique.mockResolvedValue({
-      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
     })
     m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 7.99 })
 
@@ -314,7 +358,7 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
       transaction_uuid: "uuid-1",
       status: "paid",
       amount: 7.99,
-      nota: "y".repeat(8000), // <64KB: pasa el tope pero no debe persistirse entero
+      nota: "y".repeat(8000) // <64KB: pasa el tope pero no debe persistirse entero
     })
 
     const res = await POST(createRequest(body, VALID_HEADERS))

@@ -31,7 +31,7 @@ export async function GET() {
     const groqKey = process.env.GROQ_API_KEY
     checks.groq = {
       status: groqKey ? "ok" : "degraded",
-      detail: groqKey ? "1 clave configurada" : "No configurada",
+      detail: groqKey ? "1 clave configurada" : "No configurada"
     }
     if (!groqKey) overallStatus = "degraded"
   } catch {
@@ -47,16 +47,12 @@ export async function GET() {
     if (!process.env.PAYPAL_CLIENT_SECRET) missing.push("PAYPAL_CLIENT_SECRET")
 
     const apiUrl = process.env.PAYPAL_API_URL
-    const environment = !apiUrl
-      ? "live (URL por defecto)"
-      : apiUrl.includes("sandbox")
-      ? "sandbox"
-      : "live"
+    const environment = !apiUrl ? "live (URL por defecto)" : apiUrl.includes("sandbox") ? "sandbox" : "live"
 
     if (missing.length > 0) {
       checks.paypal = {
         status: "degraded",
-        detail: `Faltan: ${missing.join(", ")} · entorno: ${environment}`,
+        detail: `Faltan: ${missing.join(", ")} · entorno: ${environment}`
       }
       overallStatus = "degraded"
     } else {
@@ -91,7 +87,7 @@ export async function GET() {
     const expiredCount = await db.cache.count({ where: { expiresAt: { lt: new Date() } } })
     checks.cache = {
       status: "ok",
-      detail: `${cacheCount} entradas (${expiredCount} expiradas)`,
+      detail: `${cacheCount} entradas (${expiredCount} expiradas)`
     }
   } catch {
     checks.cache = { status: "degraded", detail: "No disponible" }
@@ -117,7 +113,7 @@ export async function GET() {
   checks.queue = {
     status: queueStats.failed > 0 ? "degraded" : "ok",
     latencyMs: queueStats.pending,
-    detail: `${queueStats.pending} pendientes, ${queueStats.processing} procesando, ${queueStats.failed} fallidos`,
+    detail: `${queueStats.pending} pendientes, ${queueStats.processing} procesando, ${queueStats.failed} fallidos`
   }
 
   const memUsage = process.memoryUsage()
@@ -126,7 +122,7 @@ export async function GET() {
   checks.memory = {
     status: heapUsedMB > 500 ? "degraded" : "ok",
     latencyMs: heapUsedMB,
-    detail: `${heapUsedMB}MB / ${heapTotalMB}MB`,
+    detail: `${heapUsedMB}MB / ${heapTotalMB}MB`
   }
   if (heapUsedMB > 400) {
     logger.warn(`[MEMORY WARNING] ${heapUsedMB}MB used — near Render free tier limit`)
@@ -144,14 +140,14 @@ export async function GET() {
     memory: {
       heapUsedMB,
       heapTotalMB,
-      rssMB: Math.round(memUsage.rss / 1024 / 1024),
-    },
+      rssMB: Math.round(memUsage.rss / 1024 / 1024)
+    }
   }
 
   return NextResponse.json(response, {
     status: overallStatus === "ok" ? 200 : 503,
     headers: {
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-    },
+      "Cache-Control": "no-cache, no-store, must-revalidate"
+    }
   })
 }

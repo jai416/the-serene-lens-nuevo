@@ -30,7 +30,7 @@ interface Payment {
 const PROVIDER_LABELS: Record<string, string> = {
   qvapay: "QvaPay",
   paypal: "PayPal",
-  transfer: "Transfermóvil",
+  transfer: "Transfermóvil"
 }
 
 export default function AdminPaymentsPage() {
@@ -41,24 +41,29 @@ export default function AdminPaymentsPage() {
   useEffect(() => {
     if (session?.user?.role === "ADMIN") {
       fetch("/api/admin/payments")
-        .then((r) => r.ok ? r.json() : { data: { payments: [] } })
+        .then((r) => (r.ok ? r.json() : { data: { payments: [] } }))
         .then((d) => setPayments(d?.data?.payments || d.payments || []))
         .catch(() => toast.error("Error al cargar pagos"))
     }
   }, [session])
 
-  if (status === "loading") return <div className="min-h-screen pt-24 flex items-center justify-center"><ListSkeleton rows={5} /></div>
+  if (status === "loading")
+    return (
+      <div className="min-h-screen pt-24 flex items-center justify-center">
+        <ListSkeleton rows={5} />
+      </div>
+    )
   if (!session || session.user.role !== "ADMIN") redirect("/")
 
-  const totalRevenue = payments
-    .filter((p) => p.status === "completed")
-    .reduce((sum, p) => sum + p.amount, 0)
+  const totalRevenue = payments.filter((p) => p.status === "completed").reduce((sum, p) => sum + p.amount, 0)
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] pt-24 pb-16 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">{t("common.back", locale)}</Link>
+          <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">
+            {t("common.back", locale)}
+          </Link>
           <Badge variant="secondary" className="mb-4 rounded-full px-4 py-1.5">
             <CreditCard className="w-3.5 h-3.5 mr-2" />
             Pagos
@@ -92,9 +97,7 @@ export default function AdminPaymentsPage() {
                     <td className="p-4 font-medium">{p.user.name || "—"}</td>
                     <td className="p-4 text-[#666666]">{p.user.email}</td>
                     <td className="p-4">{p.plan}</td>
-                    <td className="p-4 text-sm text-[#666666]">
-                      {PROVIDER_LABELS[p.provider] || p.provider}
-                    </td>
+                    <td className="p-4 text-sm text-[#666666]">{PROVIDER_LABELS[p.provider] || p.provider}</td>
                     <td className="p-4 font-medium">{formatPrice(p.amount, p.currency)}</td>
                     <td className="p-4">
                       {p.status === "completed" ? (
@@ -113,13 +116,15 @@ export default function AdminPaymentsPage() {
                     </td>
                     <td className="p-4 text-xs text-[#666666]">{formatDate(p.createdAt)}</td>
                     <td className="p-4 text-xs text-[#666666] font-mono">
-                      {(p.paypalOrderId || p.qvapayId) ? (p.paypalOrderId || p.qvapayId)!.slice(0, 12) + "..." : "—"}
+                      {p.paypalOrderId || p.qvapayId ? (p.paypalOrderId || p.qvapayId)!.slice(0, 12) + "..." : "—"}
                     </td>
                   </tr>
                 ))}
                 {payments.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-[#666666]">No hay pagos registrados</td>
+                    <td colSpan={7} className="p-8 text-center text-[#666666]">
+                      No hay pagos registrados
+                    </td>
                   </tr>
                 )}
               </tbody>

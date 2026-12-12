@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
   mockUpdate: vi.fn(),
   mockIsConfigured: vi.fn(),
   mockCreateInvoice: vi.fn(),
-  mockCupRate: vi.fn(),
+  mockCupRate: vi.fn()
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn(() => m.mockSession()) }))
@@ -21,16 +21,16 @@ vi.mock("@/lib/csrf-middleware", () => ({ validateCsrf: vi.fn(() => true) }))
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => m.mockRateLimit()) }))
 vi.mock("@/lib/db", () => ({
   db: {
-    payment: { findFirst: m.mockFindFirst, create: m.mockCreate, update: m.mockUpdate },
-  },
+    payment: { findFirst: m.mockFindFirst, create: m.mockCreate, update: m.mockUpdate }
+  }
 }))
 vi.mock("@/lib/cup-rate", () => ({ getCUPRate: m.mockCupRate }))
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
 }))
 vi.mock("@/lib/qvapay", () => ({
   isQvapayConfigured: m.mockIsConfigured,
-  createQvaPayInvoice: m.mockCreateInvoice,
+  createQvaPayInvoice: m.mockCreateInvoice
 }))
 
 import { POST } from "@/app/api/payments/create-qvapay/route"
@@ -39,7 +39,7 @@ function createRequest(body: unknown) {
   return new Request("http://localhost/api/payments/create-qvapay", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   }) as any
 }
 
@@ -59,7 +59,7 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
     m.mockCupRate.mockResolvedValue(500)
     m.mockCreateInvoice.mockResolvedValue({
       transactionUuid: "uuid-123",
-      url: "https://www.qvapay.com/pay/uuid-123",
+      url: "https://www.qvapay.com/pay/uuid-123"
     })
   })
 
@@ -79,20 +79,20 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
 
     expect(m.mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ provider: "qvapay", plan: "PREMIUM", amount: 7.99, status: "pending_creation" }),
+        data: expect.objectContaining({ provider: "qvapay", plan: "PREMIUM", amount: 7.99, status: "pending_creation" })
       })
     )
     expect(m.mockCreateInvoice).toHaveBeenCalledWith(
       expect.objectContaining({
         amount: 7.99,
         remoteId: "pay-1",
-        webhookUrl: expect.stringContaining("/api/payments/webhook-qvapay"),
+        webhookUrl: expect.stringContaining("/api/payments/webhook-qvapay")
       })
     )
     // Tras la factura: qvapayId = transaction_uuid y estado pending
     expect(m.mockUpdate).toHaveBeenCalledWith({
       where: { id: "pay-1" },
-      data: { qvapayId: "uuid-123", status: "pending" },
+      data: { qvapayId: "uuid-123", status: "pending" }
     })
   })
 
@@ -130,7 +130,13 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
   })
 
   it("intención pendiente ya con URL → devuelve existing sin reabrir", async () => {
-    m.mockFindFirst.mockResolvedValue({ id: "pay-0", status: "pending", qvapayId: "uuid-previo", paypalOrderId: null, provider: "qvapay" })
+    m.mockFindFirst.mockResolvedValue({
+      id: "pay-0",
+      status: "pending",
+      qvapayId: "uuid-previo",
+      paypalOrderId: null,
+      provider: "qvapay"
+    })
 
     const res = await POST(createRequest({ plan: "PREMIUM" }))
     const data = await res.json()
@@ -178,7 +184,7 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
     expect(data.success).toBe(false)
     expect(m.mockUpdate).toHaveBeenCalledWith({
       where: { id: "pay-1" },
-      data: { status: "failed" },
+      data: { status: "failed" }
     })
   })
 
@@ -204,7 +210,7 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
 
     const [r1, r2] = await Promise.all([
       POST(createRequest({ plan: "PREMIUM" })),
-      POST(createRequest({ plan: "PREMIUM" })),
+      POST(createRequest({ plan: "PREMIUM" }))
     ])
     const d1 = await r1.json()
     const d2 = await r2.json()

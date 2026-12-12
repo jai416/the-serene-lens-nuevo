@@ -50,12 +50,12 @@ export async function POST(req: NextRequest) {
     const signature = await verifyQvaPayWebhookSignature({
       rawBody,
       signature: req.headers.get("x-qvapay-signature"),
-      timestamp: req.headers.get("x-qvapay-timestamp"),
+      timestamp: req.headers.get("x-qvapay-timestamp")
     })
     if (!signature.ok) {
       logger.warn("QvaPay webhook rejected: signature verification failed", {
         reason: signature.reason,
-        detail: signature.detail,
+        detail: signature.detail
       })
       switch (signature.reason) {
         case "missing_headers":
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
 
     // Deduplicación por ID de transacción de QvaPay.
     const existingEvent = await db.webhookEvent.findFirst({
-      where: { provider: "qvapay", eventType: orderId, processedAt: { not: null } },
+      where: { provider: "qvapay", eventType: orderId, processedAt: { not: null } }
     })
     if (existingEvent) {
       logger.info("QvaPay webhook already processed, skipping", { transactionUuid: orderId })
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     }
 
     const payment = await db.payment.findUnique({
-      where: { qvapayId: orderId },
+      where: { qvapayId: orderId }
     })
 
     if (!payment) {
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
       logger.error("QvaPay webhook amount mismatch", {
         transactionUuid: orderId,
         expected: payment.amount,
-        actual: transaction.amount,
+        actual: transaction.amount
       })
       return ok({ received: true, verified: false, type: "plan", reason: "amount" })
     }
@@ -149,13 +149,13 @@ export async function POST(req: NextRequest) {
               amountUsd,
               amountCup: amountUsd * cupRate,
               analyses,
-              status: "completed",
-            },
+              status: "completed"
+            }
           })
         } else if (payment.plan) {
           await tx.user.update({
             where: { id: payment.userId },
-            data: { plan: payment.plan },
+            data: { plan: payment.plan }
           })
 
           const isAnnual = payment.plan.endsWith("_ANNUAL")
@@ -169,8 +169,8 @@ export async function POST(req: NextRequest) {
               plan: payment.plan,
               status: "active",
               currentPeriodStart: new Date(),
-              currentPeriodEnd: periodEnd,
-            },
+              currentPeriodEnd: periodEnd
+            }
           })
         }
 
@@ -181,8 +181,8 @@ export async function POST(req: NextRequest) {
             // Auditoría FASE C: traza acotada (el cuerpo completo no aporta
             // y un payload enorme no debe persistirse).
             payload: rawBody.slice(0, 4000),
-            processedAt: new Date(),
-          },
+            processedAt: new Date()
+          }
         })
       })
     } catch (e) {

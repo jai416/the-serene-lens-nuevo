@@ -15,7 +15,7 @@ import { getClientIp } from "@/lib/client-ip"
 import { runExclusive } from "@/lib/payment-intent-lock"
 
 const createQvapaySchema = z.object({
-  plan: z.string().min(1),
+  plan: z.string().min(1)
 })
 
 /**
@@ -93,7 +93,10 @@ export async function POST(req: NextRequest) {
     // construye su propia Response sobre ese dato compartido).
     const intentKey = `create-qvapay:${session.user.id}:${parsed.data.plan}`
     type IntentResult =
-      | { kind: "ok"; data: { url: string | null; id: string | null; provider: string; existing?: boolean; paymentId?: string } }
+      | {
+          kind: "ok"
+          data: { url: string | null; id: string | null; provider: string; existing?: boolean; paymentId?: string }
+        }
       | { kind: "conflict"; message: string }
 
     const result = await runExclusive<IntentResult>(intentKey, async () => {
@@ -101,13 +104,16 @@ export async function POST(req: NextRequest) {
         where: {
           userId: session.user.id,
           plan: parsed.data.plan,
-          status: { in: ["pending_creation", "pending"] },
-        },
+          status: { in: ["pending_creation", "pending"] }
+        }
       })
       if (existingIntent) {
         logger.info("Found existing pending payment", { paymentId: existingIntent.id, status: existingIntent.status })
         if (existingIntent.status === "pending_creation") {
-          return { kind: "conflict", message: "Ya hay un pago en proceso para este plan. Espera unos segundos y vuelve a intentar." }
+          return {
+            kind: "conflict",
+            message: "Ya hay un pago en proceso para este plan. Espera unos segundos y vuelve a intentar."
+          }
         }
         return {
           kind: "ok",
@@ -116,8 +122,8 @@ export async function POST(req: NextRequest) {
             id: existingIntent.qvapayId ?? existingIntent.paypalOrderId,
             provider: existingIntent.provider,
             existing: true,
-            paymentId: existingIntent.id,
-          },
+            paymentId: existingIntent.id
+          }
         }
       }
 
@@ -129,8 +135,8 @@ export async function POST(req: NextRequest) {
           status: "pending_creation",
           amount,
           amountUsd: amount,
-          amountCup: amount * cupRate,
-        },
+          amountCup: amount * cupRate
+        }
       })
 
       let invoice: { transactionUuid: string; url: string }
@@ -139,12 +145,12 @@ export async function POST(req: NextRequest) {
           amount,
           description: isPack ? `${packDef!.name} - The Serene Lens` : `Plan ${planDef!.name} - The Serene Lens`,
           remoteId: payment.id,
-          webhookUrl: `${appUrl}/api/payments/webhook-qvapay`,
+          webhookUrl: `${appUrl}/api/payments/webhook-qvapay`
         })
       } catch (e) {
         await db.payment.update({
           where: { id: payment.id },
-          data: { status: "failed" },
+          data: { status: "failed" }
         })
         throw e
       }
@@ -155,13 +161,13 @@ export async function POST(req: NextRequest) {
         where: { id: payment.id },
         data: {
           qvapayId: invoice.transactionUuid,
-          status: "pending",
-        },
+          status: "pending"
+        }
       })
 
       return {
         kind: "ok",
-        data: { url: invoice.url, id: invoice.transactionUuid, provider: "qvapay" },
+        data: { url: invoice.url, id: invoice.transactionUuid, provider: "qvapay" }
       }
     })
 

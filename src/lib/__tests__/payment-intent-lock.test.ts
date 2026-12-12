@@ -18,10 +18,7 @@ describe("runExclusive", () => {
       return "ok"
     })
 
-    const [a, b] = await Promise.all([
-      runExclusive("user1:plan:PREMIUM", fn),
-      runExclusive("user1:plan:PREMIUM", fn),
-    ])
+    const [a, b] = await Promise.all([runExclusive("user1:plan:PREMIUM", fn), runExclusive("user1:plan:PREMIUM", fn)])
 
     expect(fn).toHaveBeenCalledTimes(1)
     expect(a).toBe("ok")
@@ -46,7 +43,7 @@ describe("runExclusive", () => {
 
     const results = await Promise.allSettled([
       runExclusive("user3:plan:PRO", boom),
-      runExclusive("user3:plan:PRO", boom),
+      runExclusive("user3:plan:PRO", boom)
     ])
 
     expect(boom).toHaveBeenCalledTimes(1)
@@ -64,7 +61,7 @@ describe("runExclusive", () => {
 
     const [a, b] = await Promise.all([
       runExclusive("userA:plan:PREMIUM", () => fn("A")),
-      runExclusive("userB:plan:PRO", () => fn("B")),
+      runExclusive("userB:plan:PRO", () => fn("B"))
     ])
 
     expect(fn).toHaveBeenCalledTimes(2)
@@ -76,10 +73,7 @@ describe("runExclusive", () => {
     const payload = { paymentId: "pay_1", url: "https://qvapay.test/pay/1" }
     const fn = vi.fn(async () => payload)
 
-    const [a, b] = await Promise.all([
-      runExclusive("user4:plan:PRO", fn),
-      runExclusive("user4:plan:PRO", fn),
-    ])
+    const [a, b] = await Promise.all([runExclusive("user4:plan:PRO", fn), runExclusive("user4:plan:PRO", fn)])
 
     expect(a).toBe(payload)
     expect(b).toBe(payload)

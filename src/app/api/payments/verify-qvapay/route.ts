@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
     const payment = await db.payment.findUnique({
       where: { qvapayId: qvapayTransactionId },
-      include: { user: true },
+      include: { user: true }
     })
 
     if (!payment) {
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       logger.error("QvaPay status check failed", {
         error: e instanceof Error ? e.message : "Unknown",
-        transactionId: qvapayTransactionId,
+        transactionId: qvapayTransactionId
       })
       return error("No se pudo verificar el estado del pago")
     }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     logger.info("QvaPay payment verify result", {
       transactionId: qvapayTransactionId,
       status: transaction.status,
-      paymentStatus: payment.status,
+      paymentStatus: payment.status
     })
 
     if (transaction.status !== "paid") {
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       logger.error("QvaPay verify amount mismatch", {
         transactionId: qvapayTransactionId,
         expected: payment.amount,
-        actual: transaction.amount,
+        actual: transaction.amount
       })
       return error("El pago confirmado por QvaPay no coincide con el importe del pedido", 400)
     }
@@ -117,8 +117,8 @@ export async function POST(req: NextRequest) {
               amountUsd,
               amountCup: amountUsd * cupRate,
               analyses,
-              status: "completed",
-            },
+              status: "completed"
+            }
           })
         } else if (payment.plan) {
           const isAnnual = payment.plan.endsWith("_ANNUAL")
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
 
           await tx.user.update({
             where: { id: payment.userId },
-            data: { plan: payment.plan },
+            data: { plan: payment.plan }
           })
 
           await tx.subscription.create({
@@ -137,8 +137,8 @@ export async function POST(req: NextRequest) {
               plan: payment.plan,
               status: "active",
               currentPeriodStart: new Date(),
-              currentPeriodEnd: periodEnd,
-            },
+              currentPeriodEnd: periodEnd
+            }
           })
         }
       })

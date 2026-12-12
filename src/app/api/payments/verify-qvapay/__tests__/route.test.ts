@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   mockSubCreate: vi.fn(),
   mockPackCreate: vi.fn(),
   mockGetQvaPayTransaction: vi.fn(),
-  mockRateLimit: vi.fn(),
+  mockRateLimit: vi.fn()
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn(() => m.mockSession()) }))
@@ -24,12 +24,12 @@ vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.mockRateLimit }))
 vi.mock("@/lib/db", () => ({
   db: {
     payment: { findUnique: m.mockFindUnique },
-    $transaction: m.mockTransaction,
-  },
+    $transaction: m.mockTransaction
+  }
 }))
 vi.mock("@/lib/qvapay", () => ({ getQvaPayTransaction: m.mockGetQvaPayTransaction }))
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
 }))
 
 import { POST } from "@/app/api/payments/verify-qvapay/route"
@@ -38,7 +38,7 @@ function createRequest(body: unknown) {
   return new Request("http://localhost/api/payments/verify-qvapay", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   }) as any
 }
 
@@ -50,7 +50,7 @@ const pendingPayment = {
   amount: 7.99,
   currency: "USD",
   status: "pending",
-  user: {},
+  user: {}
 }
 
 describe("POST /api/payments/verify-qvapay (FASE B)", () => {
@@ -68,7 +68,7 @@ describe("POST /api/payments/verify-qvapay (FASE B)", () => {
         payment: { updateMany: m.mockPaymentClaim },
         user: { update: m.mockUserUpdate },
         subscription: { create: m.mockSubCreate },
-        purchasePack: { create: m.mockPackCreate },
+        purchasePack: { create: m.mockPackCreate }
       })
     )
   })
