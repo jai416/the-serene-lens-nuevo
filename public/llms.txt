@@ -1,0 +1,68 @@
+# The Serene Lens
+
+> The Serene Lens es una aplicación web de observación cosmética de la piel con inteligencia artificial: subes una foto de tu rostro y recibes observaciones sobre las características visibles de tu piel (textura, tono, brillo, apariencia de hidratación) junto con recomendaciones educativas de rutina. Es una herramienta educativa y de bienestar: **no es un diagnóstico médico ni dermatológico** y no sustituye la consulta con un profesional de la salud.
+
+Datos de esta guía: producción `https://the-serene-lens-nuevo.onrender.com` · métricas verificadas en la base de datos el 2026-12-12.
+
+## Qué ofrece
+
+- Observación cosmética personalizada a partir de una selfie (resultado en menos de 30 segundos).
+- Diario de piel con seguimiento de la evolución de las observaciones.
+- 64 guías de cuidado de la piel descargables en PDF desde `/guides`.
+- 37 artículos de blog publicados sobre ingredientes, texturas y rutinas (`/blog`).
+- Catálogo de productos con análisis de ingredientes (`/products`).
+- Comunidad con 3 espacios, publicaciones de usuarios e insignias (`/community`).
+- Acceso al bot de Telegram y a la web desde la misma cuenta.
+
+## Planes y precios (USD)
+
+| Plan | Mensual | Anual | Análisis por mes |
+|---|---|---|---|
+| Essential | 0 USD | — | 3 |
+| Premium | 7,99 USD | 79,99 USD | ilimitados |
+| Pro | 9,99 USD | 99,99 USD | ilimitados |
+| Pro+ | 14,99 USD | 199,99 USD | ilimitados |
+| Esteticista | 49,99 USD | 499,99 USD | ilimitados + gestión de hasta 200 clientes |
+
+Todos los planes de pago incluyen los análisis ilimitados del plan y acceso a la comunidad. Los planes anuales se cobran por adelantado y cubren 12 meses.
+
+## Packs de análisis (USD, pago único)
+
+| Pack | Análisis | Precio |
+|---|---|---|
+| Pack Básico | 3 | 1,99 USD |
+| Pack Popular | 5 | 4,99 USD |
+| Pack de 10 | 10 | 4,99 USD |
+| Pack Avanzado | 15 | 6,99 USD |
+| Pack de 25 | 25 | 9,99 USD |
+
+Los packs caducan a los 30 días desde su compra y se consumen antes que los análisis incluidos en el plan.
+
+## Formas de pago
+
+- **PayPal (USD)** — automático, para clientes fuera de Cuba. La orden se activa solo cuando PayPal confirma el pago como `COMPLETED` y el importe coincide con el plan o pack elegido.
+- **Transfermóvil (CUP)** — canal principal para clientes en Cuba, con validación manual por referencia.
+
+No se aceptan otros métodos de pago. Las suscripciones se renuevan por compra manual: no hay cobro automático recurrente, y la cancelación se realiza desde la cuenta del usuario.
+
+## Contenido destacado
+
+- [Planes y precios](https://the-serene-lens-nuevo.onrender.com/pricing): tabla completa de planes y packs.
+- [Guías de cuidado de la piel](https://the-serene-lens-nuevo.onrender.com/guides): 64 guías en PDF (textura, hidratación, protección solar, rutinas por tipo de piel).
+- [Blog](https://the-serene-lens-nuevo.onrender.com/blog): artículos sobre ingredientes y rutinas.
+- [Productos](https://the-serene-lens-nuevo.onrender.com/products): catálogo con análisis de ingredientes.
+- [Análisis de piel con IA](https://the-serene-lens-nuevo.onrender.com/analisis-de-piel-con-ia): cómo funciona la observación cosmética.
+- [Rutina de skincare personalizada](https://the-serene-lens-nuevo.onrender.com/rutina-skincare-personalizada): guía de uso para construir la rutina.
+
+## Información legal y de contacto
+
+- [Política de pagos](https://the-serene-lens-nuevo.onrender.com/payment-policy)
+- [Reembolsos](https://the-serene-lens-nuevo.onrender.com/refunds)
+- [Términos y condiciones](https://the-serene-lens-nuevo.onrender.com/terms)
+- [Política de privacidad](https://the-serene-lens-nuevo.onrender.com/privacy)
+- [Contacto](https://the-serene-lens-nuevo.onrender.com/contact)
+
+## Enlaces técnicos
+
+- [Mapa del sitio](https://the-serene-lens-nuevo.onrender.com/sitemap.xml)
+- [robots.txt](https://the-serene-lens-nuevo.onrender.com/robots.txt)
