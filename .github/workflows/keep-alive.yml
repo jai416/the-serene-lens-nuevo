@@ -8,13 +8,21 @@ name: Keep Alive
 
 on:
   schedule:
-    # Cada 10 minutos (Render free se despierta solo en el primer ping)
-    - cron: "*/10 * * * *"
+    # Cada 5 minutos. OJO: el scheduler de GitHub Actions aplaza y omite
+    # ejecuciones (medidos huecos de 4-17 h), así que esto NO garantiza que la
+    # instancia esté siempre despierta. Para eliminar los cold starts de forma
+    # fiable hace falta un pinger externo (UptimeRobot, cada 5 min) o un plan
+    # de Render con crons nativos (Starter). Ver docs/PERFORMANCE-TTFB-2026-12.md
+    - cron: "*/5 * * * *"
   # Permite lanzarlo a mano desde la pestaña Actions para probarlo
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
 
 jobs:
   ping:

@@ -3,6 +3,9 @@ services:
     name: the-serene-lens
     env: node
     region: ohio
+    # `free` duerme la instancia tras 15 min sin actividad ⇒ cold starts de
+    # 7-9 s. `starter` (de pago) elimina el spin-down y habilita los crons
+    # nativos. Ver docs/PERFORMANCE-TTFB-2026-12.md
     plan: free
     buildCommand: npm install && npm run build
     startCommand: npm start
@@ -25,7 +28,10 @@ services:
       - key: PAYPAL_CLIENT_SECRET
         sync: false
       - key: PAYPAL_API_URL
-        value: https://api-m.paypal.com
+        # Debe coincidir con el par de credenciales. En producción se verificó
+        # (health ?deep=1) que Render usa SANDBOX: si aquí se pone la URL live
+        # con claves sandbox, el primer cobro real fallaría al autenticar.
+        value: https://api-m.sandbox.paypal.com
       - key: GEMINI_API_KEY
         sync: false
       - key: CRON_SECRET
@@ -46,3 +52,19 @@ services:
         sync: false
       - key: TRANSFER_HOLDER
         sync: false
+
+# Cron nativo de Render (mantiene la instancia despierta y dispara los
+# trabajos programados). SOLO disponible en planes de pago (Starter+): si
+# Render sincroniza este blueprint con `plan: free`, el cron sería rechazado.
+# Mientras tanto, el keep-alive lo hace el workflow de GitHub Actions
+# (.github/workflows/keep-alive.yml) o un pinger externo.
+#
+# services:
+#   - type: cron
+#     name: the-serene-lens-keep-alive
+#     schedule: "*/5 * * * *"
+#     url: https://the-serene-lens-nuevo.onrender.com/api/cron/keep-alive
+#     buildCommand: npm install && npm run build
+#     envVars:
+#       - key: CRON_SECRET
+#         sync: false

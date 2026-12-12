@@ -1,3 +1,48 @@
+/**
+ * Rutas públicas de contenido estático (sin sesión, sin `Set-Cookie`).
+ *
+ * Antes Next emitía `cache-control: s-maxage=31536000` (1 AÑO) en las
+ * páginas prerenderizadas: si se activa "Cache Everything" en Cloudflare, el
+ * CDN serviría contenido obsoleto durante un año y ni un deploy ni un
+ * `revalidatePath` lo refrescarían. Se acota a 1 h con
+ * `stale-while-revalidate` de 1 día (el edge sirve contenido viejo mientras
+ * revalida en segundo plano).
+ *
+ * `CDN-Cache-Control` se añade porque es la cabecera que leen los CDN
+ * (Cloudflare la prioriza sobre `Cache-Control`) y no altera la caché interna
+ * de Next.
+ *
+ * INVARIANTE: estas rutas son exactamente las que el middleware deja sin
+ * cookie `csrf-token` (sin `Set-Cookie` la respuesta es cacheable). Lo
+ * verifica `src/__tests__/middleware.test.ts`.
+ */
+const STATIC_PUBLIC_PATHS = [
+  "/",
+  "/about",
+  "/pricing",
+  "/products",
+  "/products/:path*",
+  "/guides",
+  "/guides/:path*",
+  "/terms",
+  "/refunds",
+  "/payment-policy",
+  "/privacy",
+  "/security",
+  "/landing/:path*",
+  "/analisis-de-piel-con-ia",
+  "/analizar-piel-gratis",
+  "/test-tipo-de-piel",
+  "/como-saber-mi-tipo-de-piel",
+  "/rutina-skincare-personalizada",
+  "/ingredients-analyzer",
+]
+
+const ISR_PUBLIC_PATHS = ["/blog", "/blog/:path*"]
+
+const EDGE_CACHE_STATIC = "public, s-maxage=3600, stale-while-revalidate=86400"
+const EDGE_CACHE_ISR = "public, s-maxage=300, stale-while-revalidate=86400"
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["lucide-react"],
@@ -23,6 +68,19 @@ const nextConfig = {
   serverExternalPackages: ["pg", "@prisma/adapter-pg"],
   async headers() {
     return [
+      // Caché en el edge SOLO para contenido público. Nunca para /dashboard,
+      // /admin, /api, /login o /register (sesión y datos privados).
+      ...STATIC_PUBLIC_PATHS.map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: EDGE_CACHE_STATIC },
+          { key: "CDN-Cache-Control", value: EDGE_CACHE_STATIC },
+        ],
+      })),
+      ...ISR_PUBLIC_PATHS.map((source) => ({
+        source,
+        headers: [{ key: "CDN-Cache-Control", value: EDGE_CACHE_ISR }],
+      })),
       {
         source: "/(.*)",
         headers: [
