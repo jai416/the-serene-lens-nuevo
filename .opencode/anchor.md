@@ -1,3 +1,8 @@
+## ⚠️ RULES FOR TOOL USAGE (MANDATORY)
+- **Context7**: You MUST use the `context7` MCP to verify Next.js 16, Prisma, or PayPal SDK APIs BEFORE writing or modifying code. Do not assume APIs based on older Next.js versions or hallucinate endpoints.
+- **GrowthKit**: If the user asks about marketing, user acquisition, pricing strategy, or finding customers for "The Serene Lens", you MUST query the `growthkit` MCP first.
+- **Proactive Execution**: Do not wait for the user to explicitly ask you to use a tool. If a task requires external data (docs, CRM, etc.), use the tool immediately and then show the result.
+
 ## Goal
 Estabilizar y lanzar plataforma con IA funcional (Gemini visión + Groq chat), notificaciones web, guías únicas, migración completa de email a notificaciones internas, y soporte PayPal.
 

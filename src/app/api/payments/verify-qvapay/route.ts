@@ -5,6 +5,8 @@ import { db } from "@/lib/db"
 import { ok, error, unauthorized, serverError } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { validateCsrf } from "@/lib/csrf-middleware"
+import { checkRateLimit } from "@/lib/rate-limit"
+import { getClientIp } from "@/lib/client-ip"
 import { getQvaPayTransaction } from "@/lib/qvapay"
 import { AlreadyActivatedError, claimPaymentCompletion } from "@/lib/payment-claims"
 import { PACK_ANALYSES, getPack } from "@/lib/pricing"
@@ -24,6 +26,15 @@ export async function POST(req: NextRequest) {
     const session = await getServerSession(authOptions)
     if (!session?.user) return unauthorized()
 
+    // Auditoría FASE C: esta ruta dispara una llamada a la API de QvaPay
+    // por petición → rate-limit por usuario+IP (evita agotar cuotas/DoS
+    // desde una sesión válida).
+    const ip = getClientIp(req)
+    const rl = await checkRateLimit(`payments:verify-qvapay:${session.user.id}:${ip}`, 10, 60000)
+    if (!rl.allowed) {
+      return error("Demasiadas solicitudes. Intenta de nuevo en un minuto.", 429)
+    }
+
     let body: unknown
     try {
       body = await req.json()
@@ -38,7 +49,7 @@ export async function POST(req: NextRequest) {
 
     const payment = await db.payment.findUnique({
       where: { qvapayId: qvapayTransactionId },
-      include: { user: true },
+      include: { user: true }
     })
 
     if (!payment) {
@@ -61,7 +72,7 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       logger.error("QvaPay status check failed", {
         error: e instanceof Error ? e.message : "Unknown",
-        transactionId: qvapayTransactionId,
+        transactionId: qvapayTransactionId
       })
       return error("No se pudo verificar el estado del pago")
     }
@@ -69,7 +80,7 @@ export async function POST(req: NextRequest) {
     logger.info("QvaPay payment verify result", {
       transactionId: qvapayTransactionId,
       status: transaction.status,
-      paymentStatus: payment.status,
+      paymentStatus: payment.status
     })
 
     if (transaction.status !== "paid") {
@@ -80,7 +91,7 @@ export async function POST(req: NextRequest) {
       logger.error("QvaPay verify amount mismatch", {
         transactionId: qvapayTransactionId,
         expected: payment.amount,
-        actual: transaction.amount,
+        actual: transaction.amount
       })
       return error("El pago confirmado por QvaPay no coincide con el importe del pedido", 400)
     }
@@ -106,8 +117,8 @@ export async function POST(req: NextRequest) {
               amountUsd,
               amountCup: amountUsd * cupRate,
               analyses,
-              status: "completed",
-            },
+              status: "completed"
+            }
           })
         } else if (payment.plan) {
           const isAnnual = payment.plan.endsWith("_ANNUAL")
@@ -116,7 +127,7 @@ export async function POST(req: NextRequest) {
 
           await tx.user.update({
             where: { id: payment.userId },
-            data: { plan: payment.plan },
+            data: { plan: payment.plan }
           })
 
           await tx.subscription.create({
@@ -126,8 +137,8 @@ export async function POST(req: NextRequest) {
               plan: payment.plan,
               status: "active",
               currentPeriodStart: new Date(),
-              currentPeriodEnd: periodEnd,
-            },
+              currentPeriodEnd: periodEnd
+            }
           })
         }
       })

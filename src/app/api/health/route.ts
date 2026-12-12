@@ -31,7 +31,7 @@ export async function GET() {
     const groqKey = process.env.GROQ_API_KEY
     checks.groq = {
       status: groqKey ? "ok" : "degraded",
-      detail: groqKey ? "1 clave configurada" : "No configurada",
+      detail: groqKey ? "1 clave configurada" : "No configurada"
     }
     if (!groqKey) overallStatus = "degraded"
   } catch {
@@ -47,16 +47,12 @@ export async function GET() {
     if (!process.env.PAYPAL_CLIENT_SECRET) missing.push("PAYPAL_CLIENT_SECRET")
 
     const apiUrl = process.env.PAYPAL_API_URL
-    const environment = !apiUrl
-      ? "live (URL por defecto)"
-      : apiUrl.includes("sandbox")
-      ? "sandbox"
-      : "live"
+    const environment = !apiUrl ? "live (URL por defecto)" : apiUrl.includes("sandbox") ? "sandbox" : "live"
 
     if (missing.length > 0) {
       checks.paypal = {
         status: "degraded",
-        detail: `Faltan: ${missing.join(", ")} · entorno: ${environment}`,
+        detail: `Faltan: ${missing.join(", ")} · entorno: ${environment}`
       }
       overallStatus = "degraded"
     } else {
@@ -67,13 +63,31 @@ export async function GET() {
     overallStatus = "degraded"
   }
 
+  // QvaPay config check (FASE B/C): presencia de credenciales + estado del
+  // flag de checkout. SIN valores. "disabled" es el estado ESPERADO mientras
+  // la cuenta comercial esté pendiente → NO degrada el health global.
+  try {
+    const missing: string[] = []
+    if (!process.env.QVAPAY_APP_ID) missing.push("QVAPAY_APP_ID")
+    if (!process.env.QVAPAY_APP_SECRET) missing.push("QVAPAY_APP_SECRET")
+    const checkout =
+      process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED === "true" ? "checkout: activo" : "checkout: inactivo"
+
+    checks.qvapay =
+      missing.length > 0
+        ? { status: "disabled", detail: `No configurado (${missing.join(", ")}) · ${checkout}` }
+        : { status: "ok", detail: `Configurado · ${checkout}` }
+  } catch {
+    checks.qvapay = { status: "error", detail: "No se pudo verificar" }
+  }
+
   // Cache check
   try {
     const cacheCount = await db.cache.count()
     const expiredCount = await db.cache.count({ where: { expiresAt: { lt: new Date() } } })
     checks.cache = {
       status: "ok",
-      detail: `${cacheCount} entradas (${expiredCount} expiradas)`,
+      detail: `${cacheCount} entradas (${expiredCount} expiradas)`
     }
   } catch {
     checks.cache = { status: "degraded", detail: "No disponible" }
@@ -99,7 +113,7 @@ export async function GET() {
   checks.queue = {
     status: queueStats.failed > 0 ? "degraded" : "ok",
     latencyMs: queueStats.pending,
-    detail: `${queueStats.pending} pendientes, ${queueStats.processing} procesando, ${queueStats.failed} fallidos`,
+    detail: `${queueStats.pending} pendientes, ${queueStats.processing} procesando, ${queueStats.failed} fallidos`
   }
 
   const memUsage = process.memoryUsage()
@@ -108,7 +122,7 @@ export async function GET() {
   checks.memory = {
     status: heapUsedMB > 500 ? "degraded" : "ok",
     latencyMs: heapUsedMB,
-    detail: `${heapUsedMB}MB / ${heapTotalMB}MB`,
+    detail: `${heapUsedMB}MB / ${heapTotalMB}MB`
   }
   if (heapUsedMB > 400) {
     logger.warn(`[MEMORY WARNING] ${heapUsedMB}MB used — near Render free tier limit`)
@@ -126,14 +140,14 @@ export async function GET() {
     memory: {
       heapUsedMB,
       heapTotalMB,
-      rssMB: Math.round(memUsage.rss / 1024 / 1024),
-    },
+      rssMB: Math.round(memUsage.rss / 1024 / 1024)
+    }
   }
 
   return NextResponse.json(response, {
     status: overallStatus === "ok" ? 200 : 503,
     headers: {
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-    },
+      "Cache-Control": "no-cache, no-store, must-revalidate"
+    }
   })
 }

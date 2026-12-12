@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+backups/
+public/
+src/generated/
+*.min.js
+*.lock
+package-lock.json

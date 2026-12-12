@@ -14,20 +14,22 @@ const m = vi.hoisted(() => ({
   mockSubCreate: vi.fn(),
   mockPackCreate: vi.fn(),
   mockGetQvaPayTransaction: vi.fn(),
+  mockRateLimit: vi.fn()
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn(() => m.mockSession()) }))
 vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 vi.mock("@/lib/csrf-middleware", () => ({ validateCsrf: m.mockValidateCsrf }))
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.mockRateLimit }))
 vi.mock("@/lib/db", () => ({
   db: {
     payment: { findUnique: m.mockFindUnique },
-    $transaction: m.mockTransaction,
-  },
+    $transaction: m.mockTransaction
+  }
 }))
 vi.mock("@/lib/qvapay", () => ({ getQvaPayTransaction: m.mockGetQvaPayTransaction }))
 vi.mock("@/lib/logger", () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
 }))
 
 import { POST } from "@/app/api/payments/verify-qvapay/route"
@@ -36,7 +38,7 @@ function createRequest(body: unknown) {
   return new Request("http://localhost/api/payments/verify-qvapay", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   }) as any
 }
 
@@ -48,7 +50,7 @@ const pendingPayment = {
   amount: 7.99,
   currency: "USD",
   status: "pending",
-  user: {},
+  user: {}
 }
 
 describe("POST /api/payments/verify-qvapay (FASE B)", () => {
@@ -56,6 +58,7 @@ describe("POST /api/payments/verify-qvapay (FASE B)", () => {
     vi.clearAllMocks()
     m.mockValidateCsrf.mockReturnValue(true)
     m.mockSession.mockResolvedValue({ user: { id: "u1", role: "USER" } })
+    m.mockRateLimit.mockResolvedValue({ allowed: true, remaining: 9 })
     m.mockPaymentClaim.mockResolvedValue({ count: 1 })
     m.mockUserUpdate.mockResolvedValue({})
     m.mockSubCreate.mockResolvedValue({})
@@ -65,7 +68,7 @@ describe("POST /api/payments/verify-qvapay (FASE B)", () => {
         payment: { updateMany: m.mockPaymentClaim },
         user: { update: m.mockUserUpdate },
         subscription: { create: m.mockSubCreate },
-        purchasePack: { create: m.mockPackCreate },
+        purchasePack: { create: m.mockPackCreate }
       })
     )
   })
@@ -177,5 +180,20 @@ describe("POST /api/payments/verify-qvapay (FASE B)", () => {
     const data = await res.json()
     expect(res.status).toBe(400)
     expect(data.error?.message).toContain("qvapayTransactionId")
+  })
+
+  // ── FASE C (auditoría) ──────────────────────────────────────────────
+
+  it("rate-limit por usuario+IP agotado →429 sin consultar a QvaPay", async () => {
+    m.mockRateLimit.mockResolvedValue({ allowed: false, remaining: 0 })
+    m.mockFindUnique.mockResolvedValue(pendingPayment)
+
+    const res = await POST(createRequest({ qvapayTransactionId: "uuid-1" }))
+    const data = await res.json()
+
+    expect(res.status).toBe(429)
+    expect(data.error?.message).toContain("Demasiadas solicitudes")
+    expect(m.mockGetQvaPayTransaction).not.toHaveBeenCalled()
+    expect(m.mockPaymentClaim).not.toHaveBeenCalled()
   })
 })
