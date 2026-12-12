@@ -44,6 +44,9 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
       PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET,
       PAYPAL_API_URL: process.env.PAYPAL_API_URL,
       GROQ_API_KEY: process.env.GROQ_API_KEY,
+      QVAPAY_APP_ID: process.env.QVAPAY_APP_ID,
+      QVAPAY_APP_SECRET: process.env.QVAPAY_APP_SECRET,
+      NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED: process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED,
     }
 
     mockQueryRaw.mockResolvedValue([])
@@ -57,6 +60,10 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     process.env.PAYPAL_CLIENT_ID = "test-client-id"
     process.env.PAYPAL_CLIENT_SECRET = FAKE_SECRET
     process.env.PAYPAL_API_URL = "https://api-m.sandbox.paypal.com"
+    // Estado QvaPay por defecto = realidad actual (pendiente de aprobación)
+    delete process.env.QVAPAY_APP_ID
+    delete process.env.QVAPAY_APP_SECRET
+    delete process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED
   })
 
   afterEach(() => {
@@ -101,5 +108,35 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     expect(body.checks.paypal.detail).toContain("PAYPAL_CLIENT_SECRET")
     expect(body.checks.paypal.detail).toContain("sandbox")
     expect(JSON.stringify(body)).not.toContain(FAKE_SECRET)
+  })
+
+  // ── FASE C ──────────────────────────────────────────────────────────
+
+  it("QvaPay no configurado → 'disabled' SIN degradar el health (estado esperado pendiente de aprobación)", async () => {
+    const res = await GET()
+    const body = await res.json()
+
+    expect(body.checks.qvapay.status).toBe("disabled")
+    expect(body.checks.qvapay.detail).toContain("QVAPAY_APP_ID")
+    expect(body.checks.qvapay.detail).toContain("checkout: inactivo")
+    // Estar sin QvaPay NO es una incidencia: el health global sigue ok
+    expect(body.status).toBe("ok")
+    expect(res.status).toBe(200)
+  })
+
+  it("QvaPay configurado → ok con estado del checkout y SIN valores de credenciales", async () => {
+    process.env.QVAPAY_APP_ID = "fake-qvapay-app-id-para-test"
+    process.env.QVAPAY_APP_SECRET = "fake-qvapay-secret-para-test"
+
+    const res = await GET()
+    const body = await res.json()
+
+    expect(body.checks.qvapay.status).toBe("ok")
+    expect(body.checks.qvapay.detail).toContain("Configurado")
+    expect(body.checks.qvapay.detail).toContain("checkout: inactivo")
+    const text = JSON.stringify(body)
+    expect(text).not.toContain("fake-qvapay-app-id-para-test")
+    expect(text).not.toContain("fake-qvapay-secret-para-test")
+    expect(res.status).toBe(200)
   })
 })

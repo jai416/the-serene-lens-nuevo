@@ -34,6 +34,13 @@ export async function POST(req: NextRequest) {
 
     const rawBody = await req.text()
 
+    // Tope de tamaño (auditoría FASE C): los webhooks de QvaPay son JSON
+    // pequeño; un cuerpo enorme es un intento de agotar memoria. Se rechaza
+    // ANTES de firmar o procesar nada.
+    if (rawBody.length > 64 * 1024) {
+      return error("Cuerpo demasiado grande", 413)
+    }
+
     // Firma ANTES de procesar nada (no se confía en el JSON por estructura).
     if (!isQvapayConfigured()) {
       return error("Webhook no verificable: QvaPay no está configurado", 503)
@@ -171,7 +178,9 @@ export async function POST(req: NextRequest) {
           data: {
             provider: "qvapay",
             eventType: orderId,
-            payload: rawBody,
+            // Auditoría FASE C: traza acotada (el cuerpo completo no aporta
+            // y un payload enorme no debe persistirse).
+            payload: rawBody.slice(0, 4000),
             processedAt: new Date(),
           },
         })

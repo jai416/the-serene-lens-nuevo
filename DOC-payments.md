@@ -1,11 +1,16 @@
 # Pagos en The Serene Lens
 
 ## Pasarelas
-- **Transfermóvil (CUP)** — método real para clientes en Cuba. Validación manual (ver flujo abajo)
-- **PayPal (USD)** — para clientes fuera de Cuba. Automático vía webhook
-- **QvaPay** — los campos legacy (`qvapayId`, `remoteId`, `qvapayInvoiceId`) se conservan en el schema
-  y en la base de datos para no perder registros. **PayPal no funciona en Cuba**, por eso Transfermóvil
-  es el canal principal y QvaPay no se borró.
+- **Transfermóvil (CUP)** — método real para clientes en Cuba. Validación manual (ver flujo abajo).
+  **Habilitación comercial:** contrato Bulevar MiTransfer (transfermovil.etecsa.cu → anexo → Joven Club).
+- **QvaPay (USD)** — **canal internacional desde Cuba** (cliente de cualquier país). Integración
+  COMPLETA en código (factura + webhook HMAC + verificación directa + activación atómica), pero
+  **APAGADA**: requiere cuenta comercial aprobada + KYC + credenciales (ver sección QvaPay).
+- **PayPal (USD)** — código completo y endurecido (PHASE 2/2.1), pero **DESHABILITADO por defecto**
+  con el flag `PAYPAL_CHECKOUT_ENABLED` porque **PayPal no admite cuentas de residentes en Cuba**
+  (fuente oficial: lista worldwide sin CU). El código se conserva por si existiera una cuenta
+  admitida en otro país; para reactivarlo hay que poner en `true` AMBAS flags
+  (`PAYPAL_CHECKOUT_ENABLED` en el servidor y `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` en el build).
 
 ## Planes y Precios
 
@@ -34,14 +39,45 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
 
 ## Métodos de Pago
 
-### PayPal (USD)
-- **Flujo**: CreateOrder → usuario autoriza en PayPal → webhook `CHECKOUT.ORDER.APPROVED` → `capturePayPalOrder()` → plan activado
-- **API**: REST API directa via `src/lib/paypal.ts` (sin SDK npm). Funciones: `createPayPalOrder()`, `capturePayPalOrder()`, `verifyPayPalOrder()`
-- **Models**: `paypalOrderId` (Payment) / `paypalSubscriptionId` (Subscription) / `paypalOrderId` (DigitalProductPurchase)
+### PayPal (USD) — DESHABILITADO por defecto (flag)
+- **Flag**: `isPaypalCheckoutEnabled()` en `src/lib/paypal.ts` (default OFF). Solo se bloquea la
+  CREACIÓN (`create`, `create-pack`, `gift` → 503); `verify` y `webhook` siguen activos para
+  órdenes existentes.
+- **Flujo**: CreateOrder → usuario autoriza → webhook `CHECKOUT.ORDER.APPROVED` → **captura con
+  `PayPal-Request-Id` estable por orden** (`capture-order-{orderId}`, idempotencia documentada de
+  PayPal:6h en Orders v2 — la garantía primaria es el reclamo atómico de BD) → plan activado
+- **Endurecimiento PHASE 2/2.1**: verificación de firma oficial del webhook
+  (`verify-webhook-signature` + `PAYPAL_WEBHOOK_ID`, fail-closed), importe/moneda contra la orden
+  local (tolerancia medio céntavo), idempotencia verify+webhook (reclamo `pending→completed`),
+  returnUrl sin `token=` vacío, health con diagnóstico PayPal sin secretos
 - **Endpoints**: `/api/payments/create`, `create-pack`, `create-guide`, `webhook`, `verify`, `verify-guide`
 - **CSRF protegido**: todos los endpoints de cobro validan `validateCsrf()` (el webhook no, lo llama PayPal)
-- **Entorno**: `PAYPAL_API_URL` — `https://api-m.sandbox.paypal.com` (sandbox) o `https://api-m.paypal.com` (producción, default en `env.ts`)
-- **Variables en Render**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_API_URL`
+- **Entorno**: `PAYPAL_API_URL` — `https://api-m.sandbox.paypal.com` (sandbox) o `https://api-m.paypal.com` (producción)
+- **Variables**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_API_URL`, `PAYPAL_WEBHOOK_ID`
+  (obligatoria para verificar la firma), `PAYPAL_CHECKOUT_ENABLED`, `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`
+
+### QvaPay (USD) — canal internacional, APAGADO pendiente de cuenta comercial
+- **Flujo**: `POST /api/payments/create-qvapay` (plan o pack) → factura QvaPay → el cliente paga en
+  `qvapay.com/pay/{uuid}` → **webhook firmado** `POST /api/payments/webhook-qvapay` → verificación
+  **directa** a QvaPay (`POST /v2/transactions/:uuid` → `status: paid`) → importe ±0.005 → activación
+  atómica (plan/pack con `provider: "qvapay"`) → o bien el usuario vuelve a
+  `/pricing/success?transaction_uuid=…` y `/api/payments/verify-qvapay` confirma (espejo de verify).
+- **Seguridad**: HMAC-SHA256 del cuerpo crudo con `app-secret` vs `x-qvapay-signature` +
+  `x-qvapay-timestamp` (ventana ±300 s, anti-replay), **fail-closed** (`401` firma inválida,
+  `400` headers ausentes, `503` sin configurar); tope de cuerpo **64KB** (`413`); traza del evento
+  acotada a4.000 chars; dedup por `transaction_uuid` en `webhookEvent`; **rate-limit** en verify
+  (10/min por usuario+IP); **lock de intención** en create (dos llamadas simultáneas → UNA factura).
+- **Variables**: `QVAPAY_APP_ID`, `QVAPAY_APP_SECRET` (credenciales de "Mis Aplicaciones"),
+  `QVAPAY_API_URL` (opcional, default `https://api.qvapay.com`),
+  `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` (muestra/oculta el botón en `/pricing`; se lee en BUILD →
+  cambiarlo exige redeploy).
+- **Health**: `checks.qvapay` informa `ok`/`disabled` + estado del checkout SIN valores;
+  `disabled` es el estado esperado pendiente de aprobación y **no** degrada el health.
+- **Pendiente para activar**: cuenta comercial QvaPay aprobada (TCP/MIPYME) → KYC → credenciales
+  en Render → Webhook URL `{APP_URL}/api/payments/webhook-qvapay` y URL de Éxito
+  `{APP_URL}/pricing/success` en el panel → flag `true` + redeploy → smoke test real con
+  autorización. Preguntas de soporte pendientes: comisión de factura (0.5% pagador vs1% partners),
+  idempotencia/reembolsos en facturas, plazos de retiro, `purposeCode` de ingresos propios.
 
 ### Transfermóvil (CUP)
 - Solo para suscripciones en CUP desde Cuba
@@ -70,6 +106,23 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
 1. `POST /api/cron/keep-alive` mantiene el bot activo
 2. `/pendientes` para ver transferencias pendientes, o `/admin/transfers`
 3. Si el bot no responde, revisar logs en `/admin/logs`
+
+### QvaPay: el botón no aparece en /pricing
+1. Revisar `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` en Render → debe ser `true`
+2. Es una variable de BUILD: guardar el cambio **sí** fuerza redeploy (o redeploy manual)
+3. Sin `QVAPAY_APP_ID`/`QVAPAY_APP_SECRET` la creación responde503 aunque el botón esté visible
+
+### QvaPay: webhook responde401/400/503
+- `401` → firma inválida: el `app-secret` del panel no coincide con `QVAPAY_APP_SECRET` (rotación pendiente)
+- `400` → faltan headers `x-qvapay-signature`/`x-qvapay-timestamp`, cuerpo >64KB, o `transaction_uuid` ausente
+- `503` → `QVAPAY_APP_ID`/`QVAPAY_APP_SECRET` no configurados (fail-closed: nada se procesa)
+- Timestamp fuera de ±300 s → rechazo anti-replay: revisar reloj del servidor
+
+### QvaPay: el cliente pagó pero no se activó
+1. `/admin/payments` → columna **Proveedor** (QvaPay) y estado del pago
+2. La activación exige la consulta directa a QvaPay (`status: paid`) + importe exacto: si el webhook
+   falla, el usuario puede volver a `/pricing/success` con `transaction_uuid` (verify-qvapay)
+3. Webhook URL del panel debe apuntar a `{APP_URL}/api/payments/webhook-qvapay` (https)
 
 ### La app da error 500 en pagos (admin/payments o admin/analytics)
 Sintoma: `The column "Payment.paypalOrderId" does not exist in the current database`.

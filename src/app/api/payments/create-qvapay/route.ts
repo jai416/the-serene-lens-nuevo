@@ -12,6 +12,7 @@ import { z } from "zod"
 import { logger } from "@/lib/logger"
 import { validateCsrf } from "@/lib/csrf-middleware"
 import { getClientIp } from "@/lib/client-ip"
+import { runExclusive } from "@/lib/payment-intent-lock"
 
 const createQvapaySchema = z.object({
   plan: z.string().min(1),
@@ -22,6 +23,13 @@ const createQvapaySchema = z.object({
  * Mismo patrón que `/api/payments/create` (PayPal): CSRF + sesión +
  * rate-limit + dedup de intención pendiente + fila `Payment` con
  * `provider: "qvapay"` y `qvapayId` (= transaction_uuid de QvaPay).
+ *
+ * FASE C (auditoría):
+ * - Configuración validada ANTES de crear nada: credenciales y
+ *   `NEXT_PUBLIC_APP_URL` con `https://` (si no, el webhook de QvaPay
+ *   rechazaría la factura con un error opaco).
+ * - Lock de intención por usuario+plan: dos creaciones simultáneas
+ *   comparten UNA factura (sin facturas huérfanas cobrables).
  * La activación la hacen `webhook-qvapay` y `verify-qvapay` con reclamo
  * atómico; esta ruta solo crea la factura.
  */
@@ -38,6 +46,13 @@ export async function POST(req: NextRequest) {
 
     if (!isQvapayConfigured()) {
       return error("Sistema de pagos no configurado. Contacta al soporte.", 503)
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || ""
+    if (!appUrl.startsWith("https://")) {
+      // Sin URL pública https el webhook de QvaPay se rechazaría (400
+      // WEBHOOK_NOT_ALLOWED) y el pago quedaría sin confirmación.
+      return error("Configuración incompleta: NEXT_PUBLIC_APP_URL debe empezar por https://", 503)
     }
 
     let body: unknown
@@ -73,68 +88,85 @@ export async function POST(req: NextRequest) {
 
     logger.info("Creating QvaPay payment", { plan: parsed.data.plan, amount, userId: session.user.id, isPack })
 
-    // Dedup de intención pendiente (patrón idéntico al flujo PayPal)
-    const existingIntent = await db.payment.findFirst({
-      where: {
-        userId: session.user.id,
-        plan: parsed.data.plan,
-        status: { in: ["pending_creation", "pending"] },
-      },
-    })
-    if (existingIntent) {
-      logger.info("Found existing pending payment", { paymentId: existingIntent.id, status: existingIntent.status })
-      if (existingIntent.status === "pending_creation") {
-        return error("Ya hay un pago en proceso para este plan. Espera unos segundos y vuelve a intentar.", 409)
+    // Lock de intención: dedup + creación atómicos frente a llamadas
+    // simultáneas (ambas comparten el MISMO resultado; cada request
+    // construye su propia Response sobre ese dato compartido).
+    const intentKey = `create-qvapay:${session.user.id}:${parsed.data.plan}`
+    type IntentResult =
+      | { kind: "ok"; data: { url: string | null; id: string | null; provider: string; existing?: boolean; paymentId?: string } }
+      | { kind: "conflict"; message: string }
+
+    const result = await runExclusive<IntentResult>(intentKey, async () => {
+      const existingIntent = await db.payment.findFirst({
+        where: {
+          userId: session.user.id,
+          plan: parsed.data.plan,
+          status: { in: ["pending_creation", "pending"] },
+        },
+      })
+      if (existingIntent) {
+        logger.info("Found existing pending payment", { paymentId: existingIntent.id, status: existingIntent.status })
+        if (existingIntent.status === "pending_creation") {
+          return { kind: "conflict", message: "Ya hay un pago en proceso para este plan. Espera unos segundos y vuelve a intentar." }
+        }
+        return {
+          kind: "ok",
+          data: {
+            url: null,
+            id: existingIntent.qvapayId ?? existingIntent.paypalOrderId,
+            provider: existingIntent.provider,
+            existing: true,
+            paymentId: existingIntent.id,
+          },
+        }
       }
-      return ok({
-        url: null,
-        id: existingIntent.qvapayId ?? existingIntent.paypalOrderId,
-        provider: existingIntent.provider,
-        existing: true,
-        paymentId: existingIntent.id,
-      })
-    }
 
-    const payment = await db.payment.create({
-      data: {
-        userId: session.user.id,
-        provider: "qvapay",
-        plan: parsed.data.plan,
-        status: "pending_creation",
-        amount,
-        amountUsd: amount,
-        amountCup: amount * cupRate,
-      },
-    })
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || ""
-    let invoice: { transactionUuid: string; url: string }
-    try {
-      invoice = await createQvaPayInvoice({
-        amount,
-        description: isPack ? `${packDef!.name} - The Serene Lens` : `Plan ${planDef!.name} - The Serene Lens`,
-        remoteId: payment.id,
-        webhookUrl: `${appUrl}/api/payments/webhook-qvapay`,
+      const payment = await db.payment.create({
+        data: {
+          userId: session.user.id,
+          provider: "qvapay",
+          plan: parsed.data.plan,
+          status: "pending_creation",
+          amount,
+          amountUsd: amount,
+          amountCup: amount * cupRate,
+        },
       })
-    } catch (e) {
+
+      let invoice: { transactionUuid: string; url: string }
+      try {
+        invoice = await createQvaPayInvoice({
+          amount,
+          description: isPack ? `${packDef!.name} - The Serene Lens` : `Plan ${planDef!.name} - The Serene Lens`,
+          remoteId: payment.id,
+          webhookUrl: `${appUrl}/api/payments/webhook-qvapay`,
+        })
+      } catch (e) {
+        await db.payment.update({
+          where: { id: payment.id },
+          data: { status: "failed" },
+        })
+        throw e
+      }
+
+      logger.info("QvaPay invoice created", { transactionUuid: invoice.transactionUuid })
+
       await db.payment.update({
         where: { id: payment.id },
-        data: { status: "failed" },
+        data: {
+          qvapayId: invoice.transactionUuid,
+          status: "pending",
+        },
       })
-      throw e
-    }
 
-    logger.info("QvaPay invoice created", { transactionUuid: invoice.transactionUuid })
-
-    await db.payment.update({
-      where: { id: payment.id },
-      data: {
-        qvapayId: invoice.transactionUuid,
-        status: "pending",
-      },
+      return {
+        kind: "ok",
+        data: { url: invoice.url, id: invoice.transactionUuid, provider: "qvapay" },
+      }
     })
 
-    return ok({ url: invoice.url, id: invoice.transactionUuid, provider: "qvapay" })
+    if (result.kind === "conflict") return error(result.message, 409)
+    return ok(result.data)
   } catch (e) {
     const prismaRes = handlePrismaError(e)
     if (prismaRes) return prismaRes

@@ -129,7 +129,7 @@ Ver `CRON-SETUP.md` para configuración detallada. Todos requieren header `Autho
 | Escáner webcam | Analiza ingredientes con foto desde la cámara (trasera por defecto + botón girar) |
 | Webhook Telegram async | `after()` de Next.js 16 + rate limits persistentes en Redis |
 | Notificaciones web | Reemplaza email. Campana en sidebar, dashboard, cleanup 48h |
-| QvaPay → PayPal | Schema y API migrados a PayPal (los campos legacy se conservan sin perder datos) |
+| Pagos verificados | PayPal (USD) con captura real + confirmación idempotente; QvaPay (USD) como canal de Cuba con firma y webhook; Transfermóvil (CUP) intacto. Diagnóstico de credenciales en `/api/health` sin exponer valores |
 | Emojis fuera | ~400 emojis eliminados (28 archivos), sustituidos por iconos lucide |
 
 ## Documentación

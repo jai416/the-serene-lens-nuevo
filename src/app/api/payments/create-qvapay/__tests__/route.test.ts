@@ -44,8 +44,12 @@ function createRequest(body: unknown) {
 }
 
 describe("POST /api/payments/create-qvapay (FASE B)", () => {
+  let saved: Record<string, string | undefined>
+
   beforeEach(() => {
     vi.clearAllMocks()
+    saved = { NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL }
+    process.env.NEXT_PUBLIC_APP_URL = "https://the-serene-lens.test"
     m.mockSession.mockResolvedValue({ user: { id: "u1", role: "USER" } })
     m.mockRateLimit.mockResolvedValue({ allowed: true, remaining: 9 })
     m.mockIsConfigured.mockReturnValue(true)
@@ -57,6 +61,11 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
       transactionUuid: "uuid-123",
       url: "https://www.qvapay.com/pay/uuid-123",
     })
+  })
+
+  afterEach(() => {
+    if (saved.NEXT_PUBLIC_APP_URL === undefined) delete process.env.NEXT_PUBLIC_APP_URL
+    else process.env.NEXT_PUBLIC_APP_URL = saved.NEXT_PUBLIC_APP_URL
   })
 
   it("plan PREMIUM → crea Payment provider qvapay + factura + devuelve URL de pago", async () => {
@@ -171,5 +180,38 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
       where: { id: "pay-1" },
       data: { status: "failed" },
     })
+  })
+
+  // ── FASE C (auditoría) ──────────────────────────────────────────────
+
+  it("NEXT_PUBLIC_APP_URL ausente o sin https →503 y NO se crea nada", async () => {
+    delete process.env.NEXT_PUBLIC_APP_URL
+
+    const res = await POST(createRequest({ plan: "PREMIUM" }))
+    const data = await res.json()
+
+    expect(res.status).toBe(503)
+    expect(data.error?.message).toContain("https://")
+    expect(m.mockCreate).not.toHaveBeenCalled()
+    expect(m.mockCreateInvoice).not.toHaveBeenCalled()
+  })
+
+  it("dos creaciones simultáneas → UNA sola factura y UN solo Payment (lock de intención)", async () => {
+    m.mockCreateInvoice.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 10)) // ventana de carrera ampliada
+      return { transactionUuid: "uuid-concurrente", url: "https://www.qvapay.com/pay/uuid-concurrente" }
+    })
+
+    const [r1, r2] = await Promise.all([
+      POST(createRequest({ plan: "PREMIUM" })),
+      POST(createRequest({ plan: "PREMIUM" })),
+    ])
+    const d1 = await r1.json()
+    const d2 = await r2.json()
+
+    expect(m.mockCreateInvoice).toHaveBeenCalledTimes(1)
+    expect(m.mockCreate).toHaveBeenCalledTimes(1)
+    expect(d1.data.url).toBe(d2.data.url)
+    expect(d1.data.id).toBe(d2.data.id)
   })
 })

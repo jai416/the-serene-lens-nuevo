@@ -5,6 +5,8 @@ import { db } from "@/lib/db"
 import { ok, error, unauthorized, serverError } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { validateCsrf } from "@/lib/csrf-middleware"
+import { checkRateLimit } from "@/lib/rate-limit"
+import { getClientIp } from "@/lib/client-ip"
 import { getQvaPayTransaction } from "@/lib/qvapay"
 import { AlreadyActivatedError, claimPaymentCompletion } from "@/lib/payment-claims"
 import { PACK_ANALYSES, getPack } from "@/lib/pricing"
@@ -23,6 +25,15 @@ export async function POST(req: NextRequest) {
 
     const session = await getServerSession(authOptions)
     if (!session?.user) return unauthorized()
+
+    // Auditoría FASE C: esta ruta dispara una llamada a la API de QvaPay
+    // por petición → rate-limit por usuario+IP (evita agotar cuotas/DoS
+    // desde una sesión válida).
+    const ip = getClientIp(req)
+    const rl = await checkRateLimit(`payments:verify-qvapay:${session.user.id}:${ip}`, 10, 60000)
+    if (!rl.allowed) {
+      return error("Demasiadas solicitudes. Intenta de nuevo en un minuto.", 429)
+    }
 
     let body: unknown
     try {

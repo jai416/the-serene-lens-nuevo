@@ -284,4 +284,46 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
     expect(m.mockSubCreate).toHaveBeenCalledTimes(1)
     expect(m.mockPaymentClaim).toHaveBeenCalledTimes(2)
   })
+
+  // ── FASE C (auditoría) ──────────────────────────────────────────────
+
+  it("cuerpo mayor de64KB →413 ANTES de verificar la firma (nada se procesa)", async () => {
+    const bigBody = JSON.stringify({
+      transaction_uuid: "uuid-1",
+      status: "paid",
+      pad: "x".repeat(70 * 1024),
+    })
+
+    const res = await POST(createRequest(bigBody, VALID_HEADERS))
+    const data = await res.json()
+
+    expect(res.status).toBe(413)
+    expect(data.error?.message).toContain("demasiado grande")
+    expect(m.mockVerifySignature).not.toHaveBeenCalled()
+    expect(m.mockIsConfigured).not.toHaveBeenCalled()
+    expect(m.mockPaymentFindUnique).not.toHaveBeenCalled()
+  })
+
+  it("la traza del evento se acota a4000 caracteres (payload sin persistir gigante)", async () => {
+    m.mockPaymentFindUnique.mockResolvedValue({
+      id: "p1", status: "pending", plan: "PREMIUM", amount: 7.99, userId: "u1",
+    })
+    m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 7.99 })
+
+    const body = JSON.stringify({
+      transaction_uuid: "uuid-1",
+      status: "paid",
+      amount: 7.99,
+      nota: "y".repeat(8000), // <64KB: pasa el tope pero no debe persistirse entero
+    })
+
+    const res = await POST(createRequest(body, VALID_HEADERS))
+    const data = await res.json()
+
+    expect(data.data?.received).toBe(true)
+    expect(m.mockWebhookCreate).toHaveBeenCalledTimes(1)
+    const stored = m.mockWebhookCreate.mock.calls[0][0].data.payload
+    expect(typeof stored).toBe("string")
+    expect(stored.length).toBe(4000)
+  })
 })

@@ -67,6 +67,24 @@ export async function GET() {
     overallStatus = "degraded"
   }
 
+  // QvaPay config check (FASE B/C): presencia de credenciales + estado del
+  // flag de checkout. SIN valores. "disabled" es el estado ESPERADO mientras
+  // la cuenta comercial esté pendiente → NO degrada el health global.
+  try {
+    const missing: string[] = []
+    if (!process.env.QVAPAY_APP_ID) missing.push("QVAPAY_APP_ID")
+    if (!process.env.QVAPAY_APP_SECRET) missing.push("QVAPAY_APP_SECRET")
+    const checkout =
+      process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED === "true" ? "checkout: activo" : "checkout: inactivo"
+
+    checks.qvapay =
+      missing.length > 0
+        ? { status: "disabled", detail: `No configurado (${missing.join(", ")}) · ${checkout}` }
+        : { status: "ok", detail: `Configurado · ${checkout}` }
+  } catch {
+    checks.qvapay = { status: "error", detail: "No se pudo verificar" }
+  }
+
   // Cache check
   try {
     const cacheCount = await db.cache.count()

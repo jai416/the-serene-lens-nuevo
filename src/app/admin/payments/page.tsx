@@ -17,6 +17,7 @@ interface Payment {
   id: string
   provider: string
   paypalOrderId: string | null
+  qvapayId: string | null
   plan: string
   amount: number
   currency: string
@@ -24,6 +25,12 @@ interface Payment {
   createdAt: string
   confirmedAt: string | null
   user: { name: string | null; email: string }
+}
+
+const PROVIDER_LABELS: Record<string, string> = {
+  qvapay: "QvaPay",
+  paypal: "PayPal",
+  transfer: "Transfermóvil",
 }
 
 export default function AdminPaymentsPage() {
@@ -72,6 +79,7 @@ export default function AdminPaymentsPage() {
                   <th className="text-left p-4 font-medium text-[#666666]">Usuario</th>
                   <th className="text-left p-4 font-medium text-[#666666]">Email</th>
                   <th className="text-left p-4 font-medium text-[#666666]">Plan</th>
+                  <th className="text-left p-4 font-medium text-[#666666]">Proveedor</th>
                   <th className="text-left p-4 font-medium text-[#666666]">Monto</th>
                   <th className="text-left p-4 font-medium text-[#666666]">Estado</th>
                   <th className="text-left p-4 font-medium text-[#666666]">Fecha</th>
@@ -84,6 +92,9 @@ export default function AdminPaymentsPage() {
                     <td className="p-4 font-medium">{p.user.name || "—"}</td>
                     <td className="p-4 text-[#666666]">{p.user.email}</td>
                     <td className="p-4">{p.plan}</td>
+                    <td className="p-4 text-sm text-[#666666]">
+                      {PROVIDER_LABELS[p.provider] || p.provider}
+                    </td>
                     <td className="p-4 font-medium">{formatPrice(p.amount, p.currency)}</td>
                     <td className="p-4">
                       {p.status === "completed" ? (
@@ -102,7 +113,7 @@ export default function AdminPaymentsPage() {
                     </td>
                     <td className="p-4 text-xs text-[#666666]">{formatDate(p.createdAt)}</td>
                     <td className="p-4 text-xs text-[#666666] font-mono">
-                      {p.paypalOrderId ? p.paypalOrderId.slice(0, 12) + "..." : "—"}
+                      {(p.paypalOrderId || p.qvapayId) ? (p.paypalOrderId || p.qvapayId)!.slice(0, 12) + "..." : "—"}
                     </td>
                   </tr>
                 ))}

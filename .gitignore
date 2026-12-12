@@ -39,6 +39,9 @@ data/
 DOC-admin.md
 DOC-validator.md
 
+# Local database dumps (never committed)
+backups/
+
 # CI (requires workflow PAT scope — not available in current token)
 .github/workflows/ci.yml
 fotos the serene.zip
