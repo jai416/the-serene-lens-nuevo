@@ -1,14 +1,18 @@
-import { NextResponse } from "next/server"
+import { NextResponse, type NextRequest } from "next/server"
 import { db } from "@/lib/db"
 import { analysisQueue } from "@/lib/queue"
 import { logger } from "@/lib/logger"
+import { checkPayPalDeep } from "@/lib/paypal-health"
 
 export const dynamic = "force-dynamic"
 
-export async function GET() {
+export async function GET(req?: NextRequest) {
   const checks: Record<string, { status: string; latencyMs?: number; detail?: string }> = {}
   let overallStatus = "ok"
   const start = Date.now()
+  // Chequeo profundo opt-in: hace llamadas REALES a PayPal (token + sonda).
+  // Por defecto el health sigue siendo barato y sin red externa.
+  const deep = req?.nextUrl?.searchParams?.get("deep") === "1"
 
   try {
     const dbStart = Date.now()
@@ -61,6 +65,29 @@ export async function GET() {
   } catch {
     checks.paypal = { status: "error", detail: "No se pudo verificar" }
     overallStatus = "degraded"
+  }
+
+  // Chequeo PROFUNDO de PayPal (?deep=1): token request real + sonda a la API
+  // de órdenes. Responde "¿este servidor llega a PayPal y las credenciales
+  // sirven?" — sin imprimir token, client id ni secret.
+  if (deep) {
+    try {
+      const result = await checkPayPalDeep()
+      const ok = result.reachable && result.credentials_valid && result.api_reachable && result.api_authorized
+      checks.paypalDeep = {
+        status: ok ? "ok" : "degraded",
+        latencyMs: result.latencyMs,
+        detail:
+          `reachable=${result.reachable} · credentials_valid=${result.credentials_valid}` +
+          ` · api_reachable=${result.api_reachable} · api_authorized=${result.api_authorized}` +
+          ` · entorno: ${result.environment}` +
+          (result.error ? ` · error: ${result.error}` : "")
+      }
+      if (!ok) overallStatus = "degraded"
+    } catch {
+      checks.paypalDeep = { status: "error", detail: "No se pudo verificar" }
+      overallStatus = "degraded"
+    }
   }
 
   // QvaPay config check (FASE B/C): presencia de credenciales + estado del

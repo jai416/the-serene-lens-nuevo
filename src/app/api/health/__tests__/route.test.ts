@@ -1,14 +1,22 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
-const { mockQueryRaw, mockUserCount, mockCacheCount, mockRateLimitCount, mockAppConfigCount, mockGetStats } =
-  vi.hoisted(() => ({
-    mockQueryRaw: vi.fn(),
-    mockUserCount: vi.fn(),
-    mockCacheCount: vi.fn(),
-    mockRateLimitCount: vi.fn(),
-    mockAppConfigCount: vi.fn(),
-    mockGetStats: vi.fn()
-  }))
+const {
+  mockQueryRaw,
+  mockUserCount,
+  mockCacheCount,
+  mockRateLimitCount,
+  mockAppConfigCount,
+  mockGetStats,
+  mockCheckPayPalDeep
+} = vi.hoisted(() => ({
+  mockQueryRaw: vi.fn(),
+  mockUserCount: vi.fn(),
+  mockCacheCount: vi.fn(),
+  mockRateLimitCount: vi.fn(),
+  mockAppConfigCount: vi.fn(),
+  mockGetStats: vi.fn(),
+  mockCheckPayPalDeep: vi.fn()
+}))
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -20,6 +28,7 @@ vi.mock("@/lib/db", () => ({
   }
 }))
 vi.mock("@/lib/queue", () => ({ analysisQueue: { getStats: mockGetStats } }))
+vi.mock("@/lib/paypal-health", () => ({ checkPayPalDeep: mockCheckPayPalDeep }))
 vi.mock("@/lib/logger", () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() }
 }))
@@ -132,5 +141,62 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     expect(text).not.toContain("fake-qvapay-app-id-para-test")
     expect(text).not.toContain("fake-qvapay-secret-para-test")
     expect(res.status).toBe(200)
+  })
+
+  // ── Chequeo profundo (?deep=1) ─────────────────────────────────────────
+
+  it("sin ?deep=1 NO hace el chequeo profundo (health barato y sin red externa)", async () => {
+    const res = await GET()
+    const body = await res.json()
+
+    expect(body.checks.paypalDeep).toBeUndefined()
+    expect(mockCheckPayPalDeep).not.toHaveBeenCalled()
+  })
+
+  it("?deep=1 reporta reachable y credentials_valid sin exponer secretos", async () => {
+    mockCheckPayPalDeep.mockResolvedValue({
+      reachable: true,
+      credentials_valid: true,
+      api_reachable: true,
+      api_authorized: true,
+      environment: "sandbox",
+      latencyMs: 42
+    })
+
+    const req = { nextUrl: { searchParams: new URLSearchParams("deep=1") } } as never
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(mockCheckPayPalDeep).toHaveBeenCalledTimes(1)
+    expect(body.checks.paypalDeep.status).toBe("ok")
+    expect(body.checks.paypalDeep.detail).toContain("reachable=true")
+    expect(body.checks.paypalDeep.detail).toContain("credentials_valid=true")
+    expect(body.checks.paypalDeep.detail).toContain("sandbox")
+    expect(JSON.stringify(body)).not.toContain(FAKE_SECRET)
+    expect(JSON.stringify(body)).not.toContain("test-client-id")
+    expect(res.status).toBe(200)
+  })
+
+  it("?deep=1 con PayPal inalcanzable → degraded y NO hay falso positivo", async () => {
+    mockCheckPayPalDeep.mockResolvedValue({
+      reachable: false,
+      credentials_valid: false,
+      api_reachable: false,
+      api_authorized: false,
+      environment: "sandbox",
+      error: "network_error",
+      latencyMs: 8000
+    })
+
+    const req = { nextUrl: { searchParams: new URLSearchParams("deep=1") } } as never
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(body.checks.paypalDeep.status).toBe("degraded")
+    expect(body.checks.paypalDeep.detail).toContain("reachable=false")
+    expect(body.checks.paypalDeep.detail).toContain("network_error")
+    expect(body.status).toBe("degraded")
+    expect(res.status).toBe(503)
+    expect(JSON.stringify(body)).not.toContain(FAKE_SECRET)
   })
 })
