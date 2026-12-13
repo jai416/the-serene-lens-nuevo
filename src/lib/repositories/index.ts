@@ -17,8 +17,8 @@ export const AnalysisRepository = {
         concerns: true,
         observations: true,
         recommendations: true,
-        createdAt: true,
-      },
+        createdAt: true
+      }
     })
   },
 
@@ -26,7 +26,7 @@ export const AnalysisRepository = {
     return db.skinAnalysis.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
-      select: { createdAt: true, observations: true },
+      select: { createdAt: true, observations: true }
     })
   },
 
@@ -49,14 +49,14 @@ export const AnalysisRepository = {
         concerns: data.concerns,
         observations: data.observations,
         recommendations: data.recommendations,
-        routine: data.routine,
-      },
+        routine: data.routine
+      }
     })
   },
 
   async countByUser(userId: string) {
     return db.skinAnalysis.count({ where: { userId } })
-  },
+  }
 }
 
 export const UserRepository = {
@@ -83,7 +83,7 @@ export const UserRepository = {
       db.session.deleteMany({ where: { userId: id } }),
       db.account.deleteMany({ where: { userId: id } }),
       db.clinic.deleteMany({ where: { ownerId: id } }),
-      db.user.delete({ where: { id } }),
+      db.user.delete({ where: { id } })
     ])
   },
 
@@ -94,26 +94,21 @@ export const UserRepository = {
         plan: true,
         analysisLimit: true,
         analysisUsed: true,
-        analysisResetAt: true,
-      },
+        analysisResetAt: true
+      }
     })
-  },
+  }
 }
 
 export const PaymentRepository = {
   async findByUser(userId: string) {
     return db.payment.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: "desc" }
     })
   },
 
-  async createPayPal(data: {
-    userId: string
-    plan: string
-    amount: number
-    paypalOrderId: string
-  }) {
+  async createPayPal(data: { userId: string; plan: string; amount: number; paypalOrderId: string }) {
     return db.payment.create({
       data: {
         userId: data.userId,
@@ -121,10 +116,10 @@ export const PaymentRepository = {
         plan: data.plan,
         amount: data.amount,
         currency: "USD",
-        paypalOrderId: data.paypalOrderId,
-      },
+        paypalOrderId: data.paypalOrderId
+      }
     })
-  },
+  }
 }
 
 export const BlogRepository = {
@@ -144,8 +139,8 @@ export const BlogRepository = {
         category: true,
         readTime: true,
         views: true,
-        publishedAt: true,
-      },
+        publishedAt: true
+      }
     })
   },
 
@@ -154,8 +149,21 @@ export const BlogRepository = {
   },
 
   async incrementViews(id: string) {
-    return db.blogPost.update({ where: { id }, data: { views: { increment: 1 } } })
-  },
+    // Preserva `updatedAt`: una visita no es una modificación de contenido
+    // (si se auto-actualizara, el `lastmod` del sitemap cambiaría en cada
+    // visita). Se lee el valor previo para pasarlo de forma explícita.
+    const current = await db.blogPost.findUnique({
+      where: { id },
+      select: { updatedAt: true }
+    })
+    return db.blogPost.update({
+      where: { id },
+      data: {
+        views: { increment: 1 },
+        ...(current ? { updatedAt: current.updatedAt } : {})
+      }
+    })
+  }
 }
 
 export const ProductRepository = {
@@ -165,13 +173,13 @@ export const ProductRepository = {
     return db.product.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      take,
+      take
     })
   },
 
   async findBySlug(slug: string) {
     return db.product.findUnique({ where: { slug } })
-  },
+  }
 }
 
 export const FeedbackRepository = {
@@ -179,11 +187,11 @@ export const FeedbackRepository = {
     return db.feedback.upsert({
       where: { analysisId },
       update: data,
-      create: { analysisId, ...data },
+      create: { analysisId, ...data }
     })
   },
 
   async findByAnalysis(analysisId: string) {
     return db.feedback.findUnique({ where: { analysisId } })
-  },
+  }
 }
