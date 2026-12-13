@@ -158,7 +158,13 @@ export async function GET(req?: NextRequest) {
   const response = {
     status: overallStatus,
     version: process.env.npm_package_version || "3.0.0",
-    buildTime: "2026-07-04-final",
+    // Momento real del build. Antes era la constante "2026-07-04-final" ⇒ el
+    // healthcheck informaba siempre de la misma fecha y era IMPOSIBLE saber
+    // si un deploy había entrado en producción (fue justo lo que escondió
+    // los 5 despliegues fallidos seguidos). Se deriva del arranque del
+    // proceso (≈ hora del deploy) y Render añade `RENDER_GIT_COMMIT`.
+    buildTime: new Date(Date.now() - Math.round(process.uptime() * 1000)).toISOString(),
+    buildCommit: process.env.RENDER_GIT_COMMIT || null,
     uptime: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
     totalLatencyMs: Date.now() - start,

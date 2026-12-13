@@ -1,14 +1,22 @@
 services:
   - type: web
-    name: the-serene-lens
+    # ALINEADO con el servicio REAL de producción (verificado por la API de
+    # Render el 2026-12-13): `the-serene-lens-nuevo`, región `oregon`.
+    # Antes este blueprint declaraba `the-serene-lens` en `ohio`: al hacer
+    # "Apply Blueprint" se habría CREADO un servicio duplicado en otra región
+    # en lugar de actualizar el que está en producción.
+    name: the-serene-lens-nuevo
     env: node
-    region: ohio
+    region: oregon
     # `free` duerme la instancia tras 15 min sin actividad ⇒ cold starts de
     # 7-9 s. `starter` (de pago) elimina el spin-down y habilita los crons
     # nativos. Ver docs/PERFORMANCE-TTFB-2026-12.md
     plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    # Coincide con el buildCommand del servicio desplegado. `CI=false` evita
+    # que npm instale en modo CI y `npx prisma generate` deja el cliente
+    # generado antes de `next build` (Prisma 7 no acepta `--skip-generate`).
+    buildCommand: CI=false npm install && npx prisma generate && npm run build
+    startCommand: npx next start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
@@ -33,6 +41,17 @@ services:
         # con claves sandbox, el primer cobro real fallaría al autenticar.
         value: https://api-m.sandbox.paypal.com
       - key: GEMINI_API_KEY
+        sync: false
+      - key: QVAPAY_APP_ID
+        # Canal de cobro.crypto. Sin esto, /api/health reporta
+        # "qvapay: disabled" y el checkout de QvaPay queda inactivo.
+        sync: false
+      - key: QVAPAY_APP_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_KEY
+        # Métricas de producto (posthog-js). Sin esto no hay eventos.
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_HOST
         sync: false
       - key: CRON_SECRET
         sync: false
