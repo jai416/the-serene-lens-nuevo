@@ -18,13 +18,21 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import crypto from "node:crypto"
-import { produceCarouselVisuals, assignSlideRoles, buildSlideHtml, statusChipFor, escapeHtml, isCtaRedundant } from "../visual"
+import {
+  produceCarouselVisuals,
+  assignSlideRoles,
+  buildSlideHtml,
+  statusChipFor,
+  escapeHtml,
+  isCtaRedundant
+} from "../visual"
+import { hasEditorialFixture, hasEditorialRun, hasChromium, M3530_DRAFT_PATH, M3530_RUN_PATH } from "./visual-env"
 import type { EditorialCarouselDraft } from "../visual"
 
 //── Fixture: el carrusel real de M3.5.30 (entrada editorial existente) ──────
 
-const M3530_DRAFT = path.join(process.cwd(), "data", "editorial-inputs", "primer-carrusel-protector-solar.json")
-const M3530_RUN = path.join(process.cwd(), "data", "editorial-artifacts", "2026-11-26T14-22-35-797Z-2c10b9")
+const M3530_DRAFT = M3530_DRAFT_PATH
+const M3530_RUN = M3530_RUN_PATH
 
 function loadDraft(p: string): EditorialCarouselDraft {
   return JSON.parse(fs.readFileSync(p, "utf8")) as EditorialCarouselDraft
@@ -77,7 +85,7 @@ afterAll(() => {
 //── 1) Unidades puras (sin navegador) ───────────────────────────────────────
 
 describe("visual · roles (composición variada)", () => {
-  it("asigna roles distintos por función: cover, content… close", () => {
+  it.skipIf(!hasEditorialFixture())("asigna roles distintos por función: cover, content… close", () => {
     const draft = loadDraft(M3530_DRAFT)
     const roles = assignSlideRoles(draft.slides)
     expect(roles).toHaveLength(6)
@@ -94,14 +102,14 @@ describe("visual · roles (composición variada)", () => {
     const roles = assignSlideRoles([
       { number: 1, title: "Alfa" },
       { number: 2, title: "Beta" },
-      { number: 3, title: "Gamma" },
+      { number: 3, title: "Gamma" }
     ])
     expect(roles[0]).toBe("cover")
     expect(roles[2]).toBe("close")
   })
 })
 
-describe("visual · plantillas (integridad editorial)", () => {
+describe.skipIf(!hasEditorialFixture())("visual · plantillas (integridad editorial)", () => {
   const draft = () => loadDraft(M3530_DRAFT)
 
   it("inserta title/text VERBATIM (solo escape, sin reescritura)", () => {
@@ -111,7 +119,7 @@ describe("visual · plantillas (integridad editorial)", () => {
         number: slide.number,
         total: 6,
         statusLabel: "Revisión pendiente",
-        statusKind: "amber",
+        statusKind: "amber"
       })
       // El texto exacto (escaped) aparece en el HTML
       expect(html).toContain(escapeHtml(slide.text))
@@ -122,7 +130,13 @@ describe("visual · plantillas (integridad editorial)", () => {
   it("escapa HTML (sin inyección desde el contenido)", () => {
     const html = buildSlideHtml(
       "content",
-      { number: 1, title: '<script>alert("x")</script>', text: 'Texto con <b>etiquetas</b> & "comillas"', objective: "", visualIdea: "" },
+      {
+        number: 1,
+        title: '<script>alert("x")</script>',
+        text: 'Texto con <b>etiquetas</b> & "comillas"',
+        objective: "",
+        visualIdea: ""
+      },
       { number: 1, total: 1, statusLabel: "s", statusKind: "gray" }
     )
     expect(html).not.toContain("<script>alert")
@@ -136,7 +150,7 @@ describe("visual · plantillas (integridad editorial)", () => {
       number: 1,
       total: 6,
       statusLabel: "Revisión pendiente",
-      statusKind: "amber",
+      statusKind: "amber"
     })
     expect(html).not.toContain('class="chip')
     expect(html).not.toContain("Revisión pendiente")
@@ -149,7 +163,7 @@ describe("visual · plantillas (integridad editorial)", () => {
       total: 6,
       statusLabel: "Revisión pendiente",
       statusKind: "amber",
-      showStatus: true,
+      showStatus: true
     })
     expect(html).toContain('class="chip amber"')
     expect(html).toContain("Revisión pendiente")
@@ -163,7 +177,7 @@ describe("visual · plantillas (integridad editorial)", () => {
       total: 6,
       statusLabel: "s",
       statusKind: "gray",
-      sources: [slide3.scientificRef!],
+      sources: [slide3.scientificRef!]
     })
     expect(html).toContain("Fuente:")
     expect(html).toContain(escapeHtml(slide3.scientificRef!))
@@ -175,7 +189,7 @@ describe("visual · plantillas (integridad editorial)", () => {
       total: 6,
       statusLabel: "s",
       statusKind: "gray",
-      cta: d.cta,
+      cta: d.cta
     })
     expect(isCtaRedundant(d.slides[5].text, d.cta)).toBe(true)
     // Se comprueba el ELEMENTO (la clase .cta-pill existe siempre en el CSS)
@@ -187,7 +201,7 @@ describe("visual · plantillas (integridad editorial)", () => {
       total: 6,
       statusLabel: "s",
       statusKind: "gray",
-      cta: "Escríbenos al DM para reservar tu cita de valoración.",
+      cta: "Escríbenos al DM para reservar tu cita de valoración."
     })
     expect(closeDistinct).toContain('<div class="cta-pill"')
   })
@@ -202,155 +216,200 @@ describe("visual · plantillas (integridad editorial)", () => {
 
 //── 2) Producción real con Chromium (local, sin red) ────────────────────────
 
-describe("visual · producción real (M3.5.30 →6 PNG + preview + PDF)", () => {
-  let result: Awaited<ReturnType<typeof produceCarouselVisuals>>
-  let draft: EditorialCarouselDraft
+describe.skipIf(!hasEditorialFixture() || !hasChromium())(
+  "visual · producción real (M3.5.30 →6 PNG + preview + PDF)",
+  () => {
+    let result: Awaited<ReturnType<typeof produceCarouselVisuals>>
+    let draft: EditorialCarouselDraft
 
-  beforeAll(async () => {
-    draft = loadDraft(M3530_DRAFT)
-    const evalPath = path.join(M3530_RUN, "evaluation.json")
-    const ev = fs.existsSync(evalPath) ? JSON.parse(fs.readFileSync(evalPath, "utf8")) : {}
-    result = await produceCarouselVisuals(draft, {
-      outRoot,
-      productionId: "test-m3530",
-      editorialStatus: {
-        validationStatus: ev.validationStatus,
-        runId: "2026-11-26T14-22-35-797Z-2c10b9",
-        briefId: ev.briefId,
-        model: ev.model,
-        claimStatuses: ev.claimStatuses,
-      },
+    beforeAll(async () => {
+      draft = loadDraft(M3530_DRAFT)
+      const evalPath = path.join(M3530_RUN, "evaluation.json")
+      const ev = fs.existsSync(evalPath) ? JSON.parse(fs.readFileSync(evalPath, "utf8")) : {}
+      result = await produceCarouselVisuals(draft, {
+        outRoot,
+        productionId: "test-m3530",
+        editorialStatus: {
+          validationStatus: ev.validationStatus,
+          runId: "2026-11-26T14-22-35-797Z-2c10b9",
+          briefId: ev.briefId,
+          model: ev.model,
+          claimStatuses: ev.claimStatuses
+        }
+      })
+      producedIds.push(result.productionId)
+    }, 240000)
+
+    it("genera EXACTAMENTE6 imágenes independientes", () => {
+      const pngs = fs.readdirSync(path.join(result.dir, "slides")).filter((f) => f.endsWith(".png"))
+      expect(pngs).toHaveLength(6)
+      expect(result.slides).toHaveLength(6)
+      // Ficheros distintos, hashes distintos (piezas independientes)
+      const hashes = new Set(result.slides.map((s) => s.sha256))
+      expect(hashes.size).toBe(6)
+      // Numeración correcta slide-01…slide-06
+      expect(pngs.sort()).toEqual([
+        "slide-01.png",
+        "slide-02.png",
+        "slide-03.png",
+        "slide-04.png",
+        "slide-05.png",
+        "slide-06.png"
+      ])
     })
-    producedIds.push(result.productionId)
-  }, 240000)
 
-  it("genera EXACTAMENTE6 imágenes independientes", () => {
-    const pngs = fs.readdirSync(path.join(result.dir, "slides")).filter((f) => f.endsWith(".png"))
-    expect(pngs).toHaveLength(6)
-    expect(result.slides).toHaveLength(6)
-    // Ficheros distintos, hashes distintos (piezas independientes)
-    const hashes = new Set(result.slides.map((s) => s.sha256))
-    expect(hashes.size).toBe(6)
-    // Numeración correcta slide-01…slide-06
-    expect(pngs.sort()).toEqual(["slide-01.png", "slide-02.png", "slide-03.png", "slide-04.png", "slide-05.png", "slide-06.png"])
-  })
-
-  it("cada imagen tiene resolución EXACTA1080×1350 y relación4:5", () => {
-    for (const s of result.slides) {
-      const { w, h } = pngSize(s.path)
-      expect(w).toBe(1080)
-      expect(h).toBe(1350)
-      expect(w / h).toBeCloseTo(0.8, 5) //4:5
-      expect(s.width).toBe(1080)
-      expect(s.height).toBe(1350)
-    }
-    expect(result.checks.exactResolution).toBe(true)
-    expect(result.checks.aspectRatio).toBe("4:5")
-  })
-
-  it("sin desbordes y con fuente legible (auto-ajuste)", () => {
-    expect(result.checks.noOverflow).toBe(true)
-    for (const s of result.slides) expect(s.overflow).toEqual([])
-    // Ningún texto por debajo del mínimo legible (17px es el floor de meta)
-    expect(result.checks.minFontSize).toBeGreaterThanOrEqual(17)
-  })
-
-  it("orden correcto y correspondencia EXACTA con el contenido original", () => {
-    draft.slides.forEach((slide, i) => {
-      const r = result.slides[i]
-      expect(r.number).toBe(slide.number)
-      // El rol asignado es de los válidos
-      expect(["cover", "intro", "content", "recommendation", "close"]).toContain(r.role)
+    it("cada imagen tiene resolución EXACTA1080×1350 y relación4:5", () => {
+      for (const s of result.slides) {
+        const { w, h } = pngSize(s.path)
+        expect(w).toBe(1080)
+        expect(h).toBe(1350)
+        expect(w / h).toBeCloseTo(0.8, 5) //4:5
+        expect(s.width).toBe(1080)
+        expect(s.height).toBe(1350)
+      }
+      expect(result.checks.exactResolution).toBe(true)
+      expect(result.checks.aspectRatio).toBe("4:5")
     })
-    // Orden del rol: primero portada, último cierre
-    expect(result.slides[0].role).toBe("cover")
-    expect(result.slides[5].role).toBe("close")
-    // Composición variada (nunca seis idénticas)
-    expect(result.checks.distinctRoles).toBeGreaterThanOrEqual(3)
-  })
 
-  it("vista previa del carrusel completa (no solo una hoja de contacto parcial)", () => {
-    expect(result.previewPath).toBeTruthy()
-    const { w, h } = pngSize(result.previewPath!)
-    expect(w).toBeGreaterThan(1080) // rejilla de6
-    expect(h).toBeGreaterThan(1350)
-    expect(fs.statSync(result.previewPath!).size).toBeGreaterThan(50_000)
-  })
+    it("sin desbordes y con fuente legible (auto-ajuste)", () => {
+      expect(result.checks.noOverflow).toBe(true)
+      for (const s of result.slides) expect(s.overflow).toEqual([])
+      // Ningún texto por debajo del mínimo legible (17px es el floor de meta)
+      expect(result.checks.minFontSize).toBeGreaterThanOrEqual(17)
+    })
 
-  it("PDF con6 páginas (si pdf-lib disponible)", async () => {
-    expect(result.pdfPath).toBeTruthy()
-    const buf = fs.readFileSync(result.pdfPath!)
-    expect(buf.subarray(0, 5).toString("latin1")).toBe("%PDF-")
-    // pdf-lib comprime objetos en object streams → se parsea el PDF en vez
-    // de buscar texto plano
-    const { PDFDocument } = await import("pdf-lib")
-    const doc = await PDFDocument.load(buf)
-    expect(doc.getPageCount()).toBe(6)
-    // Páginas en4:5 exacto (mismo tamaño que las imágenes)
-    const { width, height } = doc.getPage(0).getSize()
-    expect(width).toBe(1080)
-    expect(height).toBe(1350)
-  })
+    it("orden correcto y correspondencia EXACTA con el contenido original", () => {
+      draft.slides.forEach((slide, i) => {
+        const r = result.slides[i]
+        expect(r.number).toBe(slide.number)
+        // El rol asignado es de los válidos
+        expect(["cover", "intro", "content", "recommendation", "close"]).toContain(r.role)
+      })
+      // Orden del rol: primero portada, último cierre
+      expect(result.slides[0].role).toBe("cover")
+      expect(result.slides[5].role).toBe("close")
+      // Composición variada (nunca seis idénticas)
+      expect(result.checks.distinctRoles).toBeGreaterThanOrEqual(3)
+    })
 
-  it("separación de artefactos: entrada, recursos, preview, PDF, informe, estado", () => {
-    expect(fs.existsSync(result.inputPath)).toBe(true)
-    expect(fs.existsSync(result.statusPath)).toBe(true)
-    expect(fs.existsSync(result.reportPath)).toBe(true)
-    const report = JSON.parse(fs.readFileSync(result.reportPath, "utf8"))
-    expect(report.kind).toBe("production-report")
-    expect(report.checks.slideCount).toBe(6)
-    // Estado editorial PRESERVADO en informe y en status
-    expect(report.editorial.validationStatus).toBe("NEEDS_REVIEW")
-    const status = JSON.parse(fs.readFileSync(result.statusPath, "utf8"))
-    expect(status.validationStatus).toBe("NEEDS_REVIEW")
-    expect(status.note).toContain("NO lo modifica")
-    // Warnings honestos: calidad visual ≠ validación científica
-    expect(report.warnings.join(" ")).toContain("NO implica validación científica")
-    // El informe lista las6 imágenes con hash
-    expect(report.outputs.slides).toHaveLength(6)
-    for (const s of report.outputs.slides) expect(s.sha256).toMatch(/^[0-9a-f]{64}$/)
-  })
+    it("vista previa del carrusel completa (no solo una hoja de contacto parcial)", () => {
+      expect(result.previewPath).toBeTruthy()
+      const { w, h } = pngSize(result.previewPath!)
+      expect(w).toBeGreaterThan(1080) // rejilla de6
+      expect(h).toBeGreaterThan(1350)
+      expect(fs.statSync(result.previewPath!).size).toBeGreaterThan(50_000)
+    })
 
-  it("la entrada editorial se conserva intacta (copia exacta + hash)", () => {
-    const input = JSON.parse(fs.readFileSync(result.inputPath, "utf8"))
-    expect(input.slideCount).toBe(6)
-    expect(input.draft).toEqual(JSON.parse(fs.readFileSync(M3530_DRAFT, "utf8")))
-    const hash = crypto.createHash("sha256").update(JSON.stringify(input.draft, null, 2)).digest("hex")
-    expect(input.draftSha256).toBe(hash)
-  })
+    it("PDF con6 páginas (si pdf-lib disponible)", async () => {
+      expect(result.pdfPath).toBeTruthy()
+      const buf = fs.readFileSync(result.pdfPath!)
+      expect(buf.subarray(0, 5).toString("latin1")).toBe("%PDF-")
+      // pdf-lib comprime objetos en object streams → se parsea el PDF en vez
+      // de buscar texto plano
+      const { PDFDocument } = await import("pdf-lib")
+      const doc = await PDFDocument.load(buf)
+      expect(doc.getPageCount()).toBe(6)
+      // Páginas en4:5 exacto (mismo tamaño que las imágenes)
+      const { width, height } = doc.getPage(0).getSize()
+      expect(width).toBe(1080)
+      expect(height).toBe(1350)
+    })
 
-  it("el borrador original de M3.5.30 NO se modificó", () => {
-    const now = loadDraft(M3530_DRAFT)
-    expect(now.slides).toHaveLength(6)
-    expect(now.cta).toBe("Guarda esta publicación y consulta a un profesional si tienes dudas sobre el cuidado de tu piel.")
-    // claims verbatim intactos
-    expect(now.claimLinks).toHaveLength(4)
-    expect(now.claimLinks[0].claim).toBe("Usar muy poco protector deja zonas de la piel sin cubrir.")
-  })
-})
+    it("separación de artefactos: entrada, recursos, preview, PDF, informe, estado", () => {
+      expect(fs.existsSync(result.inputPath)).toBe(true)
+      expect(fs.existsSync(result.statusPath)).toBe(true)
+      expect(fs.existsSync(result.reportPath)).toBe(true)
+      const report = JSON.parse(fs.readFileSync(result.reportPath, "utf8"))
+      expect(report.kind).toBe("production-report")
+      expect(report.checks.slideCount).toBe(6)
+      // Estado editorial PRESERVADO en informe y en status
+      expect(report.editorial.validationStatus).toBe("NEEDS_REVIEW")
+      const status = JSON.parse(fs.readFileSync(result.statusPath, "utf8"))
+      expect(status.validationStatus).toBe("NEEDS_REVIEW")
+      expect(status.note).toContain("NO lo modifica")
+      // Warnings honestos: calidad visual ≠ validación científica
+      expect(report.warnings.join(" ")).toContain("NO implica validación científica")
+      // El informe lista las6 imágenes con hash
+      expect(report.outputs.slides).toHaveLength(6)
+      for (const s of report.outputs.slides) expect(s.sha256).toMatch(/^[0-9a-f]{64}$/)
+    })
+
+    it("la entrada editorial se conserva intacta (copia exacta + hash)", () => {
+      const input = JSON.parse(fs.readFileSync(result.inputPath, "utf8"))
+      expect(input.slideCount).toBe(6)
+      expect(input.draft).toEqual(JSON.parse(fs.readFileSync(M3530_DRAFT, "utf8")))
+      const hash = crypto
+        .createHash("sha256")
+        .update(JSON.stringify(input.draft, null, 2))
+        .digest("hex")
+      expect(input.draftSha256).toBe(hash)
+    })
+
+    it.skipIf(!hasEditorialRun())("el borrador original de M3.5.30 NO se modificó", () => {
+      const now = loadDraft(M3530_DRAFT)
+      expect(now.slides).toHaveLength(6)
+      expect(now.cta).toBe(
+        "Guarda esta publicación y consulta a un profesional si tienes dudas sobre el cuidado de tu piel."
+      )
+      // claims verbatim intactos
+      expect(now.claimLinks).toHaveLength(4)
+      expect(now.claimLinks[0].claim).toBe("Usar muy poco protector deja zonas de la piel sin cubrir.")
+    })
+  }
+)
 
 //── 3) Reutilización con OTRO borrador (sin proveedores) ────────────────────
 
-describe("visual · reutilización con otro borrador", () => {
+describe.skipIf(!hasChromium())("visual · reutilización con otro borrador", () => {
   let result: Awaited<ReturnType<typeof produceCarouselVisuals>>
 
   beforeAll(async () => {
     const other: EditorialCarouselDraft = {
       format: "CAROUSEL",
       slides: [
-        { number: 1, title: "Rutina de3 pasos", text: "Limpieza, hidratación y protección: la base de cualquier rutina facial diaria.", objective: "presentar portada", visualIdea: "" },
-        { number: 2, title: "Paso uno: limpia", text: "Usa un limpiador suave mañana y noche para retirar impurezas sin resecar la piel.", objective: "explicar paso", visualIdea: "" },
-        { number: 3, title: "Paso dos: hidrata", text: "Aplica tu crema hidratante sobre la piel ligeramente húmeda para sellar la humedad.", objective: "explicar paso", visualIdea: "" },
-        { number: 4, title: "Paso tres: protege", text: "Termina con protector solar por la mañana, incluso en días nublados.", objective: "recomendar consejo", visualIdea: "" },
-        { number: 5, title: "Constancia", text: "Los resultados aparecen con la constancia: cuida tu piel todos los días.", objective: "cierre resumen", visualIdea: "" },
+        {
+          number: 1,
+          title: "Rutina de3 pasos",
+          text: "Limpieza, hidratación y protección: la base de cualquier rutina facial diaria.",
+          objective: "presentar portada",
+          visualIdea: ""
+        },
+        {
+          number: 2,
+          title: "Paso uno: limpia",
+          text: "Usa un limpiador suave mañana y noche para retirar impurezas sin resecar la piel.",
+          objective: "explicar paso",
+          visualIdea: ""
+        },
+        {
+          number: 3,
+          title: "Paso dos: hidrata",
+          text: "Aplica tu crema hidratante sobre la piel ligeramente húmeda para sellar la humedad.",
+          objective: "explicar paso",
+          visualIdea: ""
+        },
+        {
+          number: 4,
+          title: "Paso tres: protege",
+          text: "Termina con protector solar por la mañana, incluso en días nublados.",
+          objective: "recomendar consejo",
+          visualIdea: ""
+        },
+        {
+          number: 5,
+          title: "Constancia",
+          text: "Los resultados aparecen con la constancia: cuida tu piel todos los días.",
+          objective: "cierre resumen",
+          visualIdea: ""
+        }
       ],
       cta: "Guarda esta publicación para tu rutina de mañana.",
-      claimLinks: [],
+      claimLinks: []
     }
     result = await produceCarouselVisuals(other, {
       outRoot,
       productionId: "test-otro-borrador",
-      editorialStatus: { validationStatus: "NEEDS_REVIEW" },
+      editorialStatus: { validationStatus: "NEEDS_REVIEW" }
     })
     producedIds.push(result.productionId)
   }, 240000)
@@ -378,7 +437,7 @@ describe("visual · reutilización con otro borrador", () => {
 //── 4) Integridad de artefactos editoriales anteriores ──────────────────────
 
 describe("visual · integridad de artefactos previos", () => {
-  it("los artefactos de M3.5.30 (y todo data/editorial-artifacts) están intactos", () => {
+  it.skipIf(!hasEditorialRun())("los artefactos de M3.5.30 (y todo data/editorial-artifacts) están intactos", () => {
     if (runDirHashesAfterMustMatch()) return // sin M3.5.30 no hay nada que comparar
     const after = sha256DirFiles(M3530_RUN)
     expect(after).toEqual(runDirHashesBefore!)

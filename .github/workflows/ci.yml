@@ -1,0 +1,95 @@
+name: CI
+
+# Gates reales de calidad. Hasta ahora este workflow NUNCA se había commiteado
+# ⇒ los PRs se mergeaban sin correr tests ni type-check.
+#
+# ⚠️ IMPORTANTE — no usar secrets de PRODUCCIÓN en los tests:
+# los tests no deben poder escribir en la BD real. Este workflow levanta su
+# propio Postgres efímero (servicio de GitHub Actions) y aplica el schema con
+# `prisma db push` sobre ESA base. Si algún día se añade `DATABASE_URL` como
+# secret, apuntaría a producción y los tests podrían mutar datos reales.
+#
+# Los tests no cargan `.env` (vitest.config.ts no tiene setupFiles y no usa
+# dotenv), así que sin DATABASE_URL no tocarían ninguna BD real — pero se
+# deja el Postgres de servicio para que `prisma db push` y `npm run build`
+# (que instancia el cliente Prisma) tengan un destino válido.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Base EFÍMERA del runner, no producción.
+      DATABASE_URL: postgresql://serene:serene@localhost:5432/serene_test
+      NEXTAUTH_SECRET: ci-secret-not-a-real-secret
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      CRON_SECRET: ci-cron-secret
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: serene
+          POSTGRES_PASSWORD: serene
+          POSTGRES_DB: serene_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium (tests del motor visual)
+        # Los tests del motor visual miden geometría real en el navegador.
+        # Sin Chromium, esos bloques se saltan (skipIf) ⇒ mejor instalarlo
+        # para que el gate sea completo.
+        run: npx playwright install --with-deps chromium
+
+      - name: Generar cliente Prisma
+        run: npx prisma generate
+
+      - name: Aplicar schema a la base efímera
+        # Prisma 7 no admite --skip-generate (ya se generó antes).
+        # El datasource sale de prisma.config.ts → env("DATABASE_URL"),
+        # que aquí apunta al Postgres efímero del runner.
+        run: npx prisma db push --accept-data-loss
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # El build de Next necesita estas vars para el prerender.
+          NEXTAUTH_SECRET: ci-secret-not-a-real-secret
+          NEXTAUTH_URL: http://localhost:3000
+          NEXT_PUBLIC_APP_URL: http://localhost:3000

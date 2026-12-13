@@ -29,9 +29,10 @@ import {
   buildPreviewHtml,
   produceCarouselVisuals,
   assignSlideRoles,
-  resolveBrand,
+  resolveBrand
 } from "../visual"
 import { launchBrowser, newSlidePage } from "../visual/renderer"
+import { hasChromium } from "./visual-env"
 import { PDFDocument } from "pdf-lib"
 import type { EditorialCarouselDraft } from "../visual"
 
@@ -54,8 +55,7 @@ const CREAM = "#F7F2E7"
 
 //── Fixtures ────────────────────────────────────────────────────────────────
 
-const LONG_TITLE =
-  "Error uno: poca cantidad del protector solar aplicado en todas las zonas expuestas de la cara"
+const LONG_TITLE = "Error uno: poca cantidad del protector solar aplicado en todas las zonas expuestas de la cara"
 
 function slide(over: Partial<EditorialCarouselDraft["slides"][number]>): EditorialCarouselDraft["slides"][number] {
   return {
@@ -64,7 +64,7 @@ function slide(over: Partial<EditorialCarouselDraft["slides"][number]>): Editori
     text: "Texto de la diapositiva para la prueba de calidad comercial del motor visual.",
     objective: "",
     visualIdea: "",
-    ...over,
+    ...over
   }
 }
 
@@ -80,9 +80,9 @@ describe("M3.5.33 · integridad — promesa de elementos", () => {
         slide({ number: 3, title: "Error uno: poca cantidad", objective: "explicar error" }),
         slide({ number: 4, title: "Error dos: aplicarlo tarde", objective: "explicar error" }),
         slide({ number: 5, title: "Error tres: no reaplicar", objective: "explicar error" }),
-        slide({ number: 6, title: "Errores cuatro y cinco + resumen", objective: "cerrar resumen" }),
+        slide({ number: 6, title: "Errores cuatro y cinco + resumen", objective: "cerrar resumen" })
       ],
-      claimLinks: [],
+      claimLinks: []
     }
     const r = checkElementPromise(draft)
     expect(r.promised).toBe(5)
@@ -104,9 +104,9 @@ describe("M3.5.33 · integridad — promesa de elementos", () => {
       slides: [
         slide({ number: 1, title: "3 pasos para tu rutina", objective: "presentar portada" }),
         slide({ number: 2, title: "Paso uno: limpia", objective: "explicar paso" }),
-        slide({ number: 3, title: "Paso dos: hidrata", objective: "explicar paso" }),
+        slide({ number: 3, title: "Paso dos: hidrata", objective: "explicar paso" })
       ],
-      claimLinks: [],
+      claimLinks: []
     }
     const r = checkElementPromise(draft)
     expect(r.promised).toBe(3)
@@ -120,9 +120,9 @@ describe("M3.5.33 · integridad — promesa de elementos", () => {
       format: "CAROUSEL",
       slides: [
         slide({ number: 1, title: "Rutina de cuidado facial", objective: "presentar portada" }),
-        slide({ number: 2, title: "Limpieza diaria", objective: "explicar" }),
+        slide({ number: 2, title: "Limpieza diaria", objective: "explicar" })
       ],
-      claimLinks: [],
+      claimLinks: []
     }
     const r = checkElementPromise(draft)
     expect(r.promised).toBeNull()
@@ -136,9 +136,9 @@ describe("M3.5.33 · integridad — promesa de elementos", () => {
       slides: [
         slide({ number: 1, title: "2 consejos rápidos", objective: "presentar portada" }),
         slide({ number: 2, title: "1. Aplica con generosidad", objective: "consejo" }),
-        slide({ number: 3, title: "2. Reaplica cada dos horas", objective: "consejo" }),
+        slide({ number: 3, title: "2. Reaplica cada dos horas", objective: "consejo" })
       ],
-      claimLinks: [],
+      claimLinks: []
     }
     const r = checkElementPromise(draft)
     expect(r.ok).toBe(true)
@@ -174,18 +174,18 @@ describe("M3.5.33 · CTA no redundante", () => {
           number: 6,
           title: "Cierre",
           text: closeText,
-          objective: "cerrar resumen",
-        }),
+          objective: "cerrar resumen"
+        })
       ],
       cta: "Guarda esta publicación y consulta a un profesional si tienes dudas sobre tu piel.",
-      claimLinks: [],
+      claimLinks: []
     }
     const html = buildSlideHtml("close", d.slides[0], {
       number: 6,
       total: 6,
       statusLabel: "s",
       statusKind: "gray",
-      cta: d.cta,
+      cta: d.cta
     })
     expect(html).not.toContain('<div class="cta-pill"') // la clase existe en CSS; el ELEMENTO se omite
     expect(html).toContain(escapeForTest(closeText))
@@ -196,14 +196,14 @@ describe("M3.5.33 · CTA no redundante", () => {
       format: "CAROUSEL",
       slides: [slide({ number: 6, title: "Cierre", text: closeText, objective: "cerrar resumen" })],
       cta: "Escríbenos al DM para reservar tu cita de valoración con el equipo.",
-      claimLinks: [],
+      claimLinks: []
     }
     const html = buildSlideHtml("close", d.slides[0], {
       number: 6,
       total: 6,
       statusLabel: "s",
       statusKind: "gray",
-      cta: d.cta,
+      cta: d.cta
     })
     expect(html).toContain('<div class="cta-pill"')
     expect(html).toContain(escapeForTest(d.cta!))
@@ -248,7 +248,11 @@ describe("M3.5.33 · legibilidad de fuentes y referencias", () => {
   const html = () =>
     buildSlideHtml(
       "content",
-      slide({ title: "Referencias", scientificRef: "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen" }),
+      slide({
+        title: "Referencias",
+        scientificRef:
+          "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+      }),
       { number: 3, total: 6, statusLabel: "s", statusKind: "gray" }
     )
 
@@ -288,7 +292,7 @@ describe("M3.5.33 · legibilidad de fuentes y referencias", () => {
 
 //──2) Límites geométricos adaptativos (Chromium real) ──────────────────────
 
-describe("M3.5.33 · límites geométricos adaptativos (título vs decoración)", () => {
+describe.skipIf(!hasChromium())("M3.5.33 · límites geométricos adaptativos (título vs decoración)", () => {
   let browser: Browser
   let page: Page
 
@@ -297,7 +301,7 @@ describe("M3.5.33 · límites geométricos adaptativos (título vs decoración)"
     { role: "intro", objective: "contexto general" },
     { role: "content", objective: "explicar error" },
     { role: "recommendation", objective: "recomendar consejo" },
-    { role: "close", objective: "cerrar resumen" },
+    { role: "close", objective: "cerrar resumen" }
   ]
 
   beforeAll(async () => {
@@ -352,7 +356,7 @@ describe("M3.5.33 · límites geométricos adaptativos (título vs decoración)"
 
 //──6) Producción end-to-end: informe, PDF metadatos, PNG sin chip ──────────
 
-describe("M3.5.33 · producción end-to-end (calidad comercial)", () => {
+describe.skipIf(!hasChromium())("M3.5.33 · producción end-to-end (calidad comercial)", () => {
   let outRoot: string
   let browser: Browser
   let result: Awaited<ReturnType<typeof produceCarouselVisuals>>
@@ -360,15 +364,40 @@ describe("M3.5.33 · producción end-to-end (calidad comercial)", () => {
   const DRAFT: EditorialCarouselDraft = {
     format: "CAROUSEL",
     slides: [
-      slide({ number: 1, title: "3 pasos para tu rutina", text: "Estos son los tres pasos esenciales de cuidado.", objective: "presentar portada" }),
-      slide({ number: 2, title: "¿Por qué empezar hoy?", text: "Tu piel merece una rutina constante y sencilla cada día.", objective: "enganchar al lector" }),
-      slide({ number: 3, title: "Paso uno: limpia", text: "Limpia tu rostro por la mañana y por la noche con un limpiador suave.", objective: "explicar paso" }),
-      slide({ number: 4, title: "Paso dos: hidrata", text: "Aplica hidratante sobre la piel aún húmeda para sellar la humedad.", objective: "explicar paso" }),
-      slide({ number: 5, title: "Paso tres: protege", text: "Termina con protector solar cada mañana, incluso en días nublados.", objective: "cierre resumen" }),
+      slide({
+        number: 1,
+        title: "3 pasos para tu rutina",
+        text: "Estos son los tres pasos esenciales de cuidado.",
+        objective: "presentar portada"
+      }),
+      slide({
+        number: 2,
+        title: "¿Por qué empezar hoy?",
+        text: "Tu piel merece una rutina constante y sencilla cada día.",
+        objective: "enganchar al lector"
+      }),
+      slide({
+        number: 3,
+        title: "Paso uno: limpia",
+        text: "Limpia tu rostro por la mañana y por la noche con un limpiador suave.",
+        objective: "explicar paso"
+      }),
+      slide({
+        number: 4,
+        title: "Paso dos: hidrata",
+        text: "Aplica hidratante sobre la piel aún húmeda para sellar la humedad.",
+        objective: "explicar paso"
+      }),
+      slide({
+        number: 5,
+        title: "Paso tres: protege",
+        text: "Termina con protector solar cada mañana, incluso en días nublados.",
+        objective: "cierre resumen"
+      })
     ],
     // CTA DISTINTO del texto de cierre → la píldora sí debe renderizarse
     cta: "Escríbenos al DM para reservar tu cita de valoración con el equipo.",
-    claimLinks: [],
+    claimLinks: []
   }
 
   beforeAll(async () => {
@@ -379,7 +408,7 @@ describe("M3.5.33 · producción end-to-end (calidad comercial)", () => {
       productionId: "m3533-quality",
       editorialStatus: { validationStatus: "NEEDS_REVIEW" },
       withPreview: true,
-      withPdf: true,
+      withPdf: true
     })
   }, 180000)
 
@@ -428,11 +457,12 @@ describe("M3.5.33 · producción end-to-end (calidad comercial)", () => {
     expect(intro).toBeTruthy()
     const dataUri = `data:image/png;base64,${fs.readFileSync(intro!.path).toString("base64")}`
     const page = await newSlidePage(browser)
-    await page.setContent(
-      `<canvas id="c" width="1080" height="1350"></canvas><img id="i" src="${dataUri}">`,
-      { waitUntil: "load" }
-    )
-    await page.waitForFunction(() => (document.getElementById("i") as HTMLImageElement).complete, undefined, { timeout: 10000 })
+    await page.setContent(`<canvas id="c" width="1080" height="1350"></canvas><img id="i" src="${dataUri}">`, {
+      waitUntil: "load"
+    })
+    await page.waitForFunction(() => (document.getElementById("i") as HTMLImageElement).complete, undefined, {
+      timeout: 10000
+    })
     const [r, g, b] = await page.evaluate(() => {
       const c = document.getElementById("c") as HTMLCanvasElement
       const ctx = c.getContext("2d")!
@@ -471,17 +501,13 @@ describe("M3.5.33 · producción end-to-end (calidad comercial)", () => {
 
 describe("M3.5.33 · compatibilidad con configuración de marca M3.5.32", () => {
   it("una marca custom con motif sigue aplicándose (chip fuera, marca dentro)", () => {
-    const html = buildSlideHtml(
-      "cover",
-      slide({ title: "Portada de marca" }),
-      {
-        number: 1,
-        total: 6,
-        statusLabel: "Revisión pendiente",
-        statusKind: "amber",
-        brand: resolveBrand({ name: "Marca Custom QA", motif: "leaf" }),
-      }
-    )
+    const html = buildSlideHtml("cover", slide({ title: "Portada de marca" }), {
+      number: 1,
+      total: 6,
+      statusLabel: "Revisión pendiente",
+      statusKind: "amber",
+      brand: resolveBrand({ name: "Marca Custom QA", motif: "leaf" })
+    })
     expect(html).toContain("Marca Custom QA")
     expect(html).toContain("deco-leaf") // motif fijo M3.5.32
     expect(html).not.toContain('class="chip') // chip fuera M3.5.33
@@ -498,7 +524,7 @@ describe("M3.5.33 · assignSlideRoles sigue estable (compat)", () => {
       slide({ title: "Error uno: poca cantidad", objective: "explicar error" }),
       slide({ title: "Error dos: aplicarlo tarde", objective: "explicar error" }),
       slide({ title: "Error tres: no reaplicar", objective: "explicar error" }),
-      slide({ title: "Errores cuatro y cinco + resumen", objective: "cerrar resumen" }),
+      slide({ title: "Errores cuatro y cinco + resumen", objective: "cerrar resumen" })
     ])
     expect(roles[0]).toBe("cover")
     expect(roles[5]).toBe("close")
