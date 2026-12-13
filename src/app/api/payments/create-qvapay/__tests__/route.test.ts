@@ -30,7 +30,20 @@ vi.mock("@/lib/logger", () => ({
 }))
 vi.mock("@/lib/qvapay", () => ({
   isQvapayConfigured: m.mockIsConfigured,
-  createQvaPayInvoice: m.mockCreateInvoice
+  createQvaPayInvoice: m.mockCreateInvoice,
+  // Réplica de la clase real para que `instanceof` funcione en el route.
+  QvaPayApiError: class QvaPayApiError extends Error {
+    status: number
+    code?: string
+    retryAfter?: number
+    constructor(message: string, opts: { status: number; code?: string; retryAfter?: number }) {
+      super(message)
+      this.name = "QvaPayApiError"
+      this.status = opts.status
+      this.code = opts.code
+      this.retryAfter = opts.retryAfter
+    }
+  }
 }))
 
 import { POST } from "@/app/api/payments/create-qvapay/route"
@@ -189,6 +202,61 @@ describe("POST /api/payments/create-qvapay (FASE B)", () => {
   })
 
   // ── FASE C (auditoría) ──────────────────────────────────────────────
+
+  it("rate limit de QvaPay (429) →429 con retry_after, pago marcado failed y sin falso éxito", async () => {
+    const { QvaPayApiError } = await import("@/lib/qvapay")
+    m.mockCreateInvoice.mockRejectedValue(
+      new QvaPayApiError("Error al crear factura en QvaPay (429)", {
+        status: 429,
+        code: "RATE_LIMITED",
+        retryAfter: 20
+      })
+    )
+
+    const res = await POST(createRequest({ plan: "PREMIUM" }))
+    const data = await res.json()
+
+    expect(res.status).toBe(429)
+    expect(data.success).toBe(false)
+    expect(data.error?.message).toContain("saturado")
+    expect(data.error?.message).toContain("20s")
+    expect(m.mockUpdate).toHaveBeenCalledWith({
+      where: { id: "pay-1" },
+      data: { status: "failed" }
+    })
+  })
+
+  it("credenciales de QvaPay inválidas (401) →503 (problema de configuración, no del usuario)", async () => {
+    const { QvaPayApiError } = await import("@/lib/qvapay")
+    m.mockCreateInvoice.mockRejectedValue(
+      new QvaPayApiError("Error al crear factura en QvaPay (401)", {
+        status: 401,
+        code: "APP_CREDENTIALS_INVALID"
+      })
+    )
+
+    const res = await POST(createRequest({ plan: "PREMIUM" }))
+    const data = await res.json()
+
+    expect(res.status).toBe(503)
+    expect(data.error?.message).toContain("no configurado")
+  })
+
+  it("webhook rechazado por QvaPay (WEBHOOK_NOT_ALLOWED) →503", async () => {
+    const { QvaPayApiError } = await import("@/lib/qvapay")
+    m.mockCreateInvoice.mockRejectedValue(
+      new QvaPayApiError("Error al crear factura en QvaPay (400)", {
+        status: 400,
+        code: "WEBHOOK_NOT_ALLOWED"
+      })
+    )
+
+    const res = await POST(createRequest({ plan: "PREMIUM" }))
+    const data = await res.json()
+
+    expect(res.status).toBe(503)
+    expect(data.error?.message).toContain("no configurado correctamente")
+  })
 
   it("NEXT_PUBLIC_APP_URL ausente o sin https →503 y NO se crea nada", async () => {
     delete process.env.NEXT_PUBLIC_APP_URL

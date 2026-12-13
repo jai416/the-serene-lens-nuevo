@@ -71,6 +71,21 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
   `QVAPAY_API_URL` (opcional, default `https://api.qvapay.com`),
   `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` (muestra/oculta el botón en `/pricing`; se lee en BUILD →
   cambiarlo exige redeploy).
+- **Cobro directo (mueve fondos al instante)**: `chargeQvaPayUser()` (`POST /v2/charge`) para usuarios
+  que autorizaron pagos a la app. **QvaPay NO deduplica por `remote_id`: usa `idempotency_key`**
+  (8–64 chars `[A-Za-z0-9._-]`, se recuerda 24 h) ⇒ `buildQvaPayIdempotencyKey(scope, id)` la genera
+  de forma determinista por cobro (nunca por cliente). Semántica: misma clave+mismos datos ⇒ `200` con
+  `duplicate: true` (no cobra otra vez) · misma clave en curso ⇒ `409 DUPLICATE_REQUEST` · misma clave
+  con otros datos ⇒ `422 IDEMPOTENCY_KEY_REUSED`. Exige `auth_secret` (obligatorio desde el
+  24 dic 2026) y el permiso `allowed_payment_auth`.
+- **Errores de la API tipados** (`QvaPayApiError` con `status`/`code`/`retryAfter`/`fee`/`total`) y su
+  traducción a HTTP en `/api/payments/create-qvapay`: `429 RATE_LIMITED` ⇒ **429** con el
+  `retry_after` · `409 DUPLICATE_REQUEST` ⇒ **409** · `422` ⇒ **409** · credenciales inválidas /
+  `WEBHOOK_NOT_ALLOWED` / `KYC_REQUIRED` ⇒ **503** (problema de configuración, no del usuario).
+  Nunca se filtra el cuerpo crudo de QvaPay al cliente.
+- **MCP de QvaPay** (`@qvapay/mcp-server`) para operación de comerciante desde el agente:
+  `qvapay_create_invoice`, `qvapay_modify_invoice`, `qvapay_charge_user`, `qvapay_app_transactions`,
+  `qvapay_transaction_detail`, `qvapay_merchant_info`, `qvapay_merchant_balance`.
 - **Health**: `checks.qvapay` informa `ok`/`disabled` + estado del checkout SIN valores;
   `disabled` es el estado esperado pendiente de aprobación y **no** degrada el health.
 - **Pendiente para activar**: cuenta comercial QvaPay aprobada (TCP/MIPYME) → KYC → credenciales
@@ -123,6 +138,16 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
 2. La activación exige la consulta directa a QvaPay (`status: paid`) + importe exacto: si el webhook
    falla, el usuario puede volver a `/pricing/success` con `transaction_uuid` (verify-qvapay)
 3. Webhook URL del panel debe apuntar a `{APP_URL}/api/payments/webhook-qvapay` (https)
+
+### QvaPay: errores al crear el cobro
+- `429` ⇒ rate limit del proveedor (`/v2/charge`: 1 req/s por app y 1 cada 3 s por usuario;
+  `create_invoice`: 120 facturas/min por app). El mensaje incluye el `retry_after`.
+- `409` ⇒ `DUPLICATE_REQUEST`: la misma `idempotency_key` sigue en curso. **Reintenta con la MISMA
+  clave** ⇒ QvaPay devolverá el cobro original con `duplicate: true`.
+- `422` ⇒ `IDEMPOTENCY_KEY_REUSED`: la clave se reutilizó con otros datos (usuario/monto/remote_id
+  distintos). **Genera una clave nueva** con `buildQvaPayIdempotencyKey(scope, id)`.
+- `503` ⇒ `APP_CREDENTIALS_MISSING`/`INVALID`, `WEBHOOK_NOT_ALLOWED` (la URL de webhook no es https o
+  es interna) o `KYC_REQUIRED`. Revisar credenciales en Render y la URL de webhook en el panel.
 
 ### La app da error 500 en pagos (admin/payments o admin/analytics)
 Sintoma: `The column "Payment.paypalOrderId" does not exist in the current database`.
