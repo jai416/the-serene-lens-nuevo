@@ -42,6 +42,10 @@ DOC-validator.md
 # Local database dumps (never committed)
 backups/
 
-# CI (requires workflow PAT scope — not available in current token)
-.github/workflows/ci.yml
+# CI: el workflow SÍ se commitea (antes estaba ignorado aquí ⇒ nunca corrió).
+# Si algún día el PAT no permite escribir en .github/, se sube con
+# `git add -f .github/workflows/ci.yml` (la regla ya no lo bloquea).
 fotos the serene.zip
+
+# OpenCode local (automation state, reports, prompts)
+.opencode/

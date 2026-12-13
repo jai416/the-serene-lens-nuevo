@@ -24,15 +24,11 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import type { Browser, Page } from "@playwright/test"
-import {
-  resolveBrand,
-  assertValidLogoSvg,
-  DEFAULT_BRAND,
-  type BrandIdentity,
-} from "../visual/brand"
+import { resolveBrand, assertValidLogoSvg, DEFAULT_BRAND, type BrandIdentity } from "../visual/brand"
 import { buildSlideHtml } from "../visual/templates"
 import { THEME } from "../visual/theme"
 import { launchBrowser, newSlidePage } from "../visual/renderer"
+import { hasChromium } from "./visual-env"
 import { produceCarouselVisuals } from "../visual/production"
 import type { CarouselSlide } from "@/lib/editorial/content-writer"
 
@@ -43,7 +39,7 @@ const SLIDE_CONTENT: CarouselSlide = {
   title: "Error uno: poca cantidad",
   text: "Usar muy poco protector deja zonas de la piel sin cubrir.",
   objective: "explicar",
-  visualIdea: "",
+  visualIdea: ""
 }
 
 const SLIDE_CLOSE: CarouselSlide = {
@@ -52,20 +48,20 @@ const SLIDE_CLOSE: CarouselSlide = {
   title: "Errores cuatro y cinco + resumen",
   text: "Cubre las orejas, el cuello y el cuero cabelludo.",
   objective: "cerrar",
-  visualIdea: "",
+  visualIdea: ""
 }
 
 const SLIDE_WITH_URL: CarouselSlide = {
   ...SLIDE_CONTENT,
   scientificRef:
-    "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen",
+    "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
 }
 
 const baseOpts = {
   number: 3,
   total: 6,
   statusLabel: "Revisión pendiente",
-  statusKind: "amber" as const,
+  statusKind: "amber" as const
 }
 
 //── A) Defectos ─────────────────────────────────────────────────────────────
@@ -74,7 +70,7 @@ describe("M3.5.32 · defecto1 — num-badge recortado eliminado", () => {
   it("el template 'content' ya NO contiene num-badge (sin fragmentos residuales)", () => {
     const html = buildSlideHtml("content", SLIDE_CONTENT, baseOpts)
     expect(html).not.toContain("num-badge")
-    expect(html).not.toContain("aria-hidden=\"true\">" + "03")
+    expect(html).not.toContain('aria-hidden="true">' + "03")
   })
 
   it("la orientación se conserva en el kicker posicional", () => {
@@ -108,7 +104,7 @@ describe("M3.5.32 · defecto3 — título de cierre vs grafismo checklist", () =
 
 //── Mediciones geométricas reales en Chromium ───────────────────────────────
 
-describe("M3.5.32 · verificación geométrica en navegador (defectos1 y3)", () => {
+describe.skipIf(!hasChromium())("M3.5.32 · verificación geométrica en navegador (defectos1 y3)", () => {
   let browser: Browser
   let page: Page
 
@@ -165,7 +161,7 @@ describe("M3.5.32 · verificación geométrica en navegador (defectos1 y3)", () 
       const d = deco.getBoundingClientRect()
       return {
         text: { left: t.left, right: t.right, top: t.top, bottom: t.bottom },
-        deco: { left: d.left, right: d.right, top: d.top, bottom: d.bottom },
+        deco: { left: d.left, right: d.right, top: d.top, bottom: d.bottom }
       }
     })
     expect(geom).not.toBeNull()
@@ -173,10 +169,7 @@ describe("M3.5.32 · verificación geométrica en navegador (defectos1 y3)", () 
     const { text, deco } = geom!
     // Sin intersección en ALGÚN eje (horizontal o vertical)
     const separated =
-      text.right <= deco.left ||
-      text.left >= deco.right ||
-      text.bottom <= deco.top ||
-      text.top >= deco.bottom
+      text.right <= deco.left || text.left >= deco.right || text.bottom <= deco.top || text.top >= deco.bottom
     expect(
       separated,
       `texto(${Math.round(text.left)}-${Math.round(text.right)},${Math.round(text.top)}-${Math.round(text.bottom)}) ` +
@@ -249,7 +242,7 @@ describe("M3.5.32 · validación de logotipo (fail-closed)", () => {
   })
 
   it("con <script> → rechazado", () => {
-    expect(() => assertValidLogoSvg('<svg><script>alert(1)</script></svg>')).toThrow(/script/)
+    expect(() => assertValidLogoSvg("<svg><script>alert(1)</script></svg>")).toThrow(/script/)
   })
 
   it("con atributos de evento (on…) → rechazado", () => {
@@ -264,13 +257,13 @@ describe("M3.5.32 · buildSlideHtml aplica la marca (independiente del contenido
     handle: "@clientdemo",
     palette: { cream: "#FFFDF5", sageDeep: "#3D5A34" },
     fonts: { serif: "'Mi Serif', Georgia, serif" },
-    motif: "leaf",
+    motif: "leaf"
   }
 
   it("marca custom: nombre en cabecera, default ausente", () => {
     const html = buildSlideHtml("cover", SLIDE_CONTENT, {
       ...baseOpts,
-      brand: resolveBrand(custom),
+      brand: resolveBrand(custom)
     })
     expect(html).toContain("Cliente Demo")
     expect(html).not.toContain("The Serene Lens")
@@ -287,7 +280,7 @@ describe("M3.5.32 · buildSlideHtml aplica la marca (independiente del contenido
     const logo = '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#3D5A34"/></svg>'
     const html = buildSlideHtml("close", SLIDE_CLOSE, {
       ...baseOpts,
-      brand: resolveBrand({ name: "Con Logo", logoSvg: logo }),
+      brand: resolveBrand({ name: "Con Logo", logoSvg: logo })
     })
     expect(html).toContain("brand-logo")
     expect(html).toContain('<rect width="40" height="40" fill="#3D5A34"/>')
@@ -297,7 +290,7 @@ describe("M3.5.32 · buildSlideHtml aplica la marca (independiente del contenido
   it("handle null → pie sin handle (no se inventa)", () => {
     const html = buildSlideHtml("content", SLIDE_CONTENT, {
       ...baseOpts,
-      brand: resolveBrand({ name: "Sin Handle" }),
+      brand: resolveBrand({ name: "Sin Handle" })
     })
     // el span del pagenum izquierdo queda vacío
     expect(html).toMatch(/<div class="pagenum">\s*<span><\/span>/)
@@ -317,7 +310,7 @@ describe("M3.5.32 · buildSlideHtml aplica la marca (independiente del contenido
     const a = buildSlideHtml("content", SLIDE_CONTENT, baseOpts)
     const b = buildSlideHtml("content", SLIDE_CONTENT, {
       ...baseOpts,
-      brand: resolveBrand(custom),
+      brand: resolveBrand(custom)
     })
     expect(b).toContain(escapeForTest(SLIDE_CONTENT.title))
     expect(b).toContain(escapeForTest(SLIDE_CONTENT.text))
@@ -331,7 +324,7 @@ function escapeForTest(s: string): string {
 
 //── C) Producción end-to-end con marca custom ───────────────────────────────
 
-describe("M3.5.32 · producción con marca custom (informe + PNG)", () => {
+describe.skipIf(!hasChromium())("M3.5.32 · producción con marca custom (informe + PNG)", () => {
   let outRoot: string
   let result: Awaited<ReturnType<typeof produceCarouselVisuals>>
 
@@ -340,11 +333,23 @@ describe("M3.5.32 · producción con marca custom (informe + PNG)", () => {
     const draft = {
       format: "CAROUSEL",
       slides: [
-        { number: 1, title: "Portada de prueba", text: "Texto de portada para la prueba de marca.", objective: "presentar portada", visualIdea: "" },
-        { number: 2, title: "Cierre de prueba", text: "Texto de cierre para la prueba de marca.", objective: "cierre resumen", visualIdea: "" },
+        {
+          number: 1,
+          title: "Portada de prueba",
+          text: "Texto de portada para la prueba de marca.",
+          objective: "presentar portada",
+          visualIdea: ""
+        },
+        {
+          number: 2,
+          title: "Cierre de prueba",
+          text: "Texto de cierre para la prueba de marca.",
+          objective: "cierre resumen",
+          visualIdea: ""
+        }
       ],
       cta: "Guarda esta publicación.",
-      claimLinks: [],
+      claimLinks: []
     }
     result = await produceCarouselVisuals(draft, {
       outRoot,
@@ -353,11 +358,11 @@ describe("M3.5.32 · producción con marca custom (informe + PNG)", () => {
         name: "Marca Prueba M3532",
         handle: "@prueba",
         palette: { cream: "#FFFDF5" },
-        motif: "leaf",
+        motif: "leaf"
       },
       editorialStatus: { validationStatus: "NEEDS_REVIEW" },
       withPreview: true,
-      withPdf: true,
+      withPdf: true
     })
   }, 180000)
 
