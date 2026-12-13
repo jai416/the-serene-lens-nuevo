@@ -1,0 +1,49 @@
+name: Cron Suscripciones
+
+# Dispara los crons de negocio que Render NO puede ejecutar (plan free: los
+# crons nativos están comentados en render.yaml porque requieren plan de pago).
+#
+# Este workflow llama al aviso de vencimiento de suscripción (3 días antes).
+# El endpoint es idempotente: deduplica por `usuario + plan + fecha de fin`
+# (título estable), así que repetirlo no duplica notificaciones.
+#
+# ⚠️ OJO: el scheduler de GitHub Actions aplaza y omite ejecuciones (en este
+# repo se han medido huecos de 4-17 h). Para el aviso de vencimiento eso es
+# tolerable (la ventana de aviso es de 3 días), pero no lo es para nada que
+# necesite precisión. Ver docs/PERFORMANCE-TTFB-2026-12.md.
+
+on:
+  schedule:
+    # 13:00 UTC = 08:00 America/Havana (CST, -05:00)
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cron-suscripciones
+  cancel-in-progress: true
+
+jobs:
+  avisar-vencimientos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar suscripciones que vencen en 3 días
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::El secreto CRON_SECRET no está definido en el repositorio"
+            exit 1
+          fi
+          code=$(curl -s -o /tmp/cron-sub-body.txt -w "%{http_code}" \
+            --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://the-serene-lens-nuevo.onrender.com/api/cron/subscription-expiring")
+          echo "HTTP $code"
+          cat /tmp/cron-sub-body.txt
+          if [ "$code" != "200" ]; then
+            exit 1
+          fi

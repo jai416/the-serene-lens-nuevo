@@ -1,99 +1,97 @@
-# Migraciones de esquema pendientes en producción (Supabase)
+# Esquema de producción (Supabase) — estado verificado y SQL de seguridad
 
-**Fecha:** 2026-12-13 · **Autor:** pendiente de aprobación del usuario (no se aplicó nada).
+**Fecha de verificación:** 2026-12-13 · **Nada se aplicó** (los SQL son idempotentes y hoy serían no-op).
 
 Este repo **no usa `prisma/migrations/`**: el flujo habitual es `prisma db push`
-(ver `package.json` → `db:push`). Pero `prisma db push` aplica **todo** el
-schema de golpe, y en producción hay **drift real** ⇒ por eso aquí van SQL
-aditivos explícitos, aplicables uno a uno y auditables.
+(ver `package.json` → `db:push`). Aquí quedan dos scripts SQL **aditivos e
+idempotentes** que sirven de red de seguridad para entornos nuevos (staging,
+local, un servidor nuevo) y como documentación ejecutable del esquema que el
+código exige.
 
-## Qué falta en producción (medido, no supuesto)
+## ⚠️ Corrección importante: NO hay drift en producción
 
-`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`
-(compara la BD real contra `prisma/schema.prisma`) devuelve:
+Una versión anterior de este documento afirmó que producción estaba 10 columnas
+por detrás y que **la cola de análisis estaba rota** (`42703 column does not
+exist`). **Era un falso positivo**: el `migrate diff` que lo originó se ejecutó
+contra una base de datos que **no era la de producción**.
 
-| Tabla | Falta |
+Verificado el **2026-12-13** contra la BD real de producción (Supabase,
+`postgres.ehpfjxjjgkvzafkeuixc`, región `us-east-2`), por tres vías
+independientes:
+
+| Comprobación | Resultado |
 | --- | --- |
-| `AnalysisJob` | `aiStartedAt`, `analysisId`, `clientId`, `idempotencyKey`, `leaseUntil`, `photosHash`, `quotaRefundedAt` + 3 índices |
-| `SkinAnalysis` | `jobId` (+ índice único) |
-| `UsageTracking` | `jobId` (+ índice) |
-| `ServiceKey` | la tabla completa (+ 4 índices + FK) |
+| `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` | **Salida vacía** ⇒ "already in sync" |
+| Tablas en `public` vs modelos en `prisma/schema.prisma` | **63 = 63** ⇒ paridad exacta |
+| `AnalysisJob` en `information_schema.columns` | **Ya tiene las 7 columnas**: `aiStartedAt`, `analysisId`, `clientId`, `idempotencyKey`, `leaseUntil`, `photosHash`, `quotaRefundedAt` |
+| `ServiceKey` | **Ya existe** (12 columnas) |
+| `SkinAnalysis.jobId`, `UsageTracking.jobId` | **Ya existen** |
 
-### Por qué esto es urgente (no solo "ServiceKey")
+⇒ **En producción estos SQL no hacen falta.** No hay nada que aplicar.
 
-`src/lib/queue.ts` escribe **siempre** `photosHash`, `idempotencyKey` y `clientId`
-al crear un job, y `checkAndDeductUsage()` escribe `jobId` en `UsageTracking`.
-Como esas columnas no existen en producción, **todo INSERT de la cola falla**
-con `42703 column ... does not exist`.
+## Por qué `AnalysisJob` tiene 0 filas (no es un problema de esquema)
 
-Estado observado en producción (2026-12-13):
+El estado real de la BD de producción (2026-12-13):
 
-- `AnalysisJob`: **0 filas** (nunca se ha encolado un job con éxito).
-- `SkinAnalysis`: 3 filas, la última del **2026-11-23**.
-- `UsageTracking`: 10 filas, la última del **2026-11-23**.
-- `/api/health` → `queue: {pending:0, processing:0, completed:0, failed:0}`.
+| Tabla | Filas | Última |
+| --- | --- | --- |
+| `User` | 9 | — |
+| `Payment` | 1 (`pending`), 0 `completed` | — |
+| `Subscription` | 0 | — |
+| `AnalysisJob` | **0** | — |
+| `SkinAnalysis` | 3 | 2026-11-22 |
+| `UsageTracking` | 10 | 2026-11-22 |
 
-Es decir: **el último análisis que se guardó fue hace 3 semanas**; desde entonces
-la cola no deja pasar ni un job.
+La cola durable (`src/lib/queue.ts`, con `claimAvailable` + lease atómico)
+entró en `main` el **2026-11-25**. Como el **último análisis se pidió el
+2026-11-22** y desde entonces no ha entrado trabajo (9 usuarios, 0 sesiones
+activas), no hay jobs en cola. **No hay error 42703**: el worker existe y
+funciona; simplemente no ha entrado nada que procesar.
+
+El cuello de botella real es de **tráfico**, no de esquema.
 
 ## Ficheros
 
-| Fichero | Contenido |
-| --- | --- |
-| `prisma/sql/2026-12-13-servicekey.sql` | Solo la tabla `ServiceKey` (lo pedido en la fase 3). Aditiva e idempotente. |
-| `prisma/sql/2026-12-13-schema-drift-completo.sql` | El drift completo: las 10 columnas + sus índices + `ServiceKey`. Aditivo e idempotente. |
+| Fichero | Contenido | Efecto hoy en PROD |
+| --- | --- | --- |
+| `prisma/sql/2026-12-13-servicekey.sql` | Tabla `ServiceKey` + 4 índices + FK | **No-op** (ya existe) |
+| `prisma/sql/2026-12-13-schema-drift-completo.sql` | Lo anterior + las 7 columnas de `AnalysisJob` + `jobId` de `SkinAnalysis`/`UsageTracking` + sus índices | **No-op** (ya existe todo) |
 
-## Comando exacto
+Ambos son idempotentes (`IF NOT EXISTS` + guarda de FK) ⇒ se pueden ejecutar
+las veces que haga falta sin riesgo.
 
-Desde la raíz del repo (`/home/jai/theserene`), con `DATABASE_URL` apuntando a
-producción (en Render está en *Environment*, no en el repo):
+## Cómo aplicarlos (solo si algún día hay que hacerlo)
 
-```sh
-# Opción A — solo ServiceKey (no desbloquea la cola de análisis)
-npx prisma db execute --file=prisma/sql/2026-12-13-servicekey.sql
+Opción A — desde tu máquina, con `DATABASE_URL` apuntando a ese entorno:
 
-# Opción B — drift completo (RECOMENDADA: desbloquea la cola + crea ServiceKey)
-npx prisma db execute --file=prisma/sql/2026-12-13-schema-drift-completo.sql
+```bash
+npx prisma db execute --file=prisma/sql/2026-12-13-schema-drift-completo.sql --schema=prisma/schema.prisma
 ```
 
-Desde el **SQL Editor de Supabase** (dashboard) funciona igual: pegar el
-contenido del `.sql` y pulsar *Run*. Es la vía recomendada si no quieres que
-la máquina tenga acceso de escritura a la BD.
+Opción B — pegar el contenido del `.sql` en el **SQL Editor de Supabase**.
 
-> ⚠️ `prisma db execute` lee el datasource de `prisma.config.ts`
-> (`env("DATABASE_URL")`). Comprueba a qué base apunta antes de ejecutar.
-> **Este repo NO tiene `DIRECT_URL`** ⇒ la URL con pooler es la única opción;
-> si el pooler bloquea el DDL, usa el SQL Editor de Supabase.
+> ⚠️ Contexto de red: desde esta máquina el pooler de Supabase en el puerto
+> **5432 (session mode) no completa el handshake**; el **6543 (transaction
+> mode)** sí funciona. Para `migrate diff` / `prisma db execute` hay que
+> exportar un `DATABASE_URL` **sin** `?pgbouncer=true` y con **puerto 6543**.
 
-## Verificar (después de aplicar)
+## Cómo volver a verificarlo (en 30 segundos)
 
-```sh
+```bash
+# 1) el veredicto de Prisma (vacío ⇒ ya está en sincronía)
 npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script
-# Esperado: "The database is already in sync with the Prisma schema." (sin SQL)
-```
 
-```sql
--- en Supabase
-SELECT table_name FROM information_schema.tables
- WHERE table_schema='public' AND table_name='ServiceKey';
--- y las columnas nuevas de AnalysisJob / SkinAnalysis / UsageTracking
+# 2) paridad de tablas (deben coincidir)
+psql -tAc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
+grep -c "^model " prisma/schema.prisma
 ```
 
 ## Revertir
 
 ```sql
--- ServiceKey
-DROP TABLE IF EXISTS "ServiceKey";
--- columnas nuevas (las columnas son nullable: borrarlas no pierde datos,
--- pero sí los índices únicos que dependan de ellas)
-ALTER TABLE "AnalysisJob" DROP COLUMN IF EXISTS "photosHash";
-ALTER TABLE "SkinAnalysis" DROP COLUMN IF EXISTS "jobId";
-ALTER TABLE "UsageTracking" DROP COLUMN IF EXISTS "jobId";
+DROP TABLE IF EXISTS "ServiceKey";   -- (CASCADE si hubiera FKs dependientes)
 ```
 
-## Nota sobre `prisma db push`
-
-Después de aplicar el SQL, la siguiente vez que alguien ejecute `prisma db push`
-**no debe propose ningún cambio** (el drift queda a cero). Si propusiera algo,
-significa que el SQL no coincide exactamente con lo que Prisma espera: vuelve a
-`migrate diff` y compara.
+Las columnas añadidas por el SQL de drift son nullable ⇒ se pueden dejar
+(son inocuas) o quitar una a una con `ALTER TABLE ... DROP COLUMN` (con el
+riesgo de perder datos si alguien ya las usó; **no recomendado**).

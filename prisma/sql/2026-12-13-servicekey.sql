@@ -1,16 +1,25 @@
 -- =============================================================================
--- M3.5.23 · ServiceKey — migración ADITIVA
+-- M3.5.23 · ServiceKey — migración ADITIVA e idempotente (NO-OP en producción)
 -- =============================================================================
--- Contexto: el modelo `ServiceKey` existe en `prisma/schema.prisma` (línea ~160)
--- pero la tabla NO existe en la base de datos de producción (Supabase).
--- Verificado contra producción: 103 tablas, ninguna "ServiceKey".
+-- QUÉ ES ESTE ARCHIVO
+-- Creación idempotente de la tabla `ServiceKey` (modelo en
+-- `prisma/schema.prisma`), con su PK, sus 4 índices y su FK a `User`.
 --
--- Esta migración es ADITIVA: crea una tabla nueva con su PK, sus índices y su
--- FK. NO modifica ninguna tabla existente y NO toca datos.
+-- ESTADO REAL DE PRODUCCIÓN (verificado el 2026-12-13, NO hay drift)
+--   · `ServiceKey` YA EXISTE en la BD de producción (12 columnas).
+--   · `npx prisma migrate diff --from-config-datasource --to-schema
+--      prisma/schema.prisma --script` ⇒ salida VACÍA ("already in sync").
+--   · 63 tablas en `public` = 63 modelos en `prisma/schema.prisma`.
 --
--- Es idempotente (IF NOT EXISTS + guarda de FK) ⇒ se puede ejecutar dos veces.
+--   ⇒ EN PRODUCCIÓN ESTE ARCHIVO ES UN NO-OP. No hace falta aplicarlo.
+--     Se conserva como red de seguridad idempotente para staging/local y
+--     como documentación ejecutable del esquema de `ServiceKey`.
 --
--- Aplicar (desde la raíz del repo, con DATABASE_URL apuntando a producción):
+--   (Corrección: una versión anterior de esta cabecera afirmaba que la tabla
+--    no existía en producción — se afirmó sobre 103 tablas, que era el
+--    conteo de otra base de datos, no el de producción.)
+--
+-- Si algún día hubiera que aplicarlo (entorno nuevo):
 --   npx prisma db execute --file=prisma/sql/2026-12-13-servicekey.sql
 --
 -- Verificar:
