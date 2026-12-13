@@ -5,7 +5,7 @@ import { db } from "@/lib/db"
 import { ok, error, serverError, unauthorized } from "@/lib/api-response"
 import { handlePrismaError } from "@/lib/prisma-error"
 import { checkRateLimit } from "@/lib/rate-limit"
-import { createQvaPayInvoice, isQvapayConfigured } from "@/lib/qvapay"
+import { createQvaPayInvoice, isQvapayConfigured, QvaPayApiError } from "@/lib/qvapay"
 import { getPlan, getPack } from "@/lib/pricing"
 import { getCUPRate } from "@/lib/cup-rate"
 import { z } from "zod"
@@ -17,6 +17,45 @@ import { runExclusive } from "@/lib/payment-intent-lock"
 const createQvapaySchema = z.object({
   plan: z.string().min(1)
 })
+
+/**
+ * Traduce los errores tipados de la API de QvaPay a respuestas HTTP útiles.
+ *
+ * Reglas:
+ * - Falla cerrado: nunca se filtra el cuerpo crudo de QvaPay al cliente.
+ * - 429 (rate limit) ⇒ 429 con el `retry_after` del proveedor, para que el
+ *   cliente no reintente a ciegas.
+ * - Credenciales/webhook inválidos ⇒ 503 (es un problema de configuración del
+ *   servidor, no del usuario).
+ */
+function mapQvaPayApiError(e: QvaPayApiError): { message: string; status: number } | null {
+  switch (e.code) {
+    case "RATE_LIMITED":
+    case "PAYER_RATE_LIMITED": {
+      const wait = e.retryAfter ? ` Reintenta en ${e.retryAfter}s.` : ""
+      return { message: `El servicio de pagos está saturado.${wait}`, status: 429 }
+    }
+    case "DUPLICATE_REQUEST":
+      return { message: "Ya hay una petición de cobro en curso. Espera un momento.", status: 409 }
+    case "IDEMPOTENCY_KEY_REUSED":
+      return { message: "No se puede repetir esta operación de cobro.", status: 409 }
+    case "WEBHOOK_NOT_ALLOWED":
+      return { message: "Sistema de pagos no configurado correctamente. Contacta al soporte.", status: 503 }
+    case "APP_CREDENTIALS_MISSING":
+    case "APP_CREDENTIALS_INVALID":
+      return { message: "Sistema de pagos no configurado. Contacta al soporte.", status: 503 }
+    case "KYC_REQUIRED":
+      return { message: "La cuenta de comercio no está habilitada para recibir pagos.", status: 503 }
+    default:
+      if (e.status === 429) {
+        return { message: "El servicio de pagos está saturado. Intenta de nuevo.", status: 429 }
+      }
+      if (e.status === 401 || e.status === 403) {
+        return { message: "Sistema de pagos no disponible. Contacta al soporte.", status: 503 }
+      }
+      return null
+  }
+}
 
 /**
  * FASE B — Creación de pago por QvaPay (planes y packs).
@@ -176,6 +215,15 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     const prismaRes = handlePrismaError(e)
     if (prismaRes) return prismaRes
+
+    if (e instanceof QvaPayApiError) {
+      const mapped = mapQvaPayApiError(e)
+      logger.error("QvaPay create error", {
+        status: e.status,
+        code: e.code ?? "UNKNOWN"
+      })
+      if (mapped) return error(mapped.message, mapped.status)
+    }
 
     const errMsg = e instanceof Error ? e.message : String(e)
     logger.error("QvaPay create error", { error: errMsg })
