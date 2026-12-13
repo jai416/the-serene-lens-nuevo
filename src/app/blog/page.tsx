@@ -1,4 +1,4 @@
-import { db } from "@/lib/db"
+import { getBlogFeed, BLOG_POSTS_PER_PAGE } from "@/lib/blog-feed"
 import type { Metadata } from "next"
 import BlogClient from "./blog-client"
 import type { BlogPost } from "./blog-client"
@@ -8,6 +8,10 @@ import type { BlogPost } from "./blog-client"
  * usuario), así que se prerenderiza y se regenera cada 5 minutos. Antes era
  * `force-dynamic` ⇒ 2 consultas a Supabase en CADA request y `cache-control:
  * private, no-cache` (imposible de cachear en el edge).
+ *
+ * La consulta a la BD vive en `@/lib/blog-feed` y es tolerante a fallos: si la
+ * BD no responde durante el BUILD, el listado se degrada a vacío en vez de
+ * abortar el build (ver `src/app/__tests__/build-db-independence.test.ts`).
  */
 export const revalidate = 300
 
@@ -20,40 +24,9 @@ export const metadata: Metadata = {
 }
 
 export default async function BlogPage() {
-  const POSTS_PER_PAGE = 9
+  const { posts, total } = await getBlogFeed(BLOG_POSTS_PER_PAGE)
 
-  const where = { published: true }
-  let posts: BlogPost[] = []
-  let total = 0
-
-  try {
-    const [fetchedPosts, fetchedTotal] = await Promise.all([
-      db.blogPost.findMany({
-        where,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          excerpt: true,
-          image: true,
-          category: true,
-          readTime: true,
-          views: true,
-          publishedAt: true
-        },
-        take: POSTS_PER_PAGE,
-        orderBy: { publishedAt: "desc" }
-      }),
-      db.blogPost.count({ where })
-    ])
-    posts = fetchedPosts.map((p) => ({
-      ...p,
-      publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null
-    }))
-    total = fetchedTotal
-  } catch {}
-
-  const totalPages = Math.ceil(total / POSTS_PER_PAGE) || 1
+  const totalPages = Math.ceil(total / BLOG_POSTS_PER_PAGE) || 1
 
   return <BlogClient initialPosts={posts as BlogPost[]} initialTotalPages={totalPages} />
 }

@@ -17,32 +17,20 @@ import { Newspaper, ArrowLeft, Clock, Eye, Calendar } from "lucide-react"
 import type { Metadata } from "next"
 
 /**
- * ISR: el artículo es contenido editorial público (sin sesión ni cookies) ⇒
- * se cachea 5 minutos en el servidor y en el edge. Antes era dinámico
- * (`private, no-cache`) ⇒ 1 query a Supabase por request.
- */
-export const revalidate = 300
-
-/**
- * Genera las rutas de artículo en el build.
+ * El artículo se renderiza EN RUNTIME (SSR), nunca en el build.
  *
- * Sin `generateStaticParams`, Next renderiza la ruta dinámica EN CADA request
- * (`cache-control: private, no-cache`) ⇒ 1 query a Supabase por visita. Con
- * esta lista, los artículos publicados quedan prerenderizados y se regeneran
- * como máximo 1 vez cada 5 minutos (`revalidate`).
+ * MOTIVO (incidente real): con `revalidate` + `generateStaticParams`, Next
+ * prerenderiza los artículos durante `next build`. Desde la red del build de
+ * Render la BD no es accesible de forma fiable ⇒ el prerender lanzaba
+ * "Error: timeout exceeded when trying to connect" y el build moría con
+ * "Export encountered an error on /blog/[slug]/page, exiting the build"
+ * ⇒ NINGÚN despliegue llegaba a producción (5 despliegues fallidos seguidos
+ * desde el 12-dic) y sólo era visible en el build de Render, no en CI.
+ *
+ * Con `force-dynamic` el build no toca la BD y el artículo se sirve siempre
+ * con datos frescos (la BD está en la misma región que el runtime).
  */
-export async function generateStaticParams() {
-  try {
-    const posts = await db.blogPost.findMany({
-      where: { published: true },
-      select: { slug: true }
-    })
-    return posts.map((post) => ({ slug: post.slug }))
-  } catch {
-    // Si la BD no está disponible en el build, la ruta cae a render dinámico.
-    return []
-  }
-}
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
