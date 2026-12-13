@@ -7,13 +7,27 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Scan, History, Droplets, Beaker, ArrowRight, Sparkles, Sun, ChevronRight, TrendingUp, Shield, Bell, Crown } from "lucide-react"
+import {
+  Scan,
+  History,
+  Droplets,
+  Beaker,
+  ArrowRight,
+  Sparkles,
+  Sun,
+  ChevronRight,
+  TrendingUp,
+  Shield,
+  Bell,
+  Crown
+} from "lucide-react"
 import { formatDate } from "@/lib/utils"
 import { CardSkeleton } from "@/components/ui/skeleton"
 import { toast } from "sonner"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
 import { WhatsNewBanner } from "@/components/whats-new-banner"
+import { SubscriptionExpiringBanner } from "@/components/subscription-expiring-banner"
 
 interface Analysis {
   id: string
@@ -60,7 +74,10 @@ export default function DashboardPage() {
         <div className="max-w-6xl mx-auto space-y-6">
           <CardSkeleton />
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <CardSkeleton /><CardSkeleton /><CardSkeleton /><CardSkeleton />
+            <CardSkeleton />
+            <CardSkeleton />
+            <CardSkeleton />
+            <CardSkeleton />
           </div>
           <CardSkeleton />
         </div>
@@ -82,9 +99,11 @@ export default function DashboardPage() {
   return (
     <div className="px-4 py-6 md:py-8">
       <div className="max-w-6xl mx-auto space-y-6">
-
         {/* What's New Banner */}
         <WhatsNewBanner locale={locale} />
+
+        {/* Aviso de suscripción por vencer (M3.5.23) */}
+        <SubscriptionExpiringBanner locale={locale} />
 
         {/* Premium Upgrade Banner for Free Users */}
         {isFree && (
@@ -127,7 +146,9 @@ export default function DashboardPage() {
                 </p>
                 <h1 className="text-3xl md:text-4xl font-bold text-[#1A1A1A] mb-3 leading-tight">
                   {hasAnalyses
-                    ? locale === "en" ? "Your Skin Journey" : "Tu Viaje de Piel"
+                    ? locale === "en"
+                      ? "Your Skin Journey"
+                      : "Tu Viaje de Piel"
                     : t("dashboard.heroTitle", locale)}
                 </h1>
                 <p className="text-[#666666] text-sm leading-relaxed mb-6 max-w-lg">
@@ -141,7 +162,11 @@ export default function DashboardPage() {
                   <Link href="/analysis">
                     <Button className="gap-2">
                       <Scan className="w-4 h-4" />
-                      {hasAnalyses ? t("dashboard.startAnalysis", locale) : (locale === "en" ? "Start Your First Analysis" : "Comienza tu primer análisis")}
+                      {hasAnalyses
+                        ? t("dashboard.startAnalysis", locale)
+                        : locale === "en"
+                          ? "Start Your First Analysis"
+                          : "Comienza tu primer análisis"}
                     </Button>
                   </Link>
                   {!hasAnalyses && (
@@ -168,15 +193,33 @@ export default function DashboardPage() {
 
         {/* Grid Categories Block */}
         <div>
-          <h2 className="text-base font-semibold text-[#1A1A1A] mb-4">
-            {t("dashboard.whatToDo", locale)}
-          </h2>
+          <h2 className="text-base font-semibold text-[#1A1A1A] mb-4">{t("dashboard.whatToDo", locale)}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { title: t("dashboard.card1Title", locale), desc: t("dashboard.card1Desc", locale), icon: Scan, href: "/analysis" },
-              { title: t("dashboard.card2Title", locale), desc: t("dashboard.card2Desc", locale).replace("{n}", String(analyses.length)), icon: History, href: "/dashboard/history" },
-              { title: t("dashboard.card3Title", locale), desc: t("dashboard.card3Desc", locale), icon: Droplets, href: "/dashboard/diary" },
-              { title: t("dashboard.card4Title", locale), desc: t("dashboard.card4Desc", locale), icon: Beaker, href: "/ingredients-analyzer" },
+              {
+                title: t("dashboard.card1Title", locale),
+                desc: t("dashboard.card1Desc", locale),
+                icon: Scan,
+                href: "/analysis"
+              },
+              {
+                title: t("dashboard.card2Title", locale),
+                desc: t("dashboard.card2Desc", locale).replace("{n}", String(analyses.length)),
+                icon: History,
+                href: "/dashboard/history"
+              },
+              {
+                title: t("dashboard.card3Title", locale),
+                desc: t("dashboard.card3Desc", locale),
+                icon: Droplets,
+                href: "/dashboard/diary"
+              },
+              {
+                title: t("dashboard.card4Title", locale),
+                desc: t("dashboard.card4Desc", locale),
+                icon: Beaker,
+                href: "/ingredients-analyzer"
+              }
             ].map((card) => (
               <Link key={card.href} href={card.href}>
                 <Card className="p-5 hover:-translate-y-1 cursor-pointer border border-[#E8E8E8]/60">
@@ -202,9 +245,7 @@ export default function DashboardPage() {
                 <TrendingUp className="w-4 h-4 text-[#88B078]" />
                 {t("dashboard.yourProgress", locale)}
               </h3>
-              <p className="text-xs text-[#666666] mb-6">
-                {t("dashboard.progressDesc", locale)}
-              </p>
+              <p className="text-xs text-[#666666] mb-6">{t("dashboard.progressDesc", locale)}</p>
 
               <div className="flex items-center gap-8">
                 {/* Mini chart area */}
@@ -239,7 +280,9 @@ export default function DashboardPage() {
                     <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                       <circle cx="50" cy="50" r="42" fill="none" stroke="#E2ECE0" strokeWidth="8" />
                       <circle
-                        cx="50" cy="50" r="42"
+                        cx="50"
+                        cy="50"
+                        r="42"
                         fill="none"
                         stroke="#88B078"
                         strokeWidth="8"
@@ -249,9 +292,7 @@ export default function DashboardPage() {
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-2xl font-bold text-[#1A1A1A]">
-                        {hasAnalyses ? progressScore : "—"}
-                      </span>
+                      <span className="text-2xl font-bold text-[#1A1A1A]">{hasAnalyses ? progressScore : "—"}</span>
                     </div>
                   </div>
                   <p className="text-xs text-[#666666] mt-2 font-medium">{t("dashboard.goodStatus", locale)}</p>
@@ -264,8 +305,7 @@ export default function DashboardPage() {
                     <Shield className="w-3.5 h-3.5 text-[#88B078]" />
                     {usage.isUnlimited
                       ? t("dashboard.unlimited", locale)
-                      : t("dashboard.remainingMonthly", locale).replace("{n}", String(usage.monthlyRemaining))
-                    }
+                      : t("dashboard.remainingMonthly", locale).replace("{n}", String(usage.monthlyRemaining))}
                   </div>
                   <Link href="/dashboard/subscription">
                     <Button variant="ghost" size="sm" className="text-xs gap-1">
@@ -377,9 +417,7 @@ export default function DashboardPage() {
         {/* Recent Analyses */}
         {hasAnalyses && analyses.length > 1 && (
           <div>
-            <h2 className="font-semibold text-base text-[#1A1A1A] mb-4">
-              {t("dashboard.recentAnalyses", locale)}
-            </h2>
+            <h2 className="font-semibold text-base text-[#1A1A1A] mb-4">{t("dashboard.recentAnalyses", locale)}</h2>
             <div className="space-y-2">
               {analyses.slice(1, 4).map((a, i) => (
                 <Link key={a.id} href={`/analysis/results/${a.id}`}>
@@ -391,11 +429,12 @@ export default function DashboardPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-[#1A1A1A] truncate">
-                            {t("dashboard.analysisLabel", locale).replace("{type}", a.skinType ? `- ${a.skinType}` : `#${i + 2}`)}
+                            {t("dashboard.analysisLabel", locale).replace(
+                              "{type}",
+                              a.skinType ? `- ${a.skinType}` : `#${i + 2}`
+                            )}
                           </p>
-                          <p className="text-xs text-[#666666]">
-                            {formatDate(a.createdAt)}
-                          </p>
+                          <p className="text-xs text-[#666666]">{formatDate(a.createdAt)}</p>
                         </div>
                       </div>
                       <ChevronRight className="w-4 h-4 text-[#999999] shrink-0" />
@@ -406,7 +445,6 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
-
       </div>
     </div>
   )
