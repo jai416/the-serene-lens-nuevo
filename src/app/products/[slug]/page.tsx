@@ -2,31 +2,16 @@ import { notFound } from "next/navigation"
 import { db } from "@/lib/db"
 import Link from "next/link"
 
-export const revalidate = 3600
-
 /**
- * Genera las rutas de producto en el build.
+ * La ficha de producto se renderiza EN RUNTIME (SSR), nunca en el build.
  *
- * Sin `generateStaticParams`, Next renderiza la ruta dinámica EN CADA request
- * (`cache-control: private, no-cache`) ⇒ 1 query a Supabase por visita y
- * ninguna caché posible. Con esta lista, los 39 productos quedan prerenderizados
- * y se regeneran como máximo 1 vez por hora (`revalidate`).
- *
- * `dynamicParams` sigue en `true` (por defecto): un producto nuevo se
- * renderiza bajo demanda la primera vez.
+ * MOTIVO (incidente real): igual que los artículos del blog, el prerender en
+ * build hacía depender el despliegue de la BD ⇒ si la BD no respondía durante
+ * `next build`, el build moría y no se publicaba nada. Ver
+ * `src/app/blog/[slug]/page.tsx` y
+ * `src/app/__tests__/build-db-independence.test.ts`.
  */
-export async function generateStaticParams() {
-  try {
-    const products = await db.product.findMany({
-      where: { isActive: true },
-      select: { slug: true }
-    })
-    return products.map((product) => ({ slug: product.slug }))
-  } catch {
-    // Si la BD no está disponible en el build, la ruta cae a render dinámico.
-    return []
-  }
-}
+export const dynamic = "force-dynamic"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
