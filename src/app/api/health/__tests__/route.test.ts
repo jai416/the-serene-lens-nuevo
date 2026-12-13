@@ -177,6 +177,45 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     expect(res.status).toBe(200)
   })
 
+  // ── Identificación del build (deploys detectables) ──────────────────
+
+  it("informa del build REAL (fecha ISO + commit), no de una constante", async () => {
+    const savedCommit = process.env.RENDER_GIT_COMMIT
+    process.env.RENDER_GIT_COMMIT = "abc1234def5678"
+
+    try {
+      const res = await GET()
+      const body = await res.json()
+
+      // Antes era la constante "2026-07-04-final": era imposible saber si un
+      // deploy había entrado en producción (escondió 5 despliegues fallidos).
+      expect(body.buildTime).not.toBe("2026-07-04-final")
+      expect(body.buildTime).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+      expect(Number.isNaN(Date.parse(body.buildTime))).toBe(false)
+
+      expect(body.buildCommit).toBe("abc1234def5678")
+      expect(res.status).toBe(200)
+    } finally {
+      if (savedCommit === undefined) delete process.env.RENDER_GIT_COMMIT
+      else process.env.RENDER_GIT_COMMIT = savedCommit
+    }
+  })
+
+  it("sin RENDER_GIT_COMMIT → buildCommit null (no inventa un commit)", async () => {
+    const savedCommit = process.env.RENDER_GIT_COMMIT
+    delete process.env.RENDER_GIT_COMMIT
+
+    try {
+      const res = await GET()
+      const body = await res.json()
+
+      expect(body.buildCommit).toBeNull()
+      expect(body.buildTime).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    } finally {
+      if (savedCommit !== undefined) process.env.RENDER_GIT_COMMIT = savedCommit
+    }
+  })
+
   it("?deep=1 con PayPal inalcanzable → degraded y NO hay falso positivo", async () => {
     mockCheckPayPalDeep.mockResolvedValue({
       reachable: false,
@@ -198,5 +237,49 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     expect(body.status).toBe("degraded")
     expect(res.status).toBe(503)
     expect(JSON.stringify(body)).not.toContain(FAKE_SECRET)
+  })
+})
+
+describe("GET /api/health — identificación del build desplegado", () => {
+  let savedCommit: string | undefined
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    savedCommit = process.env.RENDER_GIT_COMMIT
+
+    mockQueryRaw.mockResolvedValue([])
+    mockUserCount.mockResolvedValue(1)
+    mockCacheCount.mockResolvedValue(0)
+    mockRateLimitCount.mockResolvedValue(0)
+    mockAppConfigCount.mockResolvedValue(0)
+    mockGetStats.mockResolvedValue({ pending: 0, processing: 0, failed: 0 })
+  })
+
+  afterEach(() => {
+    if (savedCommit === undefined) delete process.env.RENDER_GIT_COMMIT
+    else process.env.RENDER_GIT_COMMIT = savedCommit
+  })
+
+  it("informa una fecha REAL de build, no la constante que mentía", async () => {
+    const res = await GET()
+    const body = await res.json()
+
+    // Antes era "2026-07-04-final" fijo ⇒ era imposible saber si un deploy
+    // había entrado en producción (escondió 5 despliegues fallidos seguidos).
+    expect(body.buildTime).not.toBe("2026-07-04-final")
+    expect(typeof body.buildTime).toBe("string")
+    // ISO-8601 con zona horaria explícita.
+    expect(body.buildTime).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
+    expect(Number.isNaN(Date.parse(body.buildTime))).toBe(false)
+  })
+
+  it("expone el commit de Render cuando existe y null cuando no", async () => {
+    process.env.RENDER_GIT_COMMIT = "abc1234def5678"
+    const conCommit = await (await GET()).json()
+    expect(conCommit.buildCommit).toBe("abc1234def5678")
+
+    delete process.env.RENDER_GIT_COMMIT
+    const sinCommit = await (await GET()).json()
+    expect(sinCommit.buildCommit).toBeNull()
   })
 })
