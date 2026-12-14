@@ -11,7 +11,7 @@ import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
 import { analysisBodySchema } from "@/lib/validations"
 import { getClientIp } from "@/lib/client-ip"
-import { isEstheticianPlan } from "@/lib/pricing"
+import { basePlan, isEstheticianPlan } from "@/lib/pricing"
 import { isValidIdempotencyKey } from "@/lib/analysis-jobs"
 import { validateServiceKey, type ServiceKeyIdentity } from "@/lib/service-key"
 
@@ -176,9 +176,11 @@ export async function POST(req: NextRequest) {
         return error("La clienta indicada no pertenece a este usuario", 400)
     }
 
-    // 3. LÍMITE DIARIO DE3 (no ESTHETICIAN): SkinAnalysis de hoy + trabajos
-    //    activos de hoy → la cola no permite saltarse el límite
-    if (!isEsthetician) {
+    // 3. LÍMITE DIARIO (sólo plan FREE): SkinAnalysis de hoy + trabajos
+    //    activos de hoy → la cola no permite saltarse el límite. Los planes
+    //    ilimitados NO se limitan aquí (su cuota real es la mensual, en
+    //    usage.ts) y Esteticista tiene su propio bypass.
+    if (!isEsthetician && basePlan(userPlan) === "FREE") {
       const todayStart = new Date()
       todayStart.setHours(0, 0, 0, 0)
 
@@ -190,7 +192,7 @@ export async function POST(req: NextRequest) {
       ])
 
       if (todayCount + activeJobs >= 3) {
-        return error("Has alcanzado tu límite de3 análisis por hoy.", 429)
+        return error("Has alcanzado tus 3 análisis del plan gratuito. Se reinician el día 1 del próximo mes.", 429)
       }
     }
 

@@ -36,7 +36,7 @@ export function GuestResult({ result }: { result: GuestResultData }) {
 
           {result.skinType && (
             <div className="mb-4">
-              <Badge className="rounded-full px-3 py-1 border-0 bg-[#E2ECE0] text-[#4F7A3A]">
+              <Badge className="rounded-full px-3 py-1 border-0 bg-[#88B078] text-[#1A1A1A]">
                 {result.skinType}
               </Badge>
             </div>
@@ -114,10 +114,11 @@ export function GuestResult({ result }: { result: GuestResultData }) {
             <Lock className="w-6 h-6 text-white" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">
-            Guarda este resultado y desbloquea tu evolución
+            Crea tu cuenta para no perder este resultado
           </h3>
           <p className="text-sm text-[#666666] mb-5 max-w-md mx-auto">
-            Con tu cuenta gratis tienes 3 análisis al mes, historial completo y rutinas guardadas.
+            Tu resultado queda guardado en este dispositivo. Con tu cuenta gratis tienes 3 análisis al mes,
+            historial completo en la nube y rutinas guardadas.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">

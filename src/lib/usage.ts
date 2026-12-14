@@ -1,6 +1,5 @@
 import { db } from "@/lib/db"
-import { getPlan, PACK_EXPIRY_DAYS } from "@/lib/pricing"
-import { getFeatureFlag } from "@/lib/feature-flags"
+import { basePlan, getPlan, PACK_EXPIRY_DAYS } from "@/lib/pricing"
 import { isRefundEligible } from "@/lib/analysis-jobs"
 import { logger } from "@/lib/logger"
 import type { Prisma, PrismaClient } from "@/generated/prisma/client"
@@ -15,6 +14,15 @@ export type UsageDbClient = Prisma.TransactionClient | PrismaClient
 
 function getPackCutoff(): Date {
   return new Date(Date.now() - PACK_EXPIRY_DAYS * 24 * 60 * 60 * 1000)
+}
+
+/**
+ * Inicio del mes siguiente: se sella `analysisResetAt` al consumir cuota
+ * para que el plan FREE se reinicie el día 1 (la promesa comercial es
+ * "N análisis al mes", no "N por día").
+ */
+function startOfNextMonth(from = new Date()): Date {
+  return new Date(from.getFullYear(), from.getMonth() + 1, 1, 0, 0, 0, 0)
 }
 
 export async function getUsageInfo(userId: string) {
@@ -62,27 +70,20 @@ export async function getUsageInfo(userId: string) {
   }
 }
 
-export async function checkDailyLimit(userId: string, client: UsageDbClient = db): Promise<{ allowed: boolean; error?: string }> {
-  const flag = await getFeatureFlag("daily_analysis_limit")
-  const DAILY_LIMIT = flag?.enabled && flag?.message ? parseInt(flag.message, 10) : 3
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-
-  const todayCount = await client.usageTracking.count({
-    where: {
-      userId,
-      type: "analysis",
-      createdAt: { gte: today, lt: tomorrow },
-    },
-  })
-
-  if (todayCount >= DAILY_LIMIT) {
-    return { allowed: false, error: `Has alcanzado el límite diario de ${DAILY_LIMIT} análisis. Vuelve mañana.` }
-  }
-  return { allowed: true }
-}
+/**
+ * RETIRADO — `checkDailyLimit` (tope de 3 análisis POR DÍA).
+ *
+ * Por qué se retira: el tope se aplicaba a TODOS los planes salvo
+ * Esteticista y, además, también a los planes ilimitados. Eso
+ * contradecía dos promesas del producto:
+ *   · FREE: "3 análisis al mes" (el código ponía 3 al día);
+ *   · Premium/Pro/Pro+: "análisis ilimitados" (el código ponía 3 al día).
+ *
+ * Ahora el único límite es el MENSUAL del plan (`analysesPerMonth`),
+ * con reinicio el día 1 (`analysisResetAt`). Para FREE el mensual (3)
+ * es más restrictivo que el diario, así que no se pierde el anti-abuso.
+ * La bandera `daily_analysis_limit` queda sin uso en código.
+ */
 
 export async function checkAndDeductUsage(
   userId: string,
@@ -106,19 +107,21 @@ export async function checkAndDeductUsage(
   const isUnlimited = plan?.analysesPerMonth === -1
 
   if (isUnlimited) {
-    const daily = await checkDailyLimit(userId, client)
-    if (!daily.allowed) return daily
+    // Los planes ilimitados (Premium/Pro/Pro+/Esteticista) NO tienen tope
+    // mensual ni diario: "ilimitados" significa ilimitados.
     await client.usageTracking.create({
       data: { userId, type: "analysis", jobId },
     })
     return { allowed: true }
   }
 
-  const daily = await checkDailyLimit(userId, client)
-  if (!daily.allowed) return daily
-
   const now = new Date()
-  if (user.analysisResetAt && now > user.analysisResetAt) {
+  // Reinicio MENSUAL (día 1): el plan FREE incluye N análisis al mes.
+  let used = user.analysisUsed
+  let resetAt = user.analysisResetAt
+  if (resetAt && now > resetAt) {
+    used = 0
+    resetAt = null
     await client.user.update({
       where: { id: userId },
       data: { analysisUsed: 0, analysisResetAt: null },
@@ -126,7 +129,7 @@ export async function checkAndDeductUsage(
   }
 
   const monthlyLimit = plan?.analysesPerMonth ?? 1
-  const monthlyRemaining = Math.max(0, monthlyLimit - user.analysisUsed)
+  const monthlyRemaining = Math.max(0, monthlyLimit - used)
 
   const cutoff = getPackCutoff()
   const packResult = await client.purchasePack.aggregate({
@@ -142,7 +145,11 @@ export async function checkAndDeductUsage(
   const totalRemaining = monthlyRemaining + packRemaining
 
   if (totalRemaining <= 0) {
-    return { allowed: false, error: "Has alcanzado tu límite de análisis. Adquiere un plan o pack para continuar." }
+    const error =
+      basePlan(user.plan) === "FREE"
+        ? `Has alcanzado los ${monthlyLimit} análisis incluidos en tu plan gratuito. Se reinician el día 1 del próximo mes.`
+        : "Has alcanzado tu límite de análisis. Adquiere un plan o pack para continuar."
+    return { allowed: false, error }
   }
 
   if (packRemaining > 0) {
@@ -152,7 +159,7 @@ export async function checkAndDeductUsage(
   } else {
     await client.user.update({
       where: { id: userId },
-      data: { analysisUsed: { increment: 1 } },
+      data: { analysisUsed: { increment: 1 }, analysisResetAt: resetAt ?? startOfNextMonth() },
     })
   }
 
