@@ -9,6 +9,7 @@ import { PACK_ANALYSES, getPack } from "@/lib/pricing"
 import { getClientIp } from "@/lib/client-ip"
 import { getQvaPayTransaction, isQvapayConfigured, verifyQvaPayWebhookSignature } from "@/lib/qvapay"
 import { AlreadyActivatedError, claimPaymentCompletion } from "@/lib/payment-claims"
+import { DuplicateWebhookError, recordWebhookEvent } from "@/lib/webhook-log"
 
 const AMOUNT_EPSILON = 0.005 // medio céntavo (misma tolerancia que el flujo PayPal)
 
@@ -174,19 +175,18 @@ export async function POST(req: NextRequest) {
           })
         }
 
-        await tx.webhookEvent.create({
-          data: {
-            provider: "qvapay",
-            eventType: orderId,
-            // Auditoría FASE C: traza acotada (el cuerpo completo no aporta
-            // y un payload enorme no debe persistirse).
-            payload: rawBody.slice(0, 4000),
-            processedAt: new Date()
-          }
+        await recordWebhookEvent(tx, {
+          provider: "qvapay",
+          eventType: orderId,
+          // Auditoría FASE C: traza acotada (el cuerpo completo no aporta
+          // y un payload enorme no debe persistirse).
+          payload: rawBody.slice(0, 4000)
         })
       })
     } catch (e) {
-      if (e instanceof AlreadyActivatedError) return ok({ received: true, duplicate: true })
+      if (e instanceof AlreadyActivatedError || e instanceof DuplicateWebhookError) {
+        return ok({ received: true, duplicate: true })
+      }
       throw e
     }
 

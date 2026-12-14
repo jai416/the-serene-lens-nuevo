@@ -14,8 +14,9 @@ import {
   claimPaymentCompletion,
   confirmPayPalOrder,
   parsePayPalWebhook,
-  webhookDedupKey,
+  webhookDedupKey
 } from "@/lib/paypal-confirmation"
+import { DuplicateWebhookError, recordWebhookEvent } from "@/lib/webhook-log"
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     if (!signature.ok) {
       logger.warn("Webhook rejected: signature verification failed", {
         reason: signature.reason,
-        detail: signature.detail,
+        detail: signature.detail
       })
       switch (signature.reason) {
         case "missing_headers":
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     logger.info("Webhook received", {
       orderId,
       eventId: parsed.eventId,
-      eventType: parsed.eventType,
+      eventType: parsed.eventType
     })
 
     if (!orderId || !dedupKey) {
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
     // Deduplicación por ID de EVENTO (WH-…): los reintentos de PayPal del
     // mismo evento no repiten activaciones.
     const existingEvent = await db.webhookEvent.findFirst({
-      where: { provider: "paypal", eventType: dedupKey, processedAt: { not: null } },
+      where: { provider: "paypal", eventType: dedupKey, processedAt: { not: null } }
     })
     if (existingEvent) {
       logger.info("Webhook already processed, skipping", { dedupKey })
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
 
     const guidePurchase = await db.digitalProductPurchase.findFirst({
       where: { paypalOrderId: orderId },
-      include: { digitalProduct: true },
+      include: { digitalProduct: true }
     })
 
     if (guidePurchase) {
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
 
       const confirmation = await confirmPayPalOrder(orderId, {
         amount: guidePurchase.amount,
-        currency: guidePurchase.currency,
+        currency: guidePurchase.currency
       })
 
       if (confirmation.outcome === "paypal_error") {
@@ -106,7 +107,7 @@ export async function POST(req: NextRequest) {
         logger.error("Webhook guide amount/currency mismatch", {
           orderId,
           reason: confirmation.reason,
-          detail: confirmation.detail,
+          detail: confirmation.detail
         })
         return ok({ received: true, verified: false, type: "guide", reason: confirmation.reason })
       }
@@ -116,17 +117,16 @@ export async function POST(req: NextRequest) {
       try {
         await db.$transaction(async (tx) => {
           await claimGuideCompletion(tx, guidePurchase.id, downloadUrl)
-          await tx.webhookEvent.create({
-            data: {
-              provider: "paypal",
-              eventType: dedupKey,
-              payload: JSON.stringify(body),
-              processedAt: new Date(),
-            },
+          await recordWebhookEvent(tx, {
+            provider: "paypal",
+            eventType: dedupKey,
+            payload: JSON.stringify(body)
           })
         })
       } catch (e) {
-        if (e instanceof AlreadyActivatedError) return ok({ received: true, duplicate: true })
+        if (e instanceof AlreadyActivatedError || e instanceof DuplicateWebhookError) {
+          return ok({ received: true, duplicate: true })
+        }
         throw e
       }
 
@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
 
     const payment = await db.payment.findUnique({
       where: { paypalOrderId: orderId },
-      include: { user: true },
+      include: { user: true }
     })
 
     if (!payment) {
@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
     // contra la API de PayPal, exigiendo COMPLETED + importe/moneda.
     const confirmation = await confirmPayPalOrder(orderId, {
       amount: payment.amount,
-      currency: payment.currency,
+      currency: payment.currency
     })
 
     if (confirmation.outcome === "paypal_error") {
@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
       logger.error("Webhook payment amount/currency mismatch", {
         orderId,
         reason: confirmation.reason,
-        detail: confirmation.detail,
+        detail: confirmation.detail
       })
       return ok({ received: true, verified: false, type: "plan", reason: confirmation.reason })
     }
@@ -180,19 +180,18 @@ export async function POST(req: NextRequest) {
           await claimPaymentCompletion(tx, payment.id)
           await tx.giftPack.update({
             where: { id: gift.id },
-            data: { status: "pending" },
+            data: { status: "pending" }
           })
-          await tx.webhookEvent.create({
-            data: {
-              provider: "paypal",
-              eventType: dedupKey,
-              payload: JSON.stringify(body),
-              processedAt: new Date(),
-            },
+          await recordWebhookEvent(tx, {
+            provider: "paypal",
+            eventType: dedupKey,
+            payload: JSON.stringify(body)
           })
         })
       } catch (e) {
-        if (e instanceof AlreadyActivatedError) return ok({ received: true, duplicate: true })
+        if (e instanceof AlreadyActivatedError || e instanceof DuplicateWebhookError) {
+          return ok({ received: true, duplicate: true })
+        }
         throw e
       }
       const { createGiftNotification } = await import("@/lib/notifications")
@@ -229,13 +228,13 @@ export async function POST(req: NextRequest) {
               amountUsd,
               amountCup: amountUsd * cupRate,
               analyses,
-              status: "completed",
-            },
+              status: "completed"
+            }
           })
         } else if (payment.plan) {
           await tx.user.update({
             where: { id: payment.userId },
-            data: { plan: payment.plan },
+            data: { plan: payment.plan }
           })
 
           const isAnnual = payment.plan.endsWith("_ANNUAL")
@@ -250,22 +249,21 @@ export async function POST(req: NextRequest) {
               plan: payment.plan,
               status: "active",
               currentPeriodStart: new Date(),
-              currentPeriodEnd: periodEnd,
-            },
+              currentPeriodEnd: periodEnd
+            }
           })
         }
 
-        await tx.webhookEvent.create({
-          data: {
-            provider: "paypal",
-            eventType: dedupKey,
-            payload: JSON.stringify(body),
-            processedAt: new Date(),
-          },
+        await recordWebhookEvent(tx, {
+          provider: "paypal",
+          eventType: dedupKey,
+          payload: JSON.stringify(body)
         })
       })
     } catch (e) {
-      if (e instanceof AlreadyActivatedError) return ok({ received: true, duplicate: true })
+      if (e instanceof AlreadyActivatedError || e instanceof DuplicateWebhookError) {
+        return ok({ received: true, duplicate: true })
+      }
       throw e
     }
 

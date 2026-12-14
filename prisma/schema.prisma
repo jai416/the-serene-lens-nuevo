@@ -523,6 +523,10 @@ model WebhookEvent {
   @@index([attempts])
   @@index([provider])
   @@index([provider, eventType])
+  // Anti-replay: un evento por proveedor es único. Si PayPal/QvaPay reenvían la
+  // misma entrega, el INSERT falla con P2002 y el webhook responde "duplicate"
+  // en vez de volver a procesar (la activación además la blinda el reclamo atómico).
+  @@unique([provider, eventType])
 }
 
 model UserEvolution {

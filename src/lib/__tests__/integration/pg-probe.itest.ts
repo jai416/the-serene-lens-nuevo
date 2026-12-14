@@ -1,5 +1,15 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest"
-import { assertStagingEnv, getPrisma, idN, track, cleanupTracked, safeErr, newExtraClient, closeExtraClients, sleep } from "./pg-harness"
+import {
+  assertStagingEnv,
+  getPrisma,
+  idN,
+  track,
+  cleanupTracked,
+  safeErr,
+  newExtraClient,
+  closeExtraClients,
+  sleep
+} from "./pg-harness"
 
 /**
  * SONDEO DIAGNÓSTICO (NO cuenta dentro de los49 escenarios).
@@ -25,10 +35,12 @@ describe("sondeo diagnóstico", () => {
     const db = H.current as AnyDb
     let outcome = ""
     try {
-      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-        await (t as AnyDb).$queryRaw`SET LOCAL lock_timeout = '3000ms'`
-        return null
-      })
+      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+        async (t) => {
+          await (t as AnyDb).$queryRaw`SET LOCAL lock_timeout = '3000ms'`
+          return null
+        }
+      )
       outcome = "OK"
     } catch (e) {
       outcome = `ERROR: ${safeErr(e)}`
@@ -42,10 +54,12 @@ describe("sondeo diagnóstico", () => {
     const db = H.current as AnyDb
     let outcome = ""
     try {
-      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-        await (t as AnyDb).$queryRaw`SET LOCAL lock_timeout = '${LOCK_TIMEOUT_MS}ms'`
-        return null
-      })
+      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+        async (t) => {
+          await (t as AnyDb).$queryRaw`SET LOCAL lock_timeout = '${LOCK_TIMEOUT_MS}ms'`
+          return null
+        }
+      )
       outcome = "OK"
     } catch (e) {
       outcome = `ERROR: ${safeErr(e)}`
@@ -60,10 +74,12 @@ describe("sondeo diagnóstico", () => {
     const db = H.current as AnyDb
     let outcome = ""
     try {
-      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-        await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${"sondeo-lock"})::bigint)`
-        return null
-      })
+      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+        async (t) => {
+          await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${"sondeo-lock"})::bigint)`
+          return null
+        }
+      )
       outcome = "OK"
     } catch (e) {
       outcome = `ERROR: ${safeErr(e)}`
@@ -78,11 +94,13 @@ describe("sondeo diagnóstico", () => {
     const db = H.current as AnyDb
     let outcome = ""
     try {
-      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-        await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${"sondeo-cast"})::bigint)::text`
-        await (t as AnyDb).$queryRaw`SELECT pg_sleep(0)::text`
-        return null
-      })
+      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+        async (t) => {
+          await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${"sondeo-cast"})::bigint)::text`
+          await (t as AnyDb).$queryRaw`SELECT pg_sleep(0)::text`
+          return null
+        }
+      )
       outcome = "OK"
     } catch (e) {
       outcome = `ERROR: ${safeErr(e)}`
@@ -100,7 +118,7 @@ describe("sondeo diagnóstico", () => {
       await (H.current as AnyDb).skinDiary.upsert({
         where: { userId_date: { userId: uid, date: new Date() } },
         update: { feeling: 50, notes: "probe" },
-        create: { userId: uid, date: new Date(), feeling: 50, notes: "probe" },
+        create: { userId: uid, date: new Date(), feeling: 50, notes: "probe" }
       } as never)
       outcome = "OK"
     } catch (e) {
@@ -112,18 +130,20 @@ describe("sondeo diagnóstico", () => {
 
   // ── GATE3-FIX §5: validación previa de I-1/I-2 ─────────────────────────
 
-  it("P6 — I-1 corregido: SET LOCAL literal vía $executeRawUnsafe SIN08P01 y con efecto real", async () => {
+  it("P6 — I-1 corregido: lock_timeout con set_config parametrizado (bind) y con efecto real", async () => {
     const db = H.current as AnyDb
     let setting = ""
-    await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      await (t as never as { $executeRawUnsafe: (q: string) => Promise<unknown> }).$executeRawUnsafe("SET LOCAL lock_timeout = '3000ms'")
-      const rows = (await (t as AnyDb).$queryRaw`SELECT current_setting('lock_timeout') AS v`) as Array<{ v: string }>
-      setting = rows[0].v
-      return null
-    })
+    await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+      async (t) => {
+        await (t as AnyDb).$queryRaw`SELECT set_config('lock_timeout', ${"3000ms"}, true)::text`
+        const rows = (await (t as AnyDb).$queryRaw`SELECT current_setting('lock_timeout') AS v`) as Array<{ v: string }>
+        setting = rows[0].v
+        return null
+      }
+    )
     console.log("[P6] lock_timeout =", setting)
     // PG normaliza la unidad: "3000ms" se almacena/lee como "3s"
-    expect(["3s", "3000ms"]).toContain(setting) // el SET LOCAL tiene efecto dentro de la tx
+    expect(["3s", "3000ms"]).toContain(setting) // set_config(..., is_local=true) tiene efecto dentro de la tx (equivalente a SET LOCAL)
   })
 
   it("P7 — I-2 corregido: dos transacciones INDEPENDIENTES se bloquean y el lock se libera al COMMIT", async () => {
@@ -132,9 +152,13 @@ describe("sondeo diagnóstico", () => {
     const K = "gate3fix-lock"
     let acquired = false
     let release: () => void = () => {}
-    const gate = new Promise<void>((r) => { release = r })
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
     // holder: toma el lock y espera (tx abierta)
-    const holderTx = (holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
+    const holderTx = (
+      holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
       await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
       acquired = true
       release()
@@ -144,15 +168,21 @@ describe("sondeo diagnóstico", () => {
     await gate
     expect(acquired).toBe(true)
     // otro intento (try) desde una conexión independiente → BLOCKED
-    const blocked = await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      const rows = (await (t as AnyDb).$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
+    const blocked = await (
+      db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
+      const rows = (await (t as AnyDb)
+        .$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
       return rows[0].r
     })
     console.log("[P7] mientras holder tiene el lock, try =", blocked)
     expect(blocked).toBe("false") // bloqueado de verdad
     await holderTx // COMMIT → libera
-    const after = await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      const rows = (await (t as AnyDb).$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
+    const after = await (
+      db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
+      const rows = (await (t as AnyDb)
+        .$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
       return rows[0].r
     })
     console.log("[P7] tras commit del holder, try =", after)
@@ -164,22 +194,32 @@ describe("sondeo diagnóstico", () => {
     const holder = await newExtraClient()
     const K = "gate3fix-abort"
     let release: () => void = () => {}
-    const gate = new Promise<void>((r) => { release = r })
-    const holderTx = (holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
-      release()
-      await sleep(800)
-      throw new Error("aborto deliberado")
-    }).catch(() => "abortado")
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+    const holderTx = (holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> })
+      .$transaction(async (t) => {
+        await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
+        release()
+        await sleep(800)
+        throw new Error("aborto deliberado")
+      })
+      .catch(() => "abortado")
     await gate
-    const blocked = await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      const rows = (await (t as AnyDb).$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
+    const blocked = await (
+      db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
+      const rows = (await (t as AnyDb)
+        .$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
       return rows[0].r
     })
     expect(blocked).toBe("false") // aún retenido
     await holderTx // rollback del holder
-    const after = await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-      const rows = (await (t as AnyDb).$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
+    const after = await (
+      db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
+      const rows = (await (t as AnyDb)
+        .$queryRaw`SELECT pg_try_advisory_xact_lock(hashtext(${K})::bigint)::text AS r`) as Array<{ r: string }>
       return rows[0].r
     })
     console.log("[P8] tras abort del holder, try =", after)
@@ -191,8 +231,12 @@ describe("sondeo diagnóstico", () => {
     const holder = await newExtraClient()
     const K = "gate3fix-timeout"
     let release: () => void = () => {}
-    const gate = new Promise<void>((r) => { release = r })
-    const holderTx = (holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+    const holderTx = (
+      holder as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }
+    ).$transaction(async (t) => {
       await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
       release()
       await sleep(3000)
@@ -202,11 +246,13 @@ describe("sondeo diagnóstico", () => {
     const start = Date.now()
     let err = ""
     try {
-      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(async (t) => {
-        await (t as never as { $executeRawUnsafe: (q: string) => Promise<unknown> }).$executeRawUnsafe("SET LOCAL lock_timeout = '1000ms'")
-        await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
-        return null
-      })
+      await (db as never as { $transaction: (f: (t: unknown) => Promise<unknown>) => Promise<unknown> }).$transaction(
+        async (t) => {
+          await (t as AnyDb).$queryRaw`SELECT set_config('lock_timeout', ${"1000ms"}, true)::text`
+          await (t as AnyDb).$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${K})::bigint)::text`
+          return null
+        }
+      )
     } catch (e) {
       err = safeErr(e)
     }
@@ -230,7 +276,7 @@ describe("sondeo diagnóstico", () => {
     const files = () => [new File(["p10-" + uid], "photo.jpg", { type: "image/jpeg" })]
     const [a, b] = await Promise.all([
       queue.add(uid, files(), {}, { idempotencyKey: key }),
-      queue.add(uid, files(), {}, { idempotencyKey: key }),
+      queue.add(uid, files(), {}, { idempotencyKey: key })
     ])
     expect(a.jobId).toBe(b.jobId)
     expect(await (db as AnyDb).analysisJob.count({ where: { userId: uid } })).toBe(1)

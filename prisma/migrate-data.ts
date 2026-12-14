@@ -17,28 +17,28 @@ async function migrate() {
   //    El campo password se mantiene, y NextAuth agrega Account y Session
 
   // 2. Migrar SkinAnalysis
-  const oldAnalyses = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-    `SELECT * FROM "SkinAnalysis" WHERE "userId" IS NOT NULL`
-  )
+  const oldAnalyses = await prisma.$queryRaw<Array<Record<string, unknown>>>`
+    SELECT * FROM "SkinAnalysis" WHERE "userId" IS NOT NULL
+  `
 
   console.log(`Encontrados ${oldAnalyses.length} análisis para migrar`)
 
   // 3. Migrar BlogPosts
-  const oldPosts = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-    `SELECT * FROM "BlogPost" WHERE published = true`
-  )
+  const oldPosts = await prisma.$queryRaw<Array<Record<string, unknown>>>`
+    SELECT * FROM "BlogPost" WHERE published = true
+  `
   console.log(`Blog posts: ${oldPosts.length}`)
 
   // 4. Migrar Products
-  const oldProducts = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-    `SELECT * FROM "Product" WHERE "isActive" = true`
-  )
+  const oldProducts = await prisma.$queryRaw<Array<Record<string, unknown>>>`
+    SELECT * FROM "Product" WHERE "isActive" = true
+  `
   console.log(`Productos activos: ${oldProducts.length}`)
 
   // 5. Migrar Payments
-  const oldPayments = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-    `SELECT * FROM "Payment" WHERE status = 'completed'`
-  )
+  const oldPayments = await prisma.$queryRaw<Array<Record<string, unknown>>>`
+    SELECT * FROM "Payment" WHERE status = 'completed'
+  `
   console.log(`Pagos completados: ${oldPayments.length}`)
 
   console.log("=== Migración completada ===")

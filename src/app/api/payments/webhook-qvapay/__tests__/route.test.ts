@@ -44,6 +44,7 @@ vi.mock("@/lib/logger", () => ({
 }))
 
 import { POST } from "@/app/api/payments/webhook-qvapay/route"
+import { Prisma } from "@/generated/prisma/client"
 
 function createRequest(body: unknown, headers?: Record<string, string>) {
   return new Request("http://localhost/api/payments/webhook-qvapay", {
@@ -112,6 +113,33 @@ describe("POST /api/payments/webhook-qvapay (FASE B)", () => {
     expect(m.mockWebhookCreate).toHaveBeenCalledWith({
       data: expect.objectContaining({ provider: "qvapay", eventType: "uuid-1" })
     })
+  })
+
+  it("P2002 al registrar el evento (reenvío) → duplicate:true y sin error 409", async () => {
+    // Auditoría de seguridad S4: WebhookEvent tiene índice ÚNICO (provider,eventType).
+    // Un reenvío de QvaPay ⇒ P2002 ⇒ la ruta responde 200 { duplicate: true }.
+    m.mockPaymentFindUnique.mockResolvedValue({
+      id: "p1",
+      status: "pending",
+      plan: "PREMIUM",
+      amount: 7.99,
+      userId: "u1"
+    })
+    m.mockGetQvaPayTransaction.mockResolvedValue({ uuid: "uuid-1", status: "paid", amount: 7.99 })
+    m.mockWebhookCreate.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError("Unique constraint failed on the fields: (`provider`,`eventType`)", {
+        code: "P2002",
+        clientVersion: "7"
+      })
+    )
+
+    const res = await POST(createRequest(BODY, VALID_HEADERS))
+    const data = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(data.data?.received).toBe(true)
+    expect(data.data?.duplicate).toBe(true)
+    expect(data.error).toBeUndefined()
   })
 
   it("pack → crea PurchasePack con provider qvapay", async () => {
