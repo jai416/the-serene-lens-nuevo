@@ -15,7 +15,7 @@ import {
   MAX_ATTEMPTS,
   LEASE_MS,
   HEARTBEAT_MS,
-  CONCURRENT_IN_FLIGHT,
+  CONCURRENT_IN_FLIGHT
 } from "@/lib/analysis-jobs"
 
 /**
@@ -85,7 +85,7 @@ class AnalysisQueue {
 
   private async positionOf(job: { createdAt: Date }): Promise<number> {
     const pendingBefore = await db.analysisJob.count({
-      where: { status: { in: ["PENDING", "PROCESSING"] }, createdAt: { lt: job.createdAt } },
+      where: { status: { in: ["PENDING", "PROCESSING"] }, createdAt: { lt: job.createdAt } }
     })
     return pendingBefore + 1
   }
@@ -96,12 +96,21 @@ class AnalysisQueue {
    * → job existente). El cargo de cuota ocurre DENTRO de la MISMA
    * transacción: create+cuota se confirman juntos o se revierten juntos.
    */
-  async add(userId: string, files: File[], body: Record<string, string>, opts: AddJobOptions = {}): Promise<AddJobResult> {
+  async add(
+    userId: string,
+    files: File[],
+    body: Record<string, string>,
+    opts: AddJobOptions = {}
+  ): Promise<AddJobResult> {
     const photosBase64 = await Promise.all(
       files.map(async (f) => Buffer.from(await f.arrayBuffer()).toString("base64"))
     )
     const photosHash = photosHashOf(photosBase64)
-    if (opts.idempotencyKey !== undefined && opts.idempotencyKey !== null && !isValidIdempotencyKey(opts.idempotencyKey)) {
+    if (
+      opts.idempotencyKey !== undefined &&
+      opts.idempotencyKey !== null &&
+      !isValidIdempotencyKey(opts.idempotencyKey)
+    ) {
       throw new Error("Idempotency-Key inválida")
     }
     const key = opts.idempotencyKey ?? null
@@ -110,7 +119,7 @@ class AnalysisQueue {
     const incomingFingerprint = operationFingerprint({
       photosHash,
       clientId: opts.clientId ?? (body.clientId as string | undefined) ?? null,
-      body,
+      body
     })
 
     type Outcome =
@@ -127,11 +136,13 @@ class AnalysisQueue {
           //    anterior ignoraba el resultado y no ofrecía exclusión alguna).
           //  - lock_timeout limita la espera; un solo lock por transacción y
           //    transacción corta → sin deadlocks ni espera ilimitada.
-          // GATE3-FIX I-1: SET LOCAL no admite parámetros; el template tag
-          // generaba un bind08P01. Literal construido SOLO con la constante
-          // interna LOCK_TIMEOUT_MS (nunca valores externos). SET LOCAL sigue
-          // siendo transaccional.
-          await tx.$executeRawUnsafe(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT_MS}ms'`)
+          // GATE3-FIX I-1 (revisado en la auditoría de seguridad): `SET LOCAL`
+          // NO admite parámetros (el template tag daba 08P01) y su alternativa
+          // con literal exigía `$executeRawUnsafe`. Se usa `set_config(..., true)`,
+          // que SÍ admite bind y con `is_local = true` es el equivalente
+          // exacto de `SET LOCAL` (ámbito transaccional). Cero concatenación:
+          // el valor viaja como parámetro $1.
+          await tx.$queryRaw`SELECT set_config('lock_timeout', ${`${LOCK_TIMEOUT_MS}ms`}, true)::text`
           // GATE3-FIX I-2: pg_advisory_xact_lock devuelve void (incompatible
           // con la deserialización de $queryRaw) → cast ::text. Misma clave,
           // mismo ámbito transaccional, mismo bloqueo.
@@ -147,7 +158,7 @@ class AnalysisQueue {
             where: { userId, photosHash, status: { in: ["PENDING", "PROCESSING"] } },
             orderBy: { createdAt: "desc" },
             take: 5,
-            select: { id: true, photosHash: true, clientId: true, body: true },
+            select: { id: true, photosHash: true, clientId: true, body: true }
           })
           const equivalent = inflight.find((r) => {
             const fp = fingerprintOfJob(r)
@@ -159,7 +170,7 @@ class AnalysisQueue {
             incomingFingerprint,
             incomingKey: key,
             sameKeyJob: existing ? { photosHash: existing.photosHash, fingerprint: fingerprintOfJob(existing) } : null,
-            inFlightEquivalent: Boolean(equivalent),
+            inFlightEquivalent: Boolean(equivalent)
           })
           if (decision.action === "CONFLICT") throw new IdempotencyConflictError(decision.reason)
           if (decision.action === "RETURN_EXISTING") {
@@ -174,8 +185,8 @@ class AnalysisQueue {
               photosHash,
               idempotencyKey: key,
               clientId: opts.clientId ?? null,
-              body: JSON.stringify(body),
-            },
+              body: JSON.stringify(body)
+            }
           })
 
           // F2 — cargo ATÓMICO con el job: un crash aquí revierte ambos lados
@@ -185,7 +196,7 @@ class AnalysisQueue {
             // Sin fila de cargo: la bandera impide reembolsos futuros
             await tx.analysisJob.update({
               where: { id: job.id },
-              data: { status: "FAILED", error: `USAGE_LIMIT: ${usage.error}`, quotaRefundedAt: new Date() },
+              data: { status: "FAILED", error: `USAGE_LIMIT: ${usage.error}`, quotaRefundedAt: new Date() }
             })
           }
           return { kind: "CREATED" as const, jobId: job.id, usage }
@@ -207,7 +218,9 @@ class AnalysisQueue {
           continue
         }
         if (err?.code === "P2002" && key) {
-          const existing = await db.analysisJob.findUnique({ where: { userId_idempotencyKey: { userId, idempotencyKey: key } } })
+          const existing = await db.analysisJob.findUnique({
+            where: { userId_idempotencyKey: { userId, idempotencyKey: key } }
+          })
           if (existing) {
             outcome = { kind: "EXISTING", jobId: existing.id }
             break
@@ -220,7 +233,12 @@ class AnalysisQueue {
     if (outcome.kind === "EXISTING") {
       const j = await db.analysisJob.findUnique({ where: { id: outcome.jobId } })
       logger.info("Analysis job deduped", { jobId: outcome.jobId, userId, status: j?.status })
-      return { jobId: outcome.jobId, position: j ? await this.positionOf(j) : 0, status: j?.status ?? "PENDING", deduped: true }
+      return {
+        jobId: outcome.jobId,
+        position: j ? await this.positionOf(j) : 0,
+        status: j?.status ?? "PENDING",
+        deduped: true
+      }
     }
 
     if (!outcome.usage.allowed) {
@@ -237,7 +255,10 @@ class AnalysisQueue {
    * usuario (la ruta responde el MISMO404 en ambos casos → sin enumeración).
    * Nunca expone `photos`.
    */
-  async getStatus(jobId: string, userId: string): Promise<{
+  async getStatus(
+    jobId: string,
+    userId: string
+  ): Promise<{
     status: string
     position: number
     result?: unknown
@@ -253,7 +274,7 @@ class AnalysisQueue {
       result: job.result ? JSON.parse(job.result) : undefined,
       analysisId: job.analysisId,
       error: safeJobError(job.error), // F9: texto interno NUNCA al cliente
-      createdAt: job.createdAt,
+      createdAt: job.createdAt
     }
   }
 
@@ -269,10 +290,16 @@ class AnalysisQueue {
     const job = await db.analysisJob.findFirst({
       where: { userId, createdAt: { gte: since }, status: { in: ["PENDING", "PROCESSING", "COMPLETED", "FAILED"] } },
       orderBy: { createdAt: "desc" },
-      select: { id: true, status: true, analysisId: true, error: true, createdAt: true },
+      select: { id: true, status: true, analysisId: true, error: true, createdAt: true }
     })
     if (!job) return null
-    return { jobId: job.id, status: job.status, analysisId: job.analysisId, error: safeJobError(job.error), createdAt: job.createdAt }
+    return {
+      jobId: job.id,
+      status: job.status,
+      analysisId: job.analysisId,
+      error: safeJobError(job.error),
+      createdAt: job.createdAt
+    }
   }
 
   // ── Recuperación por LEASE (nunca solo por antigüedad) ──────────────────
@@ -281,7 +308,7 @@ class AnalysisQueue {
     const stale = await db.analysisJob.findMany({
       where: { status: "PROCESSING", leaseUntil: { lt: now } },
       take: 20,
-      orderBy: { leaseUntil: "asc" },
+      orderBy: { leaseUntil: "asc" }
     })
     for (const job of stale) {
       const action = decideLeaseRecovery(
@@ -299,9 +326,10 @@ class AnalysisQueue {
         const nextAttempts = job.attempts + 1
         const r = await db.analysisJob.updateMany({
           where: base,
-          data: { status: "PENDING", attempts: nextAttempts, leaseUntil: null, aiStartedAt: null },
+          data: { status: "PENDING", attempts: nextAttempts, leaseUntil: null, aiStartedAt: null }
         })
-        if (r.count === 1) logger.warn("Reaper: job REQUEUE (la IA no llegó a iniciarse)", { jobId: job.id, attempts: nextAttempts })
+        if (r.count === 1)
+          logger.warn("Reaper: job REQUEUE (la IA no llegó a iniciarse)", { jobId: job.id, attempts: nextAttempts })
         continue
       }
       const reason =
@@ -310,7 +338,10 @@ class AnalysisQueue {
           : job.aiStartedAt
             ? `MAX_ATTEMPTS: lease expirado con ${job.attempts} intentos`
             : `RECOVERY_LIMIT: ${job.attempts} reinicios sin llegar a ejecutar la IA (crash-loop); cerrado para no retener fotos`
-      const r = await db.analysisJob.updateMany({ where: base, data: { status: "FAILED", error: reason, leaseUntil: null } })
+      const r = await db.analysisJob.updateMany({
+        where: base,
+        data: { status: "FAILED", error: reason, leaseUntil: null }
+      })
       if (r.count === 1) {
         logger.warn("Reaper: job terminal", { jobId: job.id, action })
         await this.tryRefund(job.id, job.userId)
@@ -325,7 +356,7 @@ class AnalysisQueue {
       // tienen prioridad de RECUPERACIÓN (el cron los materializa y entrega).
       where: { status: "FAILED", quotaRefundedAt: null, analysisId: null, result: null },
       take: 20,
-      select: { id: true, userId: true, status: true, quotaRefundedAt: true, analysisId: true, result: true },
+      select: { id: true, userId: true, status: true, quotaRefundedAt: true, analysisId: true, result: true }
     })
     for (const job of rows) {
       if (!isRefundEligible(job)) continue // re-validación (defensa en profundidad)
@@ -338,16 +369,32 @@ class AnalysisQueue {
       const r = await refundJobUsage({ id: jobId, userId })
       if (r.refunded) logger.info("Cuota reembolsada por fallo terminal", { jobId })
     } catch (e) {
-      logger.error("Reembolso fallido (se reintentará en el siguiente barrido)", { jobId, error: e instanceof Error ? e.message : String(e) })
+      logger.error("Reembolso fallido (se reintentará en el siguiente barrido)", {
+        jobId,
+        error: e instanceof Error ? e.message : String(e)
+      })
     }
   }
 
   // ── Ejecución ───────────────────────────────────────────────────────────
-  private async runJob(job: { id: string; userId: string; photos: string; body: string | null; result: string | null; attempts: number; analysisId: string | null }): Promise<void> {
+  private async runJob(job: {
+    id: string
+    userId: string
+    photos: string
+    body: string | null
+    result: string | null
+    attempts: number
+    analysisId: string | null
+  }): Promise<void> {
     const heartbeat = setInterval(() => {
       db.analysisJob
-        .updateMany({ where: { id: job.id, status: "PROCESSING" }, data: { leaseUntil: new Date(Date.now() + LEASE_MS) } })
-        .catch(() => { /* si la BD no responde, el lease vencerá y el reaper decidirá */ })
+        .updateMany({
+          where: { id: job.id, status: "PROCESSING" },
+          data: { leaseUntil: new Date(Date.now() + LEASE_MS) }
+        })
+        .catch(() => {
+          /* si la BD no responde, el lease vencerá y el reaper decidirá */
+        })
     }, HEARTBEAT_MS)
 
     try {
@@ -360,12 +407,14 @@ class AnalysisQueue {
       // Marca de inicio de IA (define la semántica de incertidumbre del reaper)
       const started = await db.analysisJob.updateMany({
         where: { id: job.id, status: "PROCESSING", aiStartedAt: null },
-        data: { aiStartedAt: new Date() },
+        data: { aiStartedAt: new Date() }
       })
       if (started.count !== 1) return // otro proceso lo reclamó/o ya no estaba PROCESSING
 
       const photos: string[] = JSON.parse(job.photos)
-      const files = photos.map((b64, i) => new File([Buffer.from(b64, "base64")], `photo_${i}.jpg`, { type: "image/jpeg" }))
+      const files = photos.map(
+        (b64, i) => new File([Buffer.from(b64, "base64")], `photo_${i}.jpg`, { type: "image/jpeg" })
+      )
       const body: Record<string, string> = job.body ? JSON.parse(job.body) : {}
 
       const { analysis } = await AnalysisService.processAnalysis(job.userId, files, body, undefined, {
@@ -375,15 +424,15 @@ class AnalysisQueue {
           // §2: el resultado se persiste ANTES de materializar SkinAnalysis
           const w = await db.analysisJob.updateMany({
             where: { id: job.id, status: "PROCESSING", result: null },
-            data: { result: JSON.stringify(r) },
+            data: { result: JSON.stringify(r) }
           })
           if (w.count !== 1) throw new AnalysisError("El resultado no pudo guardarse en el job.", "DB_ERROR")
-        },
+        }
       })
 
       const done = await db.analysisJob.updateMany({
         where: { id: job.id, status: "PROCESSING" },
-        data: { status: "COMPLETED", analysisId: analysis.id, error: null, leaseUntil: null },
+        data: { status: "COMPLETED", analysisId: analysis.id, error: null, leaseUntil: null }
       })
       if (done.count === 0) {
         // F7 — el reaper pudo barrer el job durante la ejecución: fijamos el
@@ -391,7 +440,7 @@ class AnalysisQueue {
         // siempre SIN pisar un vínculo ya fijado (condicional analysisId null).
         const linked = await db.analysisJob.updateMany({
           where: { id: job.id, analysisId: null },
-          data: { status: "COMPLETED", analysisId: analysis.id, error: null, leaseUntil: null },
+          data: { status: "COMPLETED", analysisId: analysis.id, error: null, leaseUntil: null }
         })
         if (linked.count === 0) logger.warn("Job completado; vínculo ya fijado por otro proceso", { jobId: job.id })
         else logger.warn("Job completado tras interacción con el reaper", { jobId: job.id })
@@ -449,7 +498,7 @@ class AnalysisQueue {
 
     const done = await db.analysisJob.updateMany({
       where: { id: job.id, analysisId: null },
-      data: { status: "COMPLETED", analysisId, error: null, leaseUntil: null },
+      data: { status: "COMPLETED", analysisId, error: null, leaseUntil: null }
     })
     if (done.count === 0) {
       const cur = await db.analysisJob.findUnique({ where: { id: job.id }, select: { status: true, analysisId: true } })
@@ -465,7 +514,7 @@ class AnalysisQueue {
         // lo llevamos a COMPLETED — el resultado SÍ se entregó.
         await db.analysisJob.updateMany({
           where: { id: job.id, analysisId: null },
-          data: { status: "COMPLETED", analysisId, error: null, leaseUntil: null },
+          data: { status: "COMPLETED", analysisId, error: null, leaseUntil: null }
         })
         logger.warn("Job materializado tras interacción con el reaper", { jobId: job.id })
       }
@@ -489,15 +538,20 @@ class AnalysisQueue {
           attempts: nextAttempts,
           error: failed ? `${msg} (tras ${nextAttempts} intentos)` : null,
           leaseUntil: null,
-          aiStartedAt: null,
-        },
+          aiStartedAt: null
+        }
       })
       if (r.count === 0) return
       if (failed) {
         logger.error("Queue job FAILED tras agotar intentos", { jobId: job.id, attempts: nextAttempts, error: msg })
         await this.tryRefund(job.id, job.userId)
       } else {
-        logger.warn("Queue job reencolado (error reintentable)", { jobId: job.id, attempts: nextAttempts, error: msg, resultPersisted: Boolean(current?.result) })
+        logger.warn("Queue job reencolado (error reintentable)", {
+          jobId: job.id,
+          attempts: nextAttempts,
+          error: msg,
+          resultPersisted: Boolean(current?.result)
+        })
       }
       return
     }
@@ -506,7 +560,7 @@ class AnalysisQueue {
     const prefix = cls === "UNCERTAIN" ? "UNCERTAIN_DELIVERY" : "PERMANENT_ERROR"
     const r = await db.analysisJob.updateMany({
       where: { id: job.id, status: "PROCESSING" },
-      data: { status: "FAILED", error: `${prefix}: ${msg}`, leaseUntil: null },
+      data: { status: "FAILED", error: `${prefix}: ${msg}`, leaseUntil: null }
     })
     if (r.count === 1) {
       logger.error("Queue job FAILED terminal", { jobId: job.id, class: cls, error: msg })
@@ -518,17 +572,19 @@ class AnalysisQueue {
     while (this.active.size < CONCURRENT_IN_FLIGHT) {
       const job = await db.analysisJob.findFirst({
         where: { status: "PENDING" },
-        orderBy: [{ priority: "desc" }, { createdAt: "asc" }],
+        orderBy: [{ priority: "desc" }, { createdAt: "asc" }]
       })
       if (!job) return
       // Reclamo atómico: solo1 worker gana (UPDATE condicional con lease)
       const claimed = await db.analysisJob.updateMany({
         where: { id: job.id, status: "PENDING" },
-        data: { status: "PROCESSING", leaseUntil: new Date(Date.now() + LEASE_MS) },
+        data: { status: "PROCESSING", leaseUntil: new Date(Date.now() + LEASE_MS) }
       })
       if (claimed.count !== 1) continue
       const p = this.runJob(job)
-        .catch((e) => logger.error("Queue worker crash", { jobId: job.id, error: e instanceof Error ? e.message : String(e) }))
+        .catch((e) =>
+          logger.error("Queue worker crash", { jobId: job.id, error: e instanceof Error ? e.message : String(e) })
+        )
         .finally(() => this.active.delete(p))
       this.active.add(p)
     }
@@ -546,7 +602,9 @@ class AnalysisQueue {
 
   startPolling(): void {
     if (this.interval) return
-    this.interval = setInterval(() => { void this.tick() }, POLL_INTERVAL_MS)
+    this.interval = setInterval(() => {
+      void this.tick()
+    }, POLL_INTERVAL_MS)
     void this.tick()
     logger.info("Analysis queue polling started", { intervalMs: POLL_INTERVAL_MS })
   }
@@ -563,7 +621,7 @@ class AnalysisQueue {
       db.analysisJob.count({ where: { status: "PENDING" } }),
       db.analysisJob.count({ where: { status: "PROCESSING" } }),
       db.analysisJob.count({ where: { status: "COMPLETED" } }),
-      db.analysisJob.count({ where: { status: "FAILED" } }),
+      db.analysisJob.count({ where: { status: "FAILED" } })
     ])
     return { pending, processing, completed, failed, inFlight: this.active.size }
   }

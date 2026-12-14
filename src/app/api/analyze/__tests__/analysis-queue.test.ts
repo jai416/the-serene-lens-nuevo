@@ -13,10 +13,10 @@ const m = vi.hoisted(() => {
     create: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
-    count: vi.fn(),
+    count: vi.fn()
   }
   const skinAnalysis = { findFirst: vi.fn(), create: vi.fn() }
-  const tx = { $queryRaw: vi.fn(), $executeRawUnsafe: vi.fn(), analysisJob } // I-1: SET LOCAL usa $executeRawUnsafe
+  const tx = { $queryRaw: vi.fn(), analysisJob } // I-1: lock_timeout vía set_config (parametrizado)
   return {
     analysisJob,
     skinAnalysis,
@@ -26,7 +26,7 @@ const m = vi.hoisted(() => {
     materializeAnalysis: vi.fn(),
     checkAndDeductUsage: vi.fn(),
     refundJobUsage: vi.fn(),
-    logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+    logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
   }
 })
 
@@ -35,8 +35,8 @@ vi.mock("@/lib/db", () => ({
     analysisJob: m.analysisJob,
     skinAnalysis: m.skinAnalysis,
     // delega en m.$transaction para poder simular fallos (55P03) por test
-    $transaction: (cb: (tx: unknown) => Promise<unknown>) => m.$transaction(cb),
-  },
+    $transaction: (cb: (tx: unknown) => Promise<unknown>) => m.$transaction(cb)
+  }
 }))
 vi.mock("@/lib/services/analysis.service", () => ({
   AnalysisService: { processAnalysis: m.processAnalysis },
@@ -48,11 +48,11 @@ vi.mock("@/lib/services/analysis.service", () => ({
       this.code = code
       this.name = "AnalysisError"
     }
-  },
+  }
 }))
 vi.mock("@/lib/usage", () => ({
   checkAndDeductUsage: m.checkAndDeductUsage,
-  refundJobUsage: m.refundJobUsage,
+  refundJobUsage: m.refundJobUsage
 }))
 vi.mock("@/lib/logger", () => ({ logger: m.logger, getCorrelationId: () => "test" }))
 
@@ -67,10 +67,23 @@ const H = photosHashOf([B64])
 
 function jobRow(over: Record<string, unknown> = {}) {
   return {
-    id: "j1", userId: "u1", status: "PENDING", attempts: 0, photos: JSON.stringify(["x"]),
-    photosHash: H, idempotencyKey: null, clientId: null, body: null, result: null, analysisId: null,
-    leaseUntil: null, aiStartedAt: null, quotaRefundedAt: null, createdAt: new Date(), priority: 0,
-    ...over,
+    id: "j1",
+    userId: "u1",
+    status: "PENDING",
+    attempts: 0,
+    photos: JSON.stringify(["x"]),
+    photosHash: H,
+    idempotencyKey: null,
+    clientId: null,
+    body: null,
+    result: null,
+    analysisId: null,
+    leaseUntil: null,
+    aiStartedAt: null,
+    quotaRefundedAt: null,
+    createdAt: new Date(),
+    priority: 0,
+    ...over
   }
 }
 
@@ -102,26 +115,25 @@ describe("queue.add — idempotencia y concurrencia", () => {
   it("misma clave con fotos DISTINTAS → CONFLICT (nunca asociar la clave a otras fotos)", async () => {
     m.analysisJob.findUnique.mockResolvedValue({ ...jobRow({ photosHash: photosHashOf(["otras"]) }) })
     m.analysisJob.findMany.mockResolvedValue([])
-    await expect(analysisQueue.add("u1", files(), {}, { idempotencyKey: KEY }))
-      .rejects.toThrow(/fotos distintas/)
+    await expect(analysisQueue.add("u1", files(), {}, { idempotencyKey: KEY })).rejects.toThrow(/fotos distintas/)
     expect(m.analysisJob.create).not.toHaveBeenCalled()
   })
 
   it("misma clave con datos DISTINTOS → CONFLICT (F1: payload cambió bajo la misma clave)", async () => {
     m.analysisJob.findUnique.mockResolvedValue({
-      ...jobRow({ status: "COMPLETED", body: JSON.stringify({ concerns: "acne" }) }),
+      ...jobRow({ status: "COMPLETED", body: JSON.stringify({ concerns: "acne" }) })
     })
     m.analysisJob.findMany.mockResolvedValue([])
-    await expect(
-      analysisQueue.add("u1", files(), { concerns: "arrugas" }, { idempotencyKey: KEY })
-    ).rejects.toThrow(/datos distintos/)
+    await expect(analysisQueue.add("u1", files(), { concerns: "arrugas" }, { idempotencyKey: KEY })).rejects.toThrow(
+      /datos distintos/
+    )
     expect(m.analysisJob.create).not.toHaveBeenCalled()
     expect(m.checkAndDeductUsage).not.toHaveBeenCalled()
   })
 
   it("clave distinta + MISMA operación en vuelo → reutiliza el job (duplicado sin doble IA)", async () => {
     m.analysisJob.findMany.mockResolvedValue([
-      { id: "j1", photosHash: H, clientId: null, body: "{}", status: "PROCESSING" },
+      { id: "j1", photosHash: H, clientId: null, body: "{}", status: "PROCESSING" }
     ])
     const r = await analysisQueue.add("u1", files(), {}, { idempotencyKey: "otra-clave-distinta-1234" })
     expect(r.jobId).toBe("j1")
@@ -133,7 +145,7 @@ describe("queue.add — idempotencia y concurrencia", () => {
   it("F1 — mismas fotos + OTRA clienta en vuelo → job NUEVO (jamás reuso hacia la clienta equivocada)", async () => {
     // escenario H1 de la revisión: Job A → clienta1/HASH-X; Job B → clienta2/HASH-X
     m.analysisJob.findMany.mockResolvedValue([
-      { id: "jA", photosHash: H, clientId: "c1", body: JSON.stringify({ concerns: "acne" }) },
+      { id: "jA", photosHash: H, clientId: "c1", body: JSON.stringify({ concerns: "acne" }) }
     ])
     m.analysisJob.create.mockResolvedValue({ id: "jB" })
     const r = await analysisQueue.add("u1", files(), { concerns: "acne" }, { clientId: "c2" })
@@ -146,7 +158,7 @@ describe("queue.add — idempotencia y concurrencia", () => {
 
   it("F1 — mismas fotos + contexto DIFERENTE en vuelo → job nuevo (contexto equivocado jamás se reusa)", async () => {
     m.analysisJob.findMany.mockResolvedValue([
-      { id: "jA", photosHash: H, clientId: null, body: JSON.stringify({ concerns: "acne" }) },
+      { id: "jA", photosHash: H, clientId: null, body: JSON.stringify({ concerns: "acne" }) }
     ])
     m.analysisJob.create.mockResolvedValue({ id: "jB" })
     const r = await analysisQueue.add("u1", files(), { concerns: "arrugas en ojos" }, {})
@@ -170,9 +182,7 @@ describe("queue.add — idempotencia y concurrencia", () => {
   })
 
   it("carrera unique (P2002) → devuelve el job ganador, sin doble creación", async () => {
-    m.analysisJob.findUnique
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ ...jobRow({ id: "jGanador" }) })
+    m.analysisJob.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...jobRow({ id: "jGanador" }) })
     m.analysisJob.findMany.mockResolvedValue([])
     m.analysisJob.create.mockRejectedValue(Object.assign(new Error("unique"), { code: "P2002" }))
     const r = await analysisQueue.add("u1", files(), {}, { idempotencyKey: KEY })
@@ -182,9 +192,7 @@ describe("queue.add — idempotencia y concurrencia", () => {
   })
 
   it("cuota rechazada → job terminal FAILED con bandera y SIN cargo (fallo antes de la IA)", async () => {
-    m.analysisJob.findUnique
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ ...jobRow({ id: "j8" }) })
+    m.analysisJob.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...jobRow({ id: "j8" }) })
     m.analysisJob.findMany.mockResolvedValue([])
     m.analysisJob.create.mockResolvedValue({ id: "j8" })
     m.checkAndDeductUsage.mockResolvedValue({ allowed: false, error: "Has alcanzado tu límite" })
@@ -213,8 +221,11 @@ describe("queue.add — idempotencia y concurrencia", () => {
     const raws = m.tx.$queryRaw.mock.calls.map((c) => String(c[0]?.join?.("") ?? c[0]))
     expect(raws.some((q) => q.includes("pg_advisory_xact_lock"))).toBe(true) // bloqueante (I-2: ::text)
     expect(raws.some((q) => q.includes("pg_try_advisory_xact_lock"))).toBe(false) // jamás try-lock
-    // I-1: SET LOCAL via $executeRawUnsafe con literal de la constante interna
-    expect(m.tx.$executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL lock_timeout = '3000ms'")
+    // I-1 (auditoría de seguridad): lock_timeout se fija con
+    // set_config('lock_timeout', $1, true) — equivalente parametrizado de
+    // SET LOCAL — y NUNCA con $executeRawUnsafe (literal concatenado).
+    expect(raws.some((q) => q.includes("set_config") && q.includes("lock_timeout"))).toBe(true)
+    expect(raws.some((q) => q.includes("SET LOCAL"))).toBe(false)
   })
 
   it("F2 — contención real (55P03) → reintento acotado y creación única", async () => {
@@ -238,9 +249,7 @@ describe("queue.add — idempotencia y concurrencia", () => {
     m.analysisJob.create.mockResolvedValue({ id: "j1" })
     await analysisQueue.add("u1", files(), {}, { idempotencyKey: KEY })
     //2ª (equivalente, esperó el lock): ve el job en vuelo con la MISMA huella
-    m.analysisJob.findMany.mockResolvedValue([
-      { id: "j1", photosHash: H, clientId: null, body: "{}" },
-    ])
+    m.analysisJob.findMany.mockResolvedValue([{ id: "j1", photosHash: H, clientId: null, body: "{}" }])
     const r2 = await analysisQueue.add("u1", files(), {}, { idempotencyKey: "otra-clave-distinta-1234" })
     expect(r2).toMatchObject({ jobId: "j1", deduped: true })
     expect(m.analysisJob.create).toHaveBeenCalledTimes(1)
@@ -255,7 +264,12 @@ describe("queue.runJob — ejecución y recuperación", () => {
     m.materializeAnalysis.mockResolvedValue({ id: "an9" })
     await (analysisQueue as any).runJob(jobRow({ status: "PROCESSING", result: '{"skinType":"Mixta"}' }))
     expect(m.materializeAnalysis).toHaveBeenCalledTimes(1)
-    expect(m.materializeAnalysis).toHaveBeenCalledWith("u1", {}, { skinType: "Mixta" }, expect.objectContaining({ jobId: "j1" }))
+    expect(m.materializeAnalysis).toHaveBeenCalledWith(
+      "u1",
+      {},
+      { skinType: "Mixta" },
+      expect.objectContaining({ jobId: "j1" })
+    )
     expect(m.processAnalysis).not.toHaveBeenCalled() // ← SIN IA
     const done = m.analysisJob.updateMany.mock.calls.map((c) => c[0].data).find((d: any) => d.status === "COMPLETED")
     expect(done.analysisId).toBe("an9")
@@ -305,7 +319,13 @@ describe("queue.runJob — ejecución y recuperación", () => {
   it("camino normal: materializa y completa con el analysisId", async () => {
     m.processAnalysis.mockResolvedValueOnce({ analysis: { id: "an1" }, result: {} })
     await (analysisQueue as any).runJob(jobRow({ status: "PROCESSING" }))
-    expect(m.processAnalysis).toHaveBeenCalledWith("u1", expect.any(Array), {}, undefined, expect.objectContaining({ skipDeduct: true, jobId: "j1" }))
+    expect(m.processAnalysis).toHaveBeenCalledWith(
+      "u1",
+      expect.any(Array),
+      {},
+      undefined,
+      expect.objectContaining({ skipDeduct: true, jobId: "j1" })
+    )
     const done = m.analysisJob.updateMany.mock.calls.map((c) => c[0].data).find((d: any) => d.status === "COMPLETED")
     expect(done.analysisId).toBe("an1")
   })
@@ -341,9 +361,7 @@ describe("queue.materializeFromJob — idempotencia y carreras", () => {
 
   it("F3 — materialización concurrente vía cause.code (AnalysisError envuelve P2002)", async () => {
     m.analysisJob.findUnique.mockResolvedValue({ analysisId: null })
-    m.skinAnalysis.findFirst
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ id: "anGanador2" })
+    m.skinAnalysis.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "anGanador2" })
     m.materializeAnalysis.mockRejectedValueOnce(
       Object.assign(new Error("Error al guardar el resultado. DB_ERROR"), { cause: { code: "P2002" } })
     )
@@ -414,9 +432,30 @@ describe("queue.recoverStale — lease, no antigüedad", () => {
 
   it("reinicio con trabajo abandonado ANTES de la IA → REQUEUE; con IA iniciada → UNCERTAIN + reembolso", async () => {
     m.analysisJob.findMany.mockResolvedValue([
-      { id: "jSinIA", userId: "u1", status: "PROCESSING", attempts: 0, aiStartedAt: null, leaseUntil: new Date(Date.now() - 60000) },
-      { id: "jConIA", userId: "u1", status: "PROCESSING", attempts: 1, aiStartedAt: new Date(Date.now() - 300000), leaseUntil: new Date(Date.now() - 60000) },
-      { id: "jAgotado", userId: "u1", status: "PROCESSING", attempts: 3, aiStartedAt: null, leaseUntil: new Date(Date.now() - 60000) },
+      {
+        id: "jSinIA",
+        userId: "u1",
+        status: "PROCESSING",
+        attempts: 0,
+        aiStartedAt: null,
+        leaseUntil: new Date(Date.now() - 60000)
+      },
+      {
+        id: "jConIA",
+        userId: "u1",
+        status: "PROCESSING",
+        attempts: 1,
+        aiStartedAt: new Date(Date.now() - 300000),
+        leaseUntil: new Date(Date.now() - 60000)
+      },
+      {
+        id: "jAgotado",
+        userId: "u1",
+        status: "PROCESSING",
+        attempts: 3,
+        aiStartedAt: null,
+        leaseUntil: new Date(Date.now() - 60000)
+      }
     ])
     await (analysisQueue as any).recoverStale()
     // la query SOLO mira leases vencidos (los activos jamás se tocan)
@@ -442,7 +481,14 @@ describe("queue.recoverStale — lease, no antigüedad", () => {
       { id: "jElegible", userId: "u1", status: "FAILED", quotaRefundedAt: null, analysisId: null, result: null },
       { id: "jMaterializado", userId: "u1", status: "FAILED", quotaRefundedAt: null, analysisId: "an1", result: "{}" },
       // N2: resultado pendiente de materializar → prioridad de recuperación
-      { id: "jConResultado", userId: "u1", status: "FAILED", quotaRefundedAt: null, analysisId: null, result: '{"skinType":"Mixta"}' },
+      {
+        id: "jConResultado",
+        userId: "u1",
+        status: "FAILED",
+        quotaRefundedAt: null,
+        analysisId: null,
+        result: '{"skinType":"Mixta"}'
+      }
     ])
     m.refundJobUsage.mockResolvedValue({ refunded: true })
     await (analysisQueue as any).sweepRefunds()
@@ -458,7 +504,7 @@ describe("queue.recoverStale — lease, no antigüedad", () => {
       { id: "jA", userId: "u1", status: "PROCESSING", attempts: 0, aiStartedAt: null, leaseUntil: vencido },
       { id: "jB", userId: "u1", status: "PROCESSING", attempts: 1, aiStartedAt: null, leaseUntil: vencido },
       { id: "jC", userId: "u1", status: "PROCESSING", attempts: 2, aiStartedAt: null, leaseUntil: vencido },
-      { id: "jD", userId: "u1", status: "PROCESSING", attempts: 3, aiStartedAt: null, leaseUntil: vencido },
+      { id: "jD", userId: "u1", status: "PROCESSING", attempts: 3, aiStartedAt: null, leaseUntil: vencido }
     ])
     await (analysisQueue as any).recoverStale()
     const calls = m.analysisJob.updateMany.mock.calls.map((c) => ({ where: c[0].where, data: c[0].data }))
@@ -474,7 +520,7 @@ describe("queue.recoverStale — lease, no antigüedad", () => {
   it("F5 — REQUEUE resetea aiStartedAt y lease (el próximo claim parte limpio)", async () => {
     const vencido = new Date(Date.now() - 60000)
     m.analysisJob.findMany.mockResolvedValue([
-      { id: "jA", userId: "u1", status: "PROCESSING", attempts: 0, aiStartedAt: null, leaseUntil: vencido },
+      { id: "jA", userId: "u1", status: "PROCESSING", attempts: 0, aiStartedAt: null, leaseUntil: vencido }
     ])
     await (analysisQueue as any).recoverStale()
     const rq = m.analysisJob.updateMany.mock.calls[0][0]
@@ -488,7 +534,9 @@ describe("queue.recoverStale — lease, no antigüedad", () => {
 
 describe("queue.getStatus/getActive — propiedad y no exposición", () => {
   it("dueño → resultado SIN fotos ni datos ajenos", async () => {
-    m.analysisJob.findUnique.mockResolvedValue({ ...jobRow({ status: "COMPLETED", analysisId: "an1", result: '{"skinType":"Mixta"}' }) })
+    m.analysisJob.findUnique.mockResolvedValue({
+      ...jobRow({ status: "COMPLETED", analysisId: "an1", result: '{"skinType":"Mixta"}' })
+    })
     m.analysisJob.count.mockResolvedValue(0)
     const r = await analysisQueue.getStatus("j1", "u1")
     expect(r).toMatchObject({ status: "COMPLETED", analysisId: "an1" })
@@ -504,7 +552,13 @@ describe("queue.getStatus/getActive — propiedad y no exposición", () => {
   })
 
   it("getActive → solo trabajos propios recientes (restauración de UI)", async () => {
-    m.analysisJob.findFirst.mockResolvedValue({ id: "j7", status: "PROCESSING", analysisId: null, error: null, createdAt: new Date() })
+    m.analysisJob.findFirst.mockResolvedValue({
+      id: "j7",
+      status: "PROCESSING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
     const r = await analysisQueue.getActive("u1")
     expect(r).toMatchObject({ jobId: "j7", status: "PROCESSING" })
     expect(m.analysisJob.findFirst.mock.calls[0][0].where.userId).toBe("u1") // alcance por usuario
@@ -514,7 +568,7 @@ describe("queue.getStatus/getActive — propiedad y no exposición", () => {
 
   it("F9 — queue-status: error interno del proveedor NUNCA se expone (mensaje seguro + sin secretos)", async () => {
     m.analysisJob.findUnique.mockResolvedValue({
-      ...jobRow({ status: "FAILED", error: "Groq: Invalid API key gsk_SECRETO123" }),
+      ...jobRow({ status: "FAILED", error: "Groq: Invalid API key gsk_SECRETO123" })
     })
     m.analysisJob.count.mockResolvedValue(0)
     const r = await analysisQueue.getStatus("j1", "u1")
@@ -525,8 +579,11 @@ describe("queue.getStatus/getActive — propiedad y no exposición", () => {
 
   it("F9 — getActive también sanea el error (la UI de restauración no filtra texto crudo)", async () => {
     m.analysisJob.findFirst.mockResolvedValue({
-      id: "j7", status: "FAILED", analysisId: null,
-      error: "UNCERTAIN_DELIVERY: worker murió con NVIDIA_API_KEY=nvapi-xxx", createdAt: new Date(),
+      id: "j7",
+      status: "FAILED",
+      analysisId: null,
+      error: "UNCERTAIN_DELIVERY: worker murió con NVIDIA_API_KEY=nvapi-xxx",
+      createdAt: new Date()
     })
     const r = await analysisQueue.getActive("u1")
     expect(r?.error).toContain("interrumpió")
