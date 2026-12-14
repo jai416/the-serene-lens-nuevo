@@ -152,12 +152,15 @@ export default function AnalysisPage() {
       const quality = await validatePhoto(file)
       if (!quality.pass) {
         const reasons: string[] = []
-        if (!quality.blur.pass) reasons.push("Foto muy borrosa")
+        if (!quality.blur.pass) reasons.push(quality.blur.message || "Foto muy borrosa")
         if (!quality.brightness.pass)
-          reasons.push(quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta")
-        setError(reasons.join(". ") + ". Toma una foto con mejor iluminación y enfoca bien.")
-        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false)
-        return
+          reasons.push(quality.brightness.message || (quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta"))
+        setError(
+          reasons.length > 0
+            ? reasons.join(". ") + ". Toma una foto con mejor iluminación y enfoca bien."
+            : "No pudimos verificar la calidad de la foto. Inténtalo de nuevo."
+        )
+        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false); return
       }
       trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, true)
       const compressed = await compressImage(file)
@@ -201,6 +204,19 @@ export default function AnalysisPage() {
     }, 500)
     return () => clearTimeout(timeout)
   }, [consentAccepted, age, gender, climate, concerns, routine])
+
+  // B4b — rehidratación del resultado invitado: si este navegador ya hizo
+  // un análisis como invitado lo recuperamos (así el registro no pierde el
+  // análisis). Sólo para visitantes: con cuenta manda el historial real.
+  useEffect(() => {
+    if (status !== "unauthenticated") return
+    try {
+      const raw = localStorage.getItem("tsl_guest_result")
+      if (!raw) return
+      const parsed = JSON.parse(raw) as Record<string, unknown> | null
+      if (parsed && typeof parsed === "object") setGuestResult((prev) => prev ?? parsed)
+    } catch {}
+  }, [status])
 
   // F8 — cualquier campo materialmente relevante cambió = operación lógica
   // distinta → clave nueva; si NADA cambió, la clave se CONSERVA (el
@@ -386,6 +402,11 @@ export default function AnalysisPage() {
         try {
           localStorage.setItem("tsl_guest_analysis_done", "1")
         } catch {}
+        try { localStorage.setItem("tsl_guest_analysis_done", "1") } catch {}
+        // B4b — el resultado invitado se guarda en ESTE dispositivo: así la
+        // promesa del paywall ("no pierdas este resultado") es cierta y el
+        // registro no lo descarta.
+        try { localStorage.setItem("tsl_guest_result", JSON.stringify(data.result ?? null)) } catch {}
         return
       }
       if (data.jobId) {

@@ -182,7 +182,9 @@ export async function validatePhoto(file: File): Promise<PhotoQualityResult> {
     const face = detectFace(imageData)
 
     return {
-      pass: blur.pass && brightness.pass && face.detected,
+      // La detección de rostro es una heurística: NO debe bloquear la
+      // subida (fallaba con开办自主品牌 piel oscura o luz lateral).
+      pass: blur.pass && brightness.pass,
       blur: { ...blur, message: blur.pass ? undefined : "Foto borrosa. Toma una foto más nítida con buena iluminación." },
       brightness: {
         ...brightness,

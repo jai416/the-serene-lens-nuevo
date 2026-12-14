@@ -96,7 +96,9 @@ function LoginForm() {
           return
         }
         toast.success("Cuenta creada correctamente")
-        router.push("/dashboard?welcome=1")
+        // Respeta el callbackUrl: el invitado que venía de /analysis no
+        // debe perder su destino (y su resultado) al crear la cuenta.
+        router.push(callbackUrl === "/dashboard" ? "/dashboard?welcome=1" : callbackUrl)
         return
       }
 

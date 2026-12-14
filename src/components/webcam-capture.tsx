@@ -18,13 +18,14 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
   const capturedUrlRef = useRef<string | null>(null)
   const [state, setState] = useState<"loading" | "ready" | "captured">("loading")
   const [error, setError] = useState("")
-  const [facing, setFacing] = useState<Facing>("environment")
+  // Flujo selfie ⇒ cámara FRONTAL por defecto.
+  const [facing, setFacing] = useState<Facing>("user")
   const [canFlip, setCanFlip] = useState(false)
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null)
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null)
 
   const startCamera = useCallback(async (targetFacing?: Facing) => {
-    const want: Facing = targetFacing ?? "environment"
+    const want: Facing = targetFacing ?? "user"
     setState("loading")
     setError("")
     try {
