@@ -88,7 +88,7 @@ export default function ReportPage() {
   if (status === "loading" || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-pulse text-[#88B078]" />
+        <Loader2 className="w-6 h-6 animate-pulse text-[#4F7A3A]" />
       </div>
     )
   }
@@ -160,7 +160,7 @@ export default function ReportPage() {
                 <p className="text-sm text-[#666666] mb-3">
                   {t("report.pdfAvailable", locale)}
                 </p>
-                <a href="/pricing" className="text-sm text-[#88B078] hover:underline">
+                <a href="/pricing" className="text-sm text-[#4F7A3A] hover:underline">
                   Ver planes →
                 </a>
               </div>
@@ -190,7 +190,7 @@ export default function ReportPage() {
                 <div className="space-y-2">
                   {comparison.changes.map((change, i) => (
                     <div key={i} className="flex items-start gap-2 text-sm">
-                      <TrendingUp className="w-4 h-4 text-[#88B078] mt-0.5 flex-shrink-0" />
+                      <TrendingUp className="w-4 h-4 text-[#4F7A3A] mt-0.5 flex-shrink-0" />
                       <span className="text-[#1A1A1A]">{change}</span>
                     </div>
                   ))}
@@ -242,7 +242,7 @@ export default function ReportPage() {
                     <ul className="space-y-1">
                       {routine.routine.weekly.map((step, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-[#1A1A1A]">
-                          <span className="text-[#88B078]">•</span>
+                          <span className="text-[#4F7A3A]">•</span>
                           {step}
                         </li>
                       ))}
@@ -305,7 +305,7 @@ export default function ReportPage() {
               <p className="text-sm text-[#666666] mb-4">
                 Realiza tu primer análisis para ver tu informe personalizado.
               </p>
-              <a href="/analysis" className="text-sm text-[#88B078] hover:underline">
+              <a href="/analysis" className="text-sm text-[#4F7A3A] hover:underline">
                 Comenzar análisis →
               </a>
             </CardContent>

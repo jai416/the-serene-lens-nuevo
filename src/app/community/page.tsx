@@ -181,7 +181,7 @@ export default function CommunityPage() {
         {/* Groups / Skin Type Filter */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="w-4 h-4 text-[#88B078]" />
+            <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
             <span className="text-sm font-medium text-[#1A1A1A]">
               {userSkinType ? `Grupo recomendado para ti: ${userSkinType}` : "Grupos"}
             </span>
@@ -289,7 +289,7 @@ export default function CommunityPage() {
             ) : posts.length === 0 ? (
               <Card className="p-8 text-center">
                 <CardContent className="p-0">
-                  <MessageSquare className="w-10 h-10 text-[#9BAA93] mx-auto mb-3" />
+                  <MessageSquare className="w-10 h-10 text-[#6B6B6B] mx-auto mb-3" />
                   <p className="text-sm text-[#666666]">Aún no hay publicaciones en este grupo.</p>
                   <p className="text-xs text-[#999] mt-1">¡Sé el primero en compartir!</p>
                 </CardContent>
@@ -321,7 +321,7 @@ export default function CommunityPage() {
                           {isLong && (
                             <button
                               onClick={() => togglePost(post.id)}
-                              className="text-xs text-[#88B078] hover:text-[#6A9A5A] font-medium mt-1 transition-colors"
+                              className="text-xs text-[#4F7A3A] hover:text-[#6A9A5A] font-medium mt-1 transition-colors"
                             >
                               {isExpanded ? t("community.showLess", locale) : t("community.showMore", locale)}
                             </button>

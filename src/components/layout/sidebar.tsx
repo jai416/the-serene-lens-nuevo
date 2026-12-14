@@ -128,7 +128,7 @@ export function Sidebar() {
         {sections.map((section, sIdx) => (
           <div key={sIdx}>
             {section.title && (
-              <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#999999] mb-1">
+              <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#6B6B6B] mb-1">
                 {section.title}
               </p>
             )}
@@ -147,7 +147,7 @@ export function Sidebar() {
                         : "text-[#666666] hover:bg-[#F8F9FA] hover:text-[#1A1A1A]"
                     )}
                   >
-                    <link.icon className={cn("w-4.5 h-4.5 shrink-0", active ? "text-[#88B078]" : "text-[#999999]")} />
+                    <link.icon className={cn("w-4.5 h-4.5 shrink-0", active ? "text-[#4F7A3A]" : "text-[#6B6B6B]")} />
                     {t(link.labelKey, locale)}
                   </Link>
                 )
@@ -158,7 +158,7 @@ export function Sidebar() {
 
         {session?.user?.role === "ADMIN" && (
           <div>
-            <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#999999] mb-1">
+            <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#6B6B6B] mb-1">
               {t("sidebar.sectionAdmin", locale)}
             </p>
             <Link
@@ -179,7 +179,7 @@ export function Sidebar() {
 
         {isEstheticianPlan(session?.user?.plan) && (
           <div>
-            <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#999999] mb-1">
+            <p className="px-4 text-[10px] font-semibold uppercase tracking-widest text-[#6B6B6B] mb-1">
               {t("sidebar.sectionProfessional", locale)}
             </p>
             <Link
@@ -201,7 +201,7 @@ export function Sidebar() {
         {session && (
           <div className="pt-2 px-1">
             <div className="p-5 rounded-2xl bg-[#FFF9E6] border border-[#FCEAA6]/50">
-              <Crown className="w-5 h-5 text-[#D4A843] mb-2" />
+              <Crown className="w-5 h-5 text-[#8A6A1F] mb-2" />
               <p className="text-sm font-semibold text-[#1A1A1A] mb-1">
                 {t("sidebar.premiumVersion", locale)}
               </p>
@@ -229,14 +229,14 @@ export function Sidebar() {
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm rounded-xl text-[#666666] hover:bg-[#E2ECE0] hover:text-[#1A1A1A] transition-all duration-200"
             >
-              <User className="w-4.5 h-4.5 shrink-0 text-[#88B078]" />
+              <User className="w-4.5 h-4.5 shrink-0 text-[#4F7A3A]" />
               <span className="truncate">{session.user.name || session.user.email}</span>
             </Link>
             <button
               onClick={() => signOut()}
               className="flex items-center gap-3 px-4 py-2.5 text-sm rounded-xl text-[#666666] hover:bg-[#E2ECE0] hover:text-[#1A1A1A] transition-all duration-200 w-full text-left"
             >
-              <LogOut className="w-4.5 h-4.5 shrink-0 text-[#88B078]" />
+              <LogOut className="w-4.5 h-4.5 shrink-0 text-[#4F7A3A]" />
               {t("nav.logout", locale)}
             </button>
           </div>
@@ -244,13 +244,13 @@ export function Sidebar() {
           <Link
             href="/login"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl bg-[#88B078] text-[#1A1A1A] hover:bg-[#78A068] hover:text-white transition-all duration-200 mt-1"
+            className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl bg-[#88B078] text-[#1A1A1A] hover:bg-[#78A068] transition-all duration-200 mt-1"
           >
             <User className="w-4.5 h-4.5 shrink-0" />
             {t("sidebar.login", locale)}
           </Link>
         )}
-        <p className="text-[10px] text-[#999999] text-center mt-2">
+        <p className="text-[10px] text-[#6B6B6B] text-center mt-2">
           &copy; {new Date().getFullYear()} The Serene Lens
         </p>
       </div>

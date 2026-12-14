@@ -70,7 +70,7 @@ export default function DashboardGuidesPage() {
 
         {loading ? (
           <div className="text-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-[#88B078] mx-auto" />
+            <Loader2 className="w-6 h-6 animate-spin text-[#4F7A3A] mx-auto" />
           </div>
         ) : guides.length === 0 ? (
           <Card className="p-8 text-center">
@@ -95,7 +95,7 @@ export default function DashboardGuidesPage() {
               <Card key={guide.id} className="p-5 hover:shadow-md transition-shadow">
                 <CardContent className="p-0 flex items-center gap-4">
                   <div className="w-16 h-16 rounded-xl bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                    <BookOpen className="w-6 h-6 text-[#88B078]" />
+                    <BookOpen className="w-6 h-6 text-[#4F7A3A]" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-sm text-[#1A1A1A] truncate">
@@ -104,7 +104,7 @@ export default function DashboardGuidesPage() {
                     <p className="text-xs text-[#666666] truncate">
                       {guide.description}
                     </p>
-                    <p className="text-xs text-[#9BAA93] mt-1">
+                    <p className="text-xs text-[#6B6B6B] mt-1">
                       {t("common.date", locale)}: {new Date(guide.purchaseDate).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
                     </p>
                   </div>

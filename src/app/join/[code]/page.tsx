@@ -84,7 +84,7 @@ export default function JoinPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-pulse text-[#88B078]" />
+        <Loader2 className="w-6 h-6 animate-pulse text-[#4F7A3A]" />
       </div>
     )
   }
@@ -170,7 +170,7 @@ export default function JoinPage() {
 
           {isCompleted ? (
             <div className="text-center">
-              <CheckCircle2 className="w-10 h-10 text-[#88B078] mx-auto mb-2" />
+              <CheckCircle2 className="w-10 h-10 text-[#4F7A3A] mx-auto mb-2" />
               <p className="text-[#1A1A1A] font-medium">¡Grupo completo!</p>
               <p className="text-sm text-[#666666]">Ya se han unido 3 amigos.</p>
             </div>
@@ -194,7 +194,7 @@ export default function JoinPage() {
             </Button>
           )}
 
-          <p className="text-xs text-center text-[#9BAA93] mt-4">
+          <p className="text-xs text-center text-[#6B6B6B] mt-4">
             Código: {code}
           </p>
         </CardContent>

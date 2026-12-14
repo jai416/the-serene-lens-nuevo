@@ -102,7 +102,7 @@ export default function ClinicSettingsPage() {
           <ArrowLeft className="w-3 h-3" /> {t("clinic.back", locale)}
         </Link>
         <div className="flex items-center gap-3 mb-1">
-          <Building2 className="w-5 h-5 text-[#88B078]" />
+          <Building2 className="w-5 h-5 text-[#4F7A3A]" />
           <h1 className="text-2xl font-bold text-[#1A1A1A]">{t("clinic.title", locale)}</h1>
         </div>
         <p className="text-sm text-[#666666]">Actualiza la información profesional de tu clínica o consultorio.</p>
@@ -132,11 +132,11 @@ export default function ClinicSettingsPage() {
                   {logo ? (
                     <img src={logo} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
-                    <Upload className="w-6 h-6 text-[#88B078]" />
+                    <Upload className="w-6 h-6 text-[#4F7A3A]" />
                   )}
                 </div>
                 <label className="cursor-pointer">
-                  <span className="text-sm text-[#88B078] hover:text-[#6F9A5E] font-medium">
+                  <span className="text-sm text-[#4F7A3A] hover:text-[#6F9A5E] font-medium">
                     {logo ? "Cambiar imagen" : "Subir imagen"}
                   </span>
                   <input

@@ -91,7 +91,6 @@ export default function DashboardPage() {
 
   const latestAnalysis = analyses[0]
   const hasAnalyses = analyses.length > 0
-  const progressScore = hasAnalyses ? Math.min(100, 70 + analyses.length * 2) : 0
 
   const user = session.user
   const isFree = user.plan === "FREE" || user.plan === "ESSENTIAL"
@@ -110,7 +109,7 @@ export default function DashboardPage() {
           <Card className="p-5 border-0 bg-gradient-to-r from-[#FFF9E6] to-[#FEF6D7] shadow-sm">
             <CardContent className="p-0 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[#FCEAA6] flex items-center justify-center shrink-0">
-                <Crown className="w-5 h-5 text-[#D4A843]" />
+                <Crown className="w-5 h-5 text-[#8A6A1F]" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-[#1A1A1A]">
@@ -225,7 +224,7 @@ export default function DashboardPage() {
                 <Card className="p-5 hover:-translate-y-1 cursor-pointer border border-[#E8E8E8]/60">
                   <CardContent className="p-0">
                     <div className="w-12 h-12 rounded-2xl bg-[#E2ECE0] flex items-center justify-center mb-4">
-                      <card.icon className="w-5 h-5 text-[#88B078]" />
+                      <card.icon className="w-5 h-5 text-[#4F7A3A]" />
                     </div>
                     <h3 className="font-semibold text-sm text-[#1A1A1A] mb-1">{card.title}</h3>
                     <p className="text-xs text-[#666666]">{card.desc}</p>
@@ -242,67 +241,67 @@ export default function DashboardPage() {
           <Card className="lg:col-span-2 p-6 border border-[#E8E8E8]/60">
             <CardContent className="p-0">
               <h3 className="font-semibold text-sm text-[#1A1A1A] mb-1 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#88B078]" />
+                <TrendingUp className="w-4 h-4 text-[#4F7A3A]" />
                 {t("dashboard.yourProgress", locale)}
               </h3>
               <p className="text-xs text-[#666666] mb-6">{t("dashboard.progressDesc", locale)}</p>
 
-              <div className="flex items-center gap-8">
-                {/* Mini chart area */}
-                <div className="flex-1 h-24 relative">
-                  <svg className="w-full h-full" viewBox="0 0 200 80" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#88B078" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#88B078" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0,60 C30,55 50,50 70,35 C90,20 110,30 130,25 C150,20 170,10 200,15"
-                      fill="none"
-                      stroke="#88B078"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M0,60 C30,55 50,50 70,35 C90,20 110,30 130,25 C150,20 170,10 200,15 L200,80 L0,80 Z"
-                      fill="url(#chartGrad)"
-                    />
-                    <circle cx="70" cy="35" r="4" fill="#88B078" stroke="white" strokeWidth="2" />
-                    <circle cx="130" cy="25" r="4" fill="#88B078" stroke="white" strokeWidth="2" />
-                    <circle cx="200" cy="15" r="4" fill="#88B078" stroke="white" strokeWidth="2" />
-                  </svg>
-                </div>
-
-                {/* Circular gauge */}
-                <div className="shrink-0 flex flex-col items-center">
-                  <div className="relative w-24 h-24">
-                    <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                      <circle cx="50" cy="50" r="42" fill="none" stroke="#E2ECE0" strokeWidth="8" />
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        fill="none"
-                        stroke="#88B078"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        strokeDasharray={`${2 * Math.PI * 42}`}
-                        strokeDashoffset={`${2 * Math.PI * 42 * (1 - progressScore / 100)}`}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-2xl font-bold text-[#1A1A1A]">{hasAnalyses ? progressScore : "—"}</span>
+              {hasAnalyses ? (
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#E2ECE0] flex items-center justify-center shrink-0">
+                      <Scan className="w-5 h-5 text-[#4F7A3A]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#1A1A1A] truncate">
+                        {latestAnalysis?.skinType
+                          ? locale === "en"
+                            ? `Latest analysis: ${latestAnalysis.skinType}`
+                            : `Último análisis: ${latestAnalysis.skinType}`
+                          : locale === "en"
+                            ? `${analyses.length} analyses completed`
+                            : `${analyses.length} análisis completados`}
+                      </p>
+                      <p className="text-xs text-[#666666]">
+                        {latestAnalysis ? formatDate(latestAnalysis.createdAt) : ""}
+                      </p>
                     </div>
                   </div>
-                  <p className="text-xs text-[#666666] mt-2 font-medium">{t("dashboard.goodStatus", locale)}</p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link href="/dashboard/history" className="inline-flex">
+                      <Button variant="outline" size="sm" className="gap-1">
+                        {locale === "en" ? "See full evolution" : "Ver evolución completa"}
+                        <ChevronRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                    <Link href="/analysis" className="inline-flex">
+                      <Button size="sm" className="gap-1">
+                        {locale === "en" ? "New analysis" : "Nuevo análisis"}
+                        <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex flex-col items-center gap-3 text-center py-4">
+                  <p className="text-sm text-[#666666] max-w-sm">
+                    {locale === "en"
+                      ? "No analyses yet. Your progress and evolution chart will appear here after your first analysis."
+                      : "Aún no hay análisis. Aquí verás tu progreso y tu evolución después del primer análisis."}
+                  </p>
+                  <Link href="/analysis" className="inline-flex">
+                    <Button size="sm" className="gap-1">
+                      {locale === "en" ? "Start my analysis" : "Empezar mi análisis"}
+                      <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
 
               {usage && (
                 <div className="mt-6 pt-4 border-t border-[#E8E8E8] flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs text-[#666666]">
-                    <Shield className="w-3.5 h-3.5 text-[#88B078]" />
+                    <Shield className="w-3.5 h-3.5 text-[#4F7A3A]" />
                     {usage.isUnlimited
                       ? t("dashboard.unlimited", locale)
                       : t("dashboard.remainingMonthly", locale).replace("{n}", String(usage.monthlyRemaining))}
@@ -324,13 +323,13 @@ export default function DashboardPage() {
             <Card className="p-5 border border-[#E8E8E8]/60">
               <CardContent className="p-0">
                 <h3 className="font-semibold text-sm text-[#1A1A1A] mb-3 flex items-center gap-2">
-                  <Scan className="w-4 h-4 text-[#88B078]" />
+                  <Scan className="w-4 h-4 text-[#4F7A3A]" />
                   {t("dashboard.latestAnalysis", locale)}
                 </h3>
                 {hasAnalyses && latestAnalysis ? (
                   <div>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-full bg-[#E2ECE0] flex items-center justify-center text-sm font-semibold text-[#88B078] shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-[#E2ECE0] flex items-center justify-center text-sm font-semibold text-[#4F7A3A] shrink-0">
                         {session.user.name?.charAt(0)?.toUpperCase() || "U"}
                       </div>
                       <div>
@@ -367,7 +366,7 @@ export default function DashboardPage() {
             <Card className="p-5 border border-[#E8E8E8]/60">
               <CardContent className="p-0">
                 <h3 className="font-semibold text-sm text-[#1A1A1A] mb-3 flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#88B078]" />
+                  <Bell className="w-4 h-4 text-[#4F7A3A]" />
                   {t("dashboard.reminders", locale)}
                 </h3>
                 <ul className="space-y-2 mb-4">
@@ -425,7 +424,7 @@ export default function DashboardPage() {
                     <CardContent className="p-0 flex items-center justify-between">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-8 h-8 rounded-xl bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                          <Scan className="w-4 h-4 text-[#88B078]" />
+                          <Scan className="w-4 h-4 text-[#4F7A3A]" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-[#1A1A1A] truncate">
@@ -437,7 +436,7 @@ export default function DashboardPage() {
                           <p className="text-xs text-[#666666]">{formatDate(a.createdAt)}</p>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#999999] shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#6B6B6B] shrink-0" />
                     </CardContent>
                   </Card>
                 </Link>

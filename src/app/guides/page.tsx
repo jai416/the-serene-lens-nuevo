@@ -272,7 +272,7 @@ export default function GuidesPage() {
                 </p>
                 {freeDownloadUrl ? (
                   <div className="flex items-center justify-between">
-                    <span className="text-[#88B078] font-semibold text-sm">¡Descarga lista!</span>
+                    <span className="text-[#4F7A3A] font-semibold text-sm">¡Descarga lista!</span>
                     <Button
                       variant="primary"
                       size="sm"
@@ -285,7 +285,7 @@ export default function GuidesPage() {
                   </div>
                 ) : freeClaimed ? (
                   <div className="flex items-center justify-between">
-                    <span className="text-[#88B078] font-semibold text-sm">Reclamada</span>
+                    <span className="text-[#4F7A3A] font-semibold text-sm">Reclamada</span>
                     <Button
                       variant="secondary"
                       size="sm"
@@ -332,7 +332,7 @@ export default function GuidesPage() {
                 ) : (
                   <div className="flex items-center justify-between">
                     <span className="text-xl font-bold text-[#1A1A1A]">
-                      <span className="text-[#88B078]">GRATIS</span>
+                      <span className="text-[#4F7A3A]">GRATIS</span>
                     </span>
                     <Button
                       variant="primary"
@@ -368,7 +368,7 @@ export default function GuidesPage() {
                     </Badge>
                     {isPurchased && (
                       <div className="absolute top-3 right-3">
-                        <CheckCircle2 className="w-6 h-6 text-[#88B078] drop-shadow" />
+                        <CheckCircle2 className="w-6 h-6 text-[#4F7A3A] drop-shadow" />
                       </div>
                     )}
                   </div>
@@ -382,9 +382,9 @@ export default function GuidesPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-xl font-bold text-[#1A1A1A]">
                         {session?.user?.role === "ADMIN" ? (
-                          <span className="text-[#88B078]">Gratis (Admin)</span>
+                          <span className="text-[#4F7A3A]">Gratis (Admin)</span>
                         ) : isPurchased ? (
-                          <span className="text-[#88B078] text-sm">Comprada</span>
+                          <span className="text-[#4F7A3A] text-sm">Comprada</span>
                         ) : (
                           `$${guide.price.toFixed(2)}`
                         )}

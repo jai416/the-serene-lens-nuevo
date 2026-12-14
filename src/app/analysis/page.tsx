@@ -582,12 +582,8 @@ export default function AnalysisPage() {
                     style={{ accentColor: "#88B078", borderColor: "#E8E8E8" }}
                   />
                   <span className="text-sm" style={{ color: "#666666" }}>
-                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis
-                    fotos por IA (Google Gemini) según la{" "}
-                    <Link href="/privacy" className="underline hover:text-[#88B078]">
-                      Política de Privacidad
-                    </Link>
-                    .
+                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis fotos por IA (Google Gemini) según la{" "}
+                    <Link href="/privacy" className="underline hover:text-[#4F7A3A]">Política de Privacidad</Link>.
                   </span>
                 </label>
 

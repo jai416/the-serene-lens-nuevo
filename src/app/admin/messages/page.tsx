@@ -100,7 +100,7 @@ export default function AdminMessagesPage() {
     <div className="overflow-x-hidden">
       <div className="mb-8">
           <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">{t("common.back", locale)}</Link>
-        <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+        <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
           <MessageSquare className="w-3 h-3 mr-1.5" />
           Mensajes
         </Badge>
@@ -126,7 +126,7 @@ export default function AdminMessagesPage() {
       {estheticianMessages.length > 0 && (
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Star className="w-4 h-4 text-[#88B078]" />
+            <Star className="w-4 h-4 text-[#4F7A3A]" />
             <span className="text-sm font-semibold text-[#1A1A1A]">Esteticistas</span>
             <span className="text-[10px] text-[#666666]">({estheticianMessages.length})</span>
           </div>

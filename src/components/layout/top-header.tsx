@@ -38,7 +38,7 @@ export function TopHeader() {
             {session.user.name || t("common.user", locale)}
           </p>
           {isPremium && (
-            <p className="text-xs font-medium text-[#88B078]">{t("topHeader.premiumUser", locale)}</p>
+            <p className="text-xs font-medium text-[#4F7A3A]">{t("topHeader.premiumUser", locale)}</p>
           )}
         </div>
       </div>

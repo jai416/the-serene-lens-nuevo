@@ -131,13 +131,13 @@ export default function MyProductsPage() {
               <Card key={i} className={`border-l-4 ${c.type === "warning" ? "border-l-[#DC2626]" : "border-l-[#D4A574]"}`}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className={`w-5 h-5 mt-0.5 ${c.type === "warning" ? "text-[#DC2626]" : "text-[#D4A574]"}`} />
+                    <AlertTriangle className={`w-5 h-5 mt-0.5 ${c.type === "warning" ? "text-[#B91C1C]" : "text-[#D4A574]"}`} />
                     <div>
                       <p className="text-sm font-medium text-[#1A1A1A]">
                         {c.ingredients[0]} + {c.ingredients[1]}
                       </p>
                       <p className="text-xs text-[#666666] mt-1">{c.description}</p>
-                      <p className="text-xs text-[#88B078] mt-1">{c.suggestion}</p>
+                      <p className="text-xs text-[#4F7A3A] mt-1">{c.suggestion}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -178,8 +178,8 @@ export default function MyProductsPage() {
                       <p className="text-xs text-[#666666] truncate">{s.product.description}</p>
                       {s.product.ingredients && (
                         <div className="flex items-center gap-1 mt-1">
-                          <Info className="w-3 h-3 text-[#9BAA93]" />
-                          <span className="text-[10px] text-[#9BAA93]">
+                          <Info className="w-3 h-3 text-[#6B6B6B]" />
+                          <span className="text-[10px] text-[#6B6B6B]">
                             {s.product.ingredients.slice(0, 80)}...
                           </span>
                         </div>
@@ -195,7 +195,7 @@ export default function MyProductsPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="w-8 h-8 text-[#DC2626]"
+                      className="w-8 h-8 text-[#B91C1C]"
                       onClick={() => removeProduct(s.product.id)}
                     >
                       <Trash2 className="w-4 h-4" />

@@ -23,6 +23,7 @@ import {
   Star,
 } from "lucide-react"
 import { SeasonalHero } from "@/components/seasonal-hero"
+import { PLANS } from "@/lib/pricing"
 import { CardSkeleton } from "@/components/ui/skeleton"
 
 const FAQSection = dynamic(() => import("@/components/faq-section").then((m) => ({ default: m.FAQSection })), {
@@ -32,8 +33,33 @@ const FAQSection = dynamic(() => import("@/components/faq-section").then((m) => 
 const steps = [
   { icon: Eye, title: "Sube tus fotos", description: "Captura tu rostro desde varios ángulos. Sin filtros, sin maquillaje." },
   { icon: Beaker, title: "Observamos tu piel", description: "Analizamos textura, poros, brillo y más. Sin porcentajes, solo observaciones reales." },
-  { icon: Trophy, title: "Recibe tu rutina", description: "Obtén una rutina personalizada mañana/noche con recomendaciones honestas." },
+  { icon: Trophy, title: "Recibe tu rutina", description: "Obtén una rutina personalizada de mañana y de noche con recomendaciones honestas." },
 ]
+
+const HOME_PLAN_IDS = ["FREE", "PREMIUM", "PRO_PLUS", "ESTHETICIAN"] as const;
+const HOME_PLAN_BADGES: Record<string, string> = {
+  FREE: "Para empezar",
+  PREMIUM: "Popular",
+  PRO_PLUS: "Recomendado",
+  ESTHETICIAN: "Profesional",
+};
+// La landing usa la MISMA definición de planes que /pricing (antes duplicaba los
+// precios a mano y anunciaba "Pro $14.99" cuando Pro cuesta $9.99).
+const homePlans = HOME_PLAN_IDS.map((id) => {
+  const plan = PLANS.find((p) => p.id === id);
+  if (!plan) return null;
+  return {
+    id: plan.id,
+    name: plan.name,
+    price: plan.priceUSD === 0 ? "$0" : `$${plan.priceUSD.toFixed(2)}`,
+    period: plan.priceUSD === 0 ? "" : "/mes",
+    badge: HOME_PLAN_BADGES[plan.id],
+    popular: plan.popular,
+    features: plan.features,
+  };
+}).filter((p): p is NonNullable<typeof p> => p !== null);
+
+const annualPlans = PLANS.filter((p) => p.id.endsWith("_ANNUAL") && ["PREMIUM_ANNUAL", "ESTHETICIAN_ANNUAL"].includes(p.id));
 
 const features = [
   { icon: Scan, title: "Análisis Visual Descriptivo", description: "Categorías como 'textura uniforme' o 'grasa aparente baja'. Nunca porcentajes inventados." },
@@ -106,12 +132,12 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#666666] leading-relaxed mb-6 max-w-lg">
-                Sube una selfie y recibe un análisis personalizado con IA en segundos. Sin esperas, sin agendas.
+                Sube una selfie y recibe un análisis personalizado con IA en menos de un minuto. Gratis y sin tarjeta de crédito.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/analysis">
-                  <button className="inline-flex items-center justify-center text-base font-semibold transition-all bg-[#88B078] text-[#1A1A1A] px-8 py-6 rounded-full shadow-[0_4px_16px_rgba(136,176,120,0.25)] hover:shadow-[0_8px_24px_rgba(136,176,120,0.35)] hover:bg-[#6F9A5E] hover:text-white">
+                  <button className="inline-flex items-center justify-center text-base font-semibold transition-all bg-[#88B078] text-[#1A1A1A] px-8 py-6 rounded-full shadow-[0_4px_16px_rgba(136,176,120,0.25)] hover:shadow-[0_8px_24px_rgba(136,176,120,0.35)] hover:bg-[#6F9A5E]">
                     <Scan className="w-4 h-4 mr-2" />
                     Comenzar Análisis
                   </button>
@@ -126,35 +152,48 @@ export default function HomePage() {
 
               <div className="flex flex-wrap gap-4 mt-6">
                 <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-                  <Timer className="w-3.5 h-3.5 text-[#88B078]" />
-                  Análisis en menos de 30 segundos
+                  <Timer className="w-3.5 h-3.5 text-[#4F7A3A]" />
+                  Resultado en menos de un minuto
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-                  <Shield className="w-3.5 h-3.5 text-[#88B078]" />
+                  <Shield className="w-3.5 h-3.5 text-[#4F7A3A]" />
                   Privacidad protegida
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#88B078]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A3A]" />
                   Sin tarjeta de crédito
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-[#666666]">
-                  <Star className="w-3.5 h-3.5 text-[#88B078]" />
+                  <Star className="w-3.5 h-3.5 text-[#4F7A3A]" />
                   Recomendaciones personalizadas
                 </div>
               </div>
             </div>
 
-            {/* ─── Right: Hero Image ─── */}
-            <div className="hidden lg:flex items-center justify-center animate-fade-in relative" style={{ animationDelay: "300ms" }}>
-              <div className="relative w-full max-w-[420px] aspect-[4/5]">
-                <Image
-                  src="/images/hero-skincare.webp"
-                  alt="The Serene Lens — Análisis de piel con IA"
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover rounded-[32px]"
+            {/* ─── Right: resultado real del análisis ─── */}
+            <div
+              className="flex items-center justify-center animate-fade-in relative"
+              style={{ animationDelay: "300ms" }}
+            >
+              <div className="relative w-full max-w-[420px]">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-6 rounded-[48px] bg-gradient-to-br from-[#E2ECE0] via-[#EDF3EA] to-[#FFF9E6] opacity-70 blur-2xl"
                 />
+                <div className="relative overflow-hidden rounded-[28px] shadow-[0_30px_60px_rgba(32,38,31,0.16)] ring-1 ring-black/5">
+                  <Image
+                    src="/images/hero-analisis.webp"
+                    alt="Ejemplo de resultado del análisis de piel con IA: una selfie con las zonas detectadas señaladas, las métricas de hidratación, textura y poros, y la comparación antes y después."
+                    width={1200}
+                    height={1500}
+                    priority
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 420px"
+                    className="h-auto w-full"
+                  />
+                </div>
+                <p className="mt-3 text-center text-xs text-[#6B6B6B]">
+                  Ejemplo de resultado generado por el análisis de piel con IA.
+                </p>
               </div>
             </div>
           </div>
@@ -201,14 +240,14 @@ export default function HomePage() {
             {trustStats.map((stat, i) => (
               <div key={stat.label} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
                 <div className="w-11 h-11 rounded-xl bg-[#E2ECE0] flex items-center justify-center mx-auto mb-3">
-                  <stat.icon className="w-5 h-5 text-[#88B078]" />
+                  <stat.icon className="w-5 h-5 text-[#4F7A3A]" />
                 </div>
                 <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#1A1A1A] mb-1">{stat.value}</p>
                 <p className="text-xs sm:text-sm text-[#666666]">{stat.label}</p>
               </div>
             ))}
           </div>
-          <p className="text-center text-xs text-[#999999] mt-10 max-w-lg mx-auto">
+          <p className="text-center text-xs text-[#6B6B6B] mt-10 max-w-lg mx-auto">
             Datos reales del producto. Sin métricas inventadas: cuando tengamos testimonios de usuarios reales, aparecerán aquí.
           </p>
         </div>
@@ -279,44 +318,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                id: "FREE",
-                name: "Essential",
-                price: "$0",
-                period: "",
-                badge: "Para empezar",
-                popular: false,
-                features: ["3 análisis de piel con IA", "Rutina personalizada", "Blog y guías educativas"],
-              },
-              {
-                id: "PREMIUM",
-                name: "Premium",
-                price: "$7.99",
-                period: "/mes",
-                badge: "Popular",
-                popular: true,
-                features: ["Análisis ilimitados", "Historial completo", "Comparación de evolución", "Seguimiento avanzado"],
-              },
-              {
-                id: "PRO",
-                name: "Pro",
-                price: "$14.99",
-                period: "/mes",
-                badge: "Recomendado",
-                popular: false,
-                features: ["Todo Premium", "Procesamiento prioritario", "Acceso temprano a funciones", "Soporte prioritario"],
-              },
-              {
-                id: "ESTHETICIAN",
-                name: "Esteticista",
-                price: "$49.99",
-                period: "/mes",
-                badge: "Profesional",
-                popular: false,
-                features: ["Análisis ilimitados", "Dashboard multiusuario", "QR de referido", "Soporte prioritario 24/7", "Estadísticas de clientes"],
-              },
-            ].map((p, i) => (
+            {homePlans.map((p, i) => (
               <Card
                 key={p.id}
                 className={`p-8 flex flex-col transition-all duration-300 animate-fade-in-up ${
@@ -362,14 +364,14 @@ export default function HomePage() {
                       variant={p.popular ? "primary" : "secondary"}
                       className="w-full py-5 h-auto"
                     >
-                      {p.popular ? "Empezar con Premium" : p.id === "FREE" ? "Comenzar Gratis" : p.id === "ESTHETICIAN" ? "Elegir Esteticista" : "Elegir Pro"}
+                      {p.popular ? `Empezar con ${p.name}` : p.id === "FREE" ? "Comenzar Gratis" : `Elegir ${p.name}`}
                     </Button>
                   </Link>
                 </CardContent>
               </Card>
             ))}
             <p className="col-span-full text-center text-xs text-[#666666] mt-4">
-              Planes anuales (Premium $79.99/año) y Esteticista ($499.99/año) disponibles.
+              También disponibles los planes anuales de {annualPlans.map((p) => `${p.name} $${p.priceUSD.toFixed(2)}/año`).join(" y ")}.
             </p>
           </div>
         </div>
@@ -394,7 +396,7 @@ export default function HomePage() {
               <Link
                 key={r.href}
                 href={r.href}
-                className="block text-center text-xs sm:text-sm text-[#666666] hover:text-[#88B078] border border-[#E8E8E8] rounded-xl px-3 py-3 transition-colors hover:border-[#88B078]/40"
+                className="block text-center text-xs sm:text-sm text-[#666666] hover:text-[#4F7A3A] border border-[#E8E8E8] rounded-xl px-3 py-3 transition-colors hover:border-[#88B078]/40"
               >
                 {r.label}
               </Link>
@@ -405,7 +407,7 @@ export default function HomePage() {
 
       {/* ─── Disclaimer ─── */}
       <section className="pb-20 text-center px-4">
-        <p className="text-xs text-[#9BAA93] max-w-lg mx-auto leading-relaxed">
+        <p className="text-xs text-[#6B6B6B] max-w-lg mx-auto leading-relaxed">
           Esta herramienta ofrece observaciones cosméticas orientativas basadas únicamente en fotografías proporcionadas por el usuario. No constituye diagnóstico médico ni reemplaza la evaluación de un dermatólogo.
         </p>
       </section>

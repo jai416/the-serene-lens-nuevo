@@ -144,7 +144,7 @@ export default function B2bDashboard() {
                       <img src={clinic.logo} alt="Logo" className="w-full h-full object-contain" />
                     </div>
                   ) : (
-                    <p className="text-sm text-[#999999]">Sin logo — añádelo en Ajustes</p>
+                    <p className="text-sm text-[#6B6B6B]">Sin logo — añádelo en Ajustes</p>
                   )}
                 </div>
               </div>

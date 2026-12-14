@@ -48,7 +48,7 @@ export default function QRCodeImage({ url, size = 200 }: Props) {
             className="rounded-xl border border-[#E8E8E8] bg-[#F8F9FA] flex items-center justify-center"
             style={{ width: size, height: size }}
           >
-            {generating && <Loader2 className="w-6 h-6 animate-spin text-[#88B078]" />}
+            {generating && <Loader2 className="w-6 h-6 animate-spin text-[#4F7A3A]" />}
           </div>
         )}
       </div>

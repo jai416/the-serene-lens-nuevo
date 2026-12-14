@@ -42,15 +42,15 @@ export function MobileNav() {
               className={cn(
                 "flex flex-col items-center gap-0.5 px-2 sm:px-4 py-1.5 rounded-xl transition-all duration-200 relative shrink-0",
                 active
-                  ? "text-[#88B078]"
-                  : "text-[#999999] hover:text-[#88B078]"
+                  ? "text-[#4F7A3A]"
+                  : "text-[#6B6B6B] hover:text-[#4F7A3A]"
               )}
             >
               {active && (
                 <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#88B078]" />
               )}
               <item.icon className="w-5 h-5" />
-              <span className={cn("text-[10px] font-medium whitespace-nowrap", active ? "text-[#88B078]" : "")}>{t(item.labelKey, locale)}</span>
+              <span className={cn("text-[10px] font-medium whitespace-nowrap", active ? "text-[#4F7A3A]" : "")}>{t(item.labelKey, locale)}</span>
             </Link>
           )
         })}

@@ -61,7 +61,7 @@ export function FeedbackButton() {
                 onClick={() => setType("suggestion")}
                 className="flex-1 flex flex-col items-center gap-1.5 p-3 rounded-xl bg-[#F8F9FA] hover:bg-[#E2ECE0] transition-colors"
               >
-                <ThumbsUp className="w-5 h-5 text-[#88B078]" />
+                <ThumbsUp className="w-5 h-5 text-[#4F7A3A]" />
                 <span className="text-[10px] text-[#666666]">Sugerencia</span>
               </button>
               <button
@@ -75,7 +75,7 @@ export function FeedbackButton() {
                 onClick={() => setType("praise")}
                 className="flex-1 flex flex-col items-center gap-1.5 p-3 rounded-xl bg-[#F8F9FA] hover:bg-[#E2ECE0] transition-colors"
               >
-                <ThumbsUp className="w-5 h-5 text-[#88B078]" />
+                <ThumbsUp className="w-5 h-5 text-[#4F7A3A]" />
                 <span className="text-[10px] text-[#666666]">Me gusta</span>
               </button>
             </div>

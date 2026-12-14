@@ -96,7 +96,7 @@ export default function AdminTelegramPage() {
     <div className="overflow-x-hidden">
       <div className="mb-8">
           <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">{t("common.back", locale)}</Link>
-        <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+        <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
           <MessageCircle className="w-3 h-3 mr-1.5" />
           Telegram
         </Badge>
@@ -110,7 +110,7 @@ export default function AdminTelegramPage() {
       <Card className="mb-6" style={{ backgroundColor: "white", borderColor: "#E8E8E8" }}>
         <CardContent className="p-5">
           <h2 className="text-base font-semibold mb-3 text-[#1A1A1A] flex items-center gap-2">
-            <Send className="w-4 h-4 text-[#88B078]" />
+            <Send className="w-4 h-4 text-[#4F7A3A]" />
             Notificaciones Masivas
           </h2>
           <div className="flex gap-2">
@@ -148,7 +148,7 @@ POST /api/admin/telegram/broadcast {'{"message":"tu mensaje"}'}
         <Card style={{ backgroundColor: "white", borderColor: "#E8E8E8" }}>
           <CardContent className="p-5">
             <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#88B078]" />
+              <Users className="w-4 h-4 text-[#4F7A3A]" />
               Usuarios Vinculados ({linkedUsers.length})
             </h2>
             {loading ? (
@@ -181,7 +181,7 @@ POST /api/admin/telegram/broadcast {'{"message":"tu mensaje"}'}
         <Card style={{ backgroundColor: "white", borderColor: "#E8E8E8" }}>
           <CardContent className="p-5">
             <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-              <Send className="w-4 h-4 text-[#88B078]" />
+              <Send className="w-4 h-4 text-[#4F7A3A]" />
               Envío Programado
             </h2>
             <p className="text-xs text-[#666666] mb-3">

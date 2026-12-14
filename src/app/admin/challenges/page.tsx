@@ -121,7 +121,7 @@ export default function AdminChallengesPage() {
         <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A] mb-4 inline-block">
           {t("common.back", locale)}
         </Link>
-        <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+        <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
           <Trophy className="w-3 h-3 mr-1.5" />
           Desafíos
         </Badge>
@@ -222,7 +222,7 @@ export default function AdminChallengesPage() {
                       <h3 className="font-semibold text-[#1A1A1A]">{c.title}</h3>
                       <Badge
                         className={`rounded-full px-2 py-0.5 text-[10px] border-0 ${
-                          c.active ? "bg-[#E2ECE0] text-[#88B078]" : "bg-[#F5F5F5] text-[#999999]"
+                          c.active ? "bg-[#E2ECE0] text-[#4F7A3A]" : "bg-[#F5F5F5] text-[#6B6B6B]"
                         }`}
                       >
                         {c.active ? "Activo" : "Inactivo"}
@@ -235,7 +235,7 @@ export default function AdminChallengesPage() {
                       </Badge>
                     </div>
                     <p className="text-sm text-[#666666] mt-1.5">{c.description}</p>
-                    <p className="text-[11px] text-[#999999] mt-2 flex items-center gap-1">
+                    <p className="text-[11px] text-[#6B6B6B] mt-2 flex items-center gap-1">
                       <Users className="w-3 h-3" />
                       {c._count?.userChallenges ?? 0} participantes
                     </p>

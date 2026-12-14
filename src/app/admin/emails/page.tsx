@@ -102,7 +102,7 @@ export default function AdminEmailsPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-[#1A1A1A] flex items-center gap-3">
-              <Bell className="w-8 h-8 text-[#88B078]" />
+              <Bell className="w-8 h-8 text-[#4F7A3A]" />
               Notificaciones
             </h1>
             <p className="text-[#666666] mt-1">
@@ -163,7 +163,7 @@ export default function AdminEmailsPage() {
 
               <div className="flex items-center justify-between p-4 bg-[#E2ECE0] rounded-lg">
                 <div className="flex items-center gap-2 text-[#1A1A1A]">
-                  <Users className="w-5 h-5 text-[#88B078]" />
+                  <Users className="w-5 h-5 text-[#4F7A3A]" />
                   <span className="font-medium">
                     Los usuarios del segmento recibirán esta notificación
                   </span>
@@ -207,7 +207,7 @@ export default function AdminEmailsPage() {
                       <tr key={n.id} className="border-b border-[#E8E8E8] last:border-0">
                         <td className="py-3 px-2 text-[#1A1A1A] font-medium max-w-[200px] truncate">
                           <div className="flex items-center gap-2">
-                            <CheckCircle className="w-4 h-4 text-[#88B078] shrink-0" />
+                            <CheckCircle className="w-4 h-4 text-[#4F7A3A] shrink-0" />
                             {n.title}
                           </div>
                         </td>

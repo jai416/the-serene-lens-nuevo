@@ -166,7 +166,7 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
                         {post.views}
                       </span>
                     </div>
-                    <h2 className="font-serif text-lg font-semibold mb-2 group-hover:text-[#88B078] transition-colors line-clamp-2">
+                    <h2 className="font-serif text-lg font-semibold mb-2 group-hover:text-[#4F7A3A] transition-colors line-clamp-2">
                       {post.title}
                     </h2>
                     <p className="text-sm text-[#666666] line-clamp-2">{post.excerpt}</p>

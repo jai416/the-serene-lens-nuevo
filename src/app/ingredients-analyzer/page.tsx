@@ -171,11 +171,11 @@ export default function IngredientsAnalyzerPage() {
                     onClick={() => fileInputRef.current?.click()}
                     className="w-full border-2 border-dashed border-[#E8E8E8] rounded-xl p-12 text-center hover:border-[#88B078] hover:bg-[#F8F9FA] transition-colors"
                   >
-                    <Upload className="w-10 h-10 text-[#88B078] mx-auto mb-3" />
+                    <Upload className="w-10 h-10 text-[#4F7A3A] mx-auto mb-3" />
                     <p className="font-medium text-[#1A1A1A] mb-1">
                       Sube una foto de los ingredientes
                     </p>
-                    <p className="text-sm text-[#999999]">
+                    <p className="text-sm text-[#6B6B6B]">
                       JPG, PNG — máximo 10MB
                     </p>
                   </button>
@@ -183,7 +183,7 @@ export default function IngredientsAnalyzerPage() {
                     <div className="absolute inset-0 flex items-center">
                       <div className="w-full border-t border-[#E8E8E8]" />
                     </div>
-                    <div className="relative flex justify-center text-xs text-[#999999]">
+                    <div className="relative flex justify-center text-xs text-[#6B6B6B]">
                       <span className="bg-white px-2">o</span>
                     </div>
                   </div>
@@ -214,7 +214,7 @@ export default function IngredientsAnalyzerPage() {
             {result.productName && (
               <Card className="p-5">
                 <CardContent className="p-0">
-                  <p className="text-sm text-[#999999] mb-1">Producto detectado</p>
+                  <p className="text-sm text-[#6B6B6B] mb-1">Producto detectado</p>
                   <h2 className="font-serif text-xl font-semibold text-[#1A1A1A]">
                     {result.productName}
                   </h2>
@@ -241,7 +241,7 @@ export default function IngredientsAnalyzerPage() {
                 <div className="space-y-3">
                   {(result.ingredients || []).map((ing, i) => (
                     <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F9FA] border border-[#E8E8E8]/50">
-                      <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-[#88B078]" />
+                      <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-[#4F7A3A]" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium text-sm text-[#1A1A1A]">
@@ -255,7 +255,7 @@ export default function IngredientsAnalyzerPage() {
                           {ing.function}
                         </p>
                         {ing.explanation && (
-                          <p className="text-xs text-[#999999] mt-0.5 italic">
+                          <p className="text-xs text-[#6B6B6B] mt-0.5 italic">
                             {ing.explanation}
                           </p>
                         )}
@@ -320,7 +320,7 @@ export default function IngredientsAnalyzerPage() {
               </Link>
             </div>
 
-            <p className="text-xs text-[#999999] mt-6 text-center">
+            <p className="text-xs text-[#6B6B6B] mt-6 text-center">
               Análisis cosmético, no diagnóstico médico. Los resultados son orientativos.
             </p>
           </>

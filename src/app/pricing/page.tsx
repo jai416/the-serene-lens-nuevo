@@ -232,7 +232,7 @@ export default function PricingPage() {
               </button>
               <div className="text-center mb-4">
                 <div className="w-12 h-12 rounded-xl bg-[#88B078]/10 flex items-center justify-center mx-auto mb-3">
-                  <ShoppingBag className="w-6 h-6 text-[#88B078]" />
+                  <ShoppingBag className="w-6 h-6 text-[#4F7A3A]" />
                 </div>
                 <h3 className="text-lg font-semibold text-[#1A1A1A]">Confirmar compra</h3>
               </div>
@@ -296,16 +296,16 @@ export default function PricingPage() {
               <X className="w-4 h-4" />
             </button>
             <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">
-              Transferencia por Transfermovil
+              Transferencia por Transfermóvil
             </h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                  <span className="text-[#666666]">Codigo de referencia</span>
+                  <span className="text-[#666666]">Código de referencia</span>
                   <span className="font-mono font-medium text-[#1A1A1A]">{selectedTransfer.referenceCode || selectedTransfer.reference}</span>
                 </div>
                 {(selectedTransfer.account || selectedTransfer.accountNumber) && (
                   <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                    <span className="text-[#666666]">Numero de cuenta</span>
+                    <span className="text-[#666666]">Número de cuenta</span>
                     <span className="font-medium text-[#1A1A1A]">{selectedTransfer.account || selectedTransfer.accountNumber}</span>
                   </div>
                 )}
@@ -320,8 +320,8 @@ export default function PricingPage() {
                   <span className="font-medium text-[#1A1A1A]">${selectedTransfer.amount?.toFixed(2)}</span>
                 </div>
               </div>
-            <p className="text-xs text-[#9BAA93] mt-4 text-center">
-              Realiza la transferencia y tu plan se activara manualmente.
+            <p className="text-xs text-[#6B6B6B] mt-4 text-center">
+              Realiza la transferencia y tu plan se activará manualmente.
             </p>
             <Button
               onClick={() => setSelectedTransfer(null)}
@@ -339,8 +339,8 @@ export default function PricingPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setGiftModal(null)}>
           <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl relative" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setGiftModal(null)} className="absolute top-3 right-3 text-[#666666] hover:text-[#1A1A1A] text-xl leading-none cursor-pointer">&times;</button>
-            <h3 className="font-semibold text-lg text-[#1A1A1A] mb-3">Regalar analisis</h3>
-            <p className="text-xs text-[#666666] mb-4">Ingresa el email de la persona que recibira este pack de analisis.</p>
+            <h3 className="font-semibold text-lg text-[#1A1A1A] mb-3">Regalar análisis</h3>
+            <p className="text-xs text-[#666666] mb-4">Ingresa el email de la persona que recibirá este pack de análisis.</p>
             <input
               type="email"
               value={giftModal.email}
@@ -360,9 +360,9 @@ export default function PricingPage() {
       {session?.user?.trialEndsAt && (
         <div className="max-w-6xl mx-auto mb-8 p-4 rounded-2xl bg-gradient-to-r from-[#FFF9E6] to-[#FFF3CC] border border-[#FCEAA6]">
           <p className="text-sm text-[#1A1A1A] font-medium text-center">
-            Estas disfrutando de tu prueba PREMIUM de 7 dias. 
+            Estas disfrutando de tu prueba PREMIUM de 7 días. 
             Tu plan volvera a Essential el {new Date(session.user.trialEndsAt).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.
-            {new Date(session.user.trialEndsAt) < new Date() ? " Tu prueba ya expiro. Suscribete para seguir disfrutando." : ""}
+            {new Date(session.user.trialEndsAt) < new Date() ? " Tu prueba ya expiró. Suscríbete para seguir disfrutando." : ""}
           </p>
         </div>
       )}
@@ -377,11 +377,11 @@ export default function PricingPage() {
             Un Plan para Cada Objetivo
           </h1>
           <p className="text-[#666666] max-w-lg mx-auto">
-            Desde analisis individuales hasta suscripciones ilimitadas. Tu eliges.
+            Desde análisis individuales hasta suscripciones ilimitadas. Tu eliges.
           </p>
           <div className="flex items-center justify-center gap-4 mt-4 text-xs text-[#666666]">
-            <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-[#88B078]" /> Pago seguro</span>
-            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-[#88B078]" /> Sin compromiso</span>
+            <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-[#4F7A3A]" /> Pago seguro</span>
+            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-[#4F7A3A]" /> Sin compromiso</span>
           </div>
         </div>
 
@@ -443,14 +443,14 @@ export default function PricingPage() {
                 {plan.popular && (
                   <div className="mb-4">
                     <Badge variant="mint" className="rounded-full px-4 py-1 text-xs font-bold">
-                      Mas Popular
+                      Más popular
                     </Badge>
                   </div>
                 )}
                 {plan.id === "ESTHETICIAN" && (
                   <div className="mb-4">
                     <Badge variant="primary" className="rounded-full px-4 py-1 text-xs font-bold">
-                      Para Clinicas
+                      Para Clínicas
                     </Badge>
                   </div>
                 )}
@@ -475,7 +475,7 @@ export default function PricingPage() {
                           ${plan.monthlyPrice.toFixed(2)}/mes al pagar anual
                         </p>
                       )}
-                      <p className="text-xs text-[#9BAA93] mt-1">
+                      <p className="text-xs text-[#6B6B6B] mt-1">
                         ≈ {plan.priceCUP.toLocaleString("es-CU")} CUP
                       </p>
                     </>
@@ -489,7 +489,7 @@ export default function PricingPage() {
                 <ul className="space-y-2.5 mb-6 flex-1">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-[#666666]">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${plan.popular ? "text-[#88B078]" : ""}`} />
+                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${plan.popular ? "text-[#4F7A3A]" : ""}`} />
                       {f}
                     </li>
                   ))}
@@ -534,14 +534,14 @@ export default function PricingPage() {
                       disabled={isLoadingPlan(plan.id)}
                       variant="outline"
                       className="w-full py-4"
-                      aria-label={`${plan.name} - Transfermovil`}
+                      aria-label={`${plan.name} - Transfermóvil`}
                     >
                       {loading === `${plan.id}-transfer` ? (
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                       ) : (
                         <CreditCard className="w-4 h-4 mr-2" />
                       )}
-                      {loading === `${plan.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermovil"}
+                      {loading === `${plan.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermóvil"}
                     </Button>
                   </div>
                 ) : (
@@ -573,7 +573,7 @@ export default function PricingPage() {
                 {pack.popular && (
                   <div className="mb-4">
                     <Badge variant="mint" className="rounded-full px-4 py-1 text-xs font-bold">
-                      Mas Popular
+                      Más popular
                     </Badge>
                   </div>
                 )}
@@ -581,14 +581,14 @@ export default function PricingPage() {
                 {!pack.popular && (
                   <div className="mb-4">
                     <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
-                      {pack.analyses} analisis
+                      {pack.analyses} análisis
                     </Badge>
                   </div>
                 )}
 
                 <div className="text-center mb-6">
                   <div className="w-10 h-10 rounded-xl bg-[#88B078]/10 flex items-center justify-center mx-auto mb-3">
-                    <ShoppingBag className="w-5 h-5 text-[#88B078]" />
+                    <ShoppingBag className="w-5 h-5 text-[#4F7A3A]" />
                   </div>
                   <p className="text-lg font-semibold mb-1 text-[#1A1A1A]">{pack.name}</p>
                   <div className="flex items-baseline justify-center gap-1">
@@ -597,18 +597,18 @@ export default function PricingPage() {
                     </span>
                     <span className="text-sm text-[#666666]">USD</span>
                   </div>
-                  <p className="text-xs text-[#9BAA93] mt-1">
+                  <p className="text-xs text-[#6B6B6B] mt-1">
                     ≈ {pack.priceCUP.toLocaleString("es-CU")} CUP
                   </p>
                   <p className="text-xs text-[#666666] mt-2">
-                    <span className="text-[#1A1A1A] font-medium">{pack.analyses}</span> analisis · Valido por 30 dias
+                    <span className="text-[#1A1A1A] font-medium">{pack.analyses}</span> análisis · Válido por 30 días
                   </p>
                 </div>
 
                 <ul className="space-y-2.5 mb-6 flex-1">
                   {pack.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-[#666666]">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${pack.popular ? "text-[#88B078]" : ""}`} />
+                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${pack.popular ? "text-[#4F7A3A]" : ""}`} />
                       {f}
                     </li>
                   ))}
@@ -652,21 +652,21 @@ export default function PricingPage() {
                     disabled={isLoadingPlan(pack.id)}
                     variant="outline"
                     className="w-full py-4"
-                    aria-label={`${pack.name} - Transfermovil`}
+                    aria-label={`${pack.name} - Transfermóvil`}
                   >
                     {loading === `${pack.id}-transfer` ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
                       <CreditCard className="w-4 h-4 mr-2" />
                     )}
-                    {loading === `${pack.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermovil"}
+                    {loading === `${pack.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermóvil"}
                     </Button>
                     {paypalEnabled && (
                       <Button
                         onClick={() => handleGiftPack(pack.id)}
                         disabled={isLoadingPlan(pack.id)}
                         variant="outline"
-                        className="w-full py-2.5 text-xs border-[#88B078] text-[#88B078] hover:bg-[#E2ECE0]"
+                        className="w-full py-2.5 text-xs border-[#88B078] text-[#4F7A3A] hover:bg-[#E2ECE0]"
                       >
                         <CreditCard className="w-3.5 h-3.5 mr-1.5" />
                         Regalar
@@ -682,22 +682,22 @@ export default function PricingPage() {
         <div className="flex flex-wrap items-center justify-center gap-3 mt-12">
           <span className="text-xs text-[#666666] mr-2">Aceptamos:</span>
           <Badge variant="outline" className="rounded-full px-3 py-1.5 gap-1.5 text-xs">
-            <DollarSign className="w-3 h-3 text-[#88B078]" />
+            <DollarSign className="w-3 h-3 text-[#4F7A3A]" />
             USD
           </Badge>
           <Badge variant="outline" className="rounded-full px-3 py-1.5 gap-1.5 text-xs">
-            <Coins className="w-3 h-3 text-[#88B078]" />
+            <Coins className="w-3 h-3 text-[#4F7A3A]" />
             CUP
-            <span className="text-[#9BAA93]">1 USD ≈ {CUP_RATE} CUP</span>
+            <span className="text-[#6B6B6B]">1 USD ≈ {CUP_RATE} CUP</span>
           </Badge>
         </div>
 
-        <p className="text-xs text-[#9BAA93] text-center max-w-md mx-auto mt-6">
-          Pagos procesados de forma segura a traves de PayPal y Transfermovil.
-          No almacenamos informacion de pago.
+        <p className="text-xs text-[#6B6B6B] text-center max-w-md mx-auto mt-6">
+          Pagos procesados de forma segura a través de PayPal y Transfermóvil.
+          No almacenamos información de pago.
         </p>
-        <p className="text-xs text-[#9BAA93] text-center mt-2">
-          <Link href="/refunds" className="underline hover:text-[#88B078]">Politica de reembolsos</Link>
+        <p className="text-xs text-[#6B6B6B] text-center mt-2">
+          <Link href="/refunds" className="underline hover:text-[#4F7A3A]">Política de reembolsos</Link>
         </p>
       </div>
     </div>

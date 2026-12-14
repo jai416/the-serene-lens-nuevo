@@ -113,7 +113,7 @@ export default function ProfilePage() {
                   <h1 className="font-serif text-xl font-semibold text-[#1A1A1A] truncate">
                     {user.name || t("common.user", locale)}
                   </h1>
-                  <Badge className="rounded-full px-2.5 py-0.5 text-[10px] font-medium shrink-0 bg-[#E2ECE0] text-[#88B078] border-0">
+                  <Badge className="rounded-full px-2.5 py-0.5 text-[10px] font-medium shrink-0 bg-[#E2ECE0] text-[#4F7A3A] border-0">
                     {planLabel}
                   </Badge>
                 </div>
@@ -163,7 +163,7 @@ export default function ProfilePage() {
                   <span className="flex items-center gap-2"><Activity className="w-4 h-4" /> {t("profile.analyses", locale)}</span>
                 </td>
                 <td className="py-3.5 px-5 text-[#1A1A1A] font-medium">
-                  <Link href="/dashboard/history" className="text-[#88B078] hover:underline">
+                  <Link href="/dashboard/history" className="text-[#4F7A3A] hover:underline">
                     {t("profile.viewHistory", locale)}
                   </Link>
                 </td>
@@ -219,7 +219,7 @@ export default function ProfilePage() {
         <Card className="p-5 border border-[#E8E8E8]/60">
           <CardContent className="p-0">
             <h3 className="font-semibold text-sm text-[#1A1A1A] flex items-center gap-2 mb-3">
-              <Bell className="w-4 h-4 text-[#88B078]" />
+              <Bell className="w-4 h-4 text-[#4F7A3A]" />
               Recordatorios de cuidado
             </h3>
             <p className="text-xs text-[#666666] mb-4">Recibe correos recordatorios para analizar tu piel regularmente.</p>

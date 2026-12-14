@@ -43,7 +43,7 @@ export function ContactForm() {
     return (
       <Card className="border-0 shadow-[0_2px_12px_rgba(0,0,0,0.04)] bg-gradient-to-br from-[#E2ECE0] to-white">
         <CardContent className="p-8 text-center">
-          <CheckCircle2 className="w-10 h-10 text-[#88B078] mx-auto mb-3" />
+          <CheckCircle2 className="w-10 h-10 text-[#4F7A3A] mx-auto mb-3" />
           <h2 className="font-serif text-xl font-semibold text-[#1A1A1A] mb-2">
             Mensaje enviado
           </h2>
@@ -138,7 +138,7 @@ export function ContactForm() {
             {sending ? "Enviando..." : "Enviar mensaje"}
           </Button>
 
-          <p className="flex items-start gap-2 text-xs text-[#999999] pt-1">
+          <p className="flex items-start gap-2 text-xs text-[#6B6B6B] pt-1">
             <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
             Este no es un canal de urgencias médicas. Para una urgencia dermatológica,
             contacta a un profesional de la salud.

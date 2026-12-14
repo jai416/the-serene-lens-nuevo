@@ -12,7 +12,7 @@ export default function PricingCancelPage() {
       <Card className="max-w-md w-full p-8 text-center">
         <CardContent className="p-0 space-y-6">
           <div className="w-16 h-16 rounded-full bg-[#E2ECE0] flex items-center justify-center mx-auto">
-            <XCircle className="w-8 h-8 text-[#9BAA93]" />
+            <XCircle className="w-8 h-8 text-[#6B6B6B]" />
           </div>
 
           <div>

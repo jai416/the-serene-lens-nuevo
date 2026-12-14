@@ -471,7 +471,7 @@ export default function SubscriptionPage() {
                     <p className="text-xs text-[#666666]">Paquetes adicionales</p>
                   </div>
                 </div>
-                <CreditCard className="w-4 h-4 text-[#9BAA93]" />
+                <CreditCard className="w-4 h-4 text-[#6B6B6B]" />
               </CardContent>
             </Card>
           </Link>

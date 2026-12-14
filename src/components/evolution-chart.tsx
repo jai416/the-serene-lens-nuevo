@@ -32,6 +32,11 @@ const CATEGORY_LABELS: Record<string, string> = {
   apparentOil: "Grasa",
 }
 
+// Etiquetas canónicas de severidad (índice = valor numérico de SEVERITY_MAP).
+// Una sola lista para el eje Y y el tooltip: antes cada uno tenía la suya
+// (el tooltip tenía 4 entradas en inglés y se salía de rango en 'Alto').
+const SEVERITY_LABELS = ["Ninguno", "Bajo", "Moderado", "Visible", "Alto"]
+
 const LINE_COLORS = ["#88B078", "#D4A574", "#7BA3C4", "#C47BA0", "#A0C47B", "#C4A07B"]
 
 // Las etiquetas canónicas de la IA son Bajo | Leve | Moderado | Visible | Alto
@@ -52,10 +57,10 @@ function toNumeric(v: string | undefined): number | null {
 
 function TrendBadge({ trend }: { trend: string }) {
   const colors: Record<string, string> = {
-    improving: "bg-[#88B078]/20 text-[#88B078]",
+    improving: "bg-[#88B078]/20 text-[#4F7A3A]",
     stable: "bg-[#E2ECE0] text-[#666666]",
-    worsening: "bg-[#FECACA] text-[#DC2626]",
-    insufficient_data: "bg-[#E2ECE0] text-[#9BAA93]",
+    worsening: "bg-[#FECACA] text-[#B91C1C]",
+    insufficient_data: "bg-[#E2ECE0] text-[#6B6B6B]",
   }
   const labels: Record<string, string> = {
     improving: "Mejorando",
@@ -88,7 +93,7 @@ export function EvolutionChart({ data }: { data: EvolutionResult }) {
         <CardHeader className="p-0 mb-4">
           <CardTitle className="flex items-center gap-2 text-lg text-[#1A1A1A]">
             <TrendingUp className="w-5 h-5" />
-            Evolucion de tu Piel
+            Evolución de tu piel
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -107,12 +112,12 @@ export function EvolutionChart({ data }: { data: EvolutionResult }) {
       <CardHeader className="p-0 mb-4">
         <CardTitle className="flex items-center gap-2 text-lg text-[#1A1A1A]">
           <TrendingUp className="w-5 h-5" />
-          Evolucion de tu Piel
+          Evolución de tu piel
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         <p className="text-xs text-[#666666] mb-4">
-          Basado en {data.totalAnalyses} analisis · {data.points?.[0]?.date} → {data.points?.[data.points.length - 1]?.date}
+          Basado en {data.totalAnalyses} análisis · {data.points?.[0]?.date} → {data.points?.[data.points.length - 1]?.date}
         </p>
 
         {/* Line Chart */}
@@ -121,10 +126,10 @@ export function EvolutionChart({ data }: { data: EvolutionResult }) {
             <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
               <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#666" }} />
-              <YAxis domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} tickFormatter={(v) => ["Ninguno", "Bajo", "Leve", "Moderado", "Visible"][v]} tick={{ fontSize: 10, fill: "#666" }} />
+              <YAxis domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} tickFormatter={(v) => SEVERITY_LABELS[v] ?? v} tick={{ fontSize: 10, fill: "#666" }} />
               <Tooltip
                 contentStyle={{ background: "#fff", border: "1px solid #E8E8E8", borderRadius: 8, fontSize: 12 }}
-                formatter={(value: number, name: string) => [["None", "Leve", "Moderado", "Visible"][value] || value, CATEGORY_LABELS[name] || name]}
+                formatter={(value: number, name: string) => [[SEVERITY_LABELS[value] || value], CATEGORY_LABELS[name] || name]}
               />
               <Legend
                 wrapperStyle={{ fontSize: 10 }}
@@ -157,8 +162,8 @@ export function EvolutionChart({ data }: { data: EvolutionResult }) {
                 <p className="text-[10px] text-[#666666]">{label}</p>
                 <TrendBadge trend={trend} />
                 {diff !== null && diff !== 0 && (
-                  <p className={`text-[10px] mt-0.5 ${diff < 0 ? "text-[#88B078]" : "text-[#DC2626]"}`}>
-                    {diff < 0 ? `Mejoro ${Math.abs(diff)} nivel` : `Empeoro ${diff} nivel`}
+                  <p className={`text-[10px] mt-0.5 ${diff < 0 ? "text-[#4F7A3A]" : "text-[#B91C1C]"}`}>
+                    {diff < 0 ? `Mejoró ${Math.abs(diff)} nivel` : `Empeoró ${diff} nivel`}
                   </p>
                 )}
               </div>

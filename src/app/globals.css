@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "@tailwindcss/typography";
 
 @theme inline {
   --color-background: #F8F9FA;
@@ -23,9 +24,14 @@
   --color-outline: #E8E8E8;
   --color-outline-variant: #F0F0F0;
   --color-muted: #F8F9FA;
-  --color-muted-foreground: #999999;
+  --color-muted-foreground: #6B6B6B;
+  --color-text-subtle: #6E7A66;
+  --color-primary-hover: #6F9A5E;
+  --color-gold-text: #8A6A1F;
   --color-destructive: #E07070;
-  --color-ring: #88B078;
+  --color-destructive-soft: #FEE2E2;
+  --color-destructive-text: #B91C1C;
+  --color-ring: #4F7A3A;
   --color-border: #E8E8E8;
   --color-input: #E8E8E8;
   --color-card: #FFFFFF;
@@ -38,6 +44,12 @@
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.5rem;
+  --radius-card: 20px;
+  --radius-hero: 32px;
+
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.10);
+  --shadow-float: 0 30px 60px rgba(32,38,31,0.18);
 }
 
 :root {
@@ -76,15 +88,22 @@
   --color-border: #333333;
 }
 
-* {
-  border-color: var(--border);
+/* M-1: fuera de @layer estas reglas ganaban a TODAS las utilidades de color de
+   borde de Tailwind v4 (p. ej. `border-t-[#1A1A1A]` computaba rgb(232,232,232)).
+   En @layer base las utilidades.utilities vuelven a mandar. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {
   background: var(--surface);
   color: var(--on-surface);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  /* `clip` en lugar de `hidden`: no crea contenedor de scroll, así que no rompe
+     el `position: sticky` del header (y sigue evitando scroll horizontal). */
+  overflow-x: clip;
 }
 
 .dark body {
@@ -184,22 +203,49 @@ body {
   .focus\:ring-\[\#88B078\] { @apply dark:focus:ring-[#88B078]; }
 }
 
-.shadow-\[0_2px_8px_rgba\(0\,0\,0\,0\.05\)\] { @apply dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]; }
-.shadow-\[0_8px_24px_rgba\(0\,0\,0\,0\.1\)\] { @apply dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)]; }
-.shadow-\[0_4px_12px_rgba\(136\,176\,120\,0\.3\)\] { @apply dark:shadow-[0_4px_12px_rgba(136,176,120,0.2)]; }
+@layer base {
+  .shadow-\[0_2px_8px_rgba\(0\,0\,0\,0\.05\)\] { @apply dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]; }
+  .shadow-\[0_8px_24px_rgba\(0\,0\,0\,0\.1\)\] { @apply dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)]; }
+  .shadow-\[0_4px_12px_rgba\(136\,176\,120\,0\.3\)\] { @apply dark:shadow-[0_4px_12px_rgba(136,176,120,0.2)]; }
+}
 
+/* M-2: estas reglas vivían FUERA de @layer, así que pisaban las utilidades
+   responsive (a 375px el CTA principal quedaba en padding 8px/12px y el h1 en
+   24px). En @layer base mandan las utilidades, que son las que ya traen
+   breakpoints sm:/md:/lg:. */
 @media (max-width: 640px) {
-  body { font-size: 14px; }
-  h1 { @apply text-2xl; }
-  h2 { @apply text-xl; }
-  h3 { @apply text-base; }
-  button, .btn { @apply py-2 px-3 text-sm; }
-  input, textarea, select { @apply py-2 px-3 text-sm; }
-  table { @apply text-xs; }
+  @layer base {
+    body { font-size: 14px; }
+    h1 { @apply text-2xl; }
+    h2 { @apply text-xl; }
+    h3 { @apply text-base; }
+    button, .btn { @apply py-2 px-3 text-sm; }
+    input, textarea, select { @apply py-2 px-3 text-sm; }
+    table { @apply text-xs; }
+  }
 }
 
 @media (max-width: 480px) {
-  body { font-size: 13px; }
+  @layer base {
+    body { font-size: 13px; }
+  }
+}
+
+/* M-3: respeta la preferencia del sistema de reducir el movimiento.
+   La landing anima ~20 elementos (animate-fade-in / animate-fade-in-up). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-fade-in {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .overflow-table {
@@ -209,7 +255,7 @@ body {
 
 html, body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::-webkit-scrollbar {

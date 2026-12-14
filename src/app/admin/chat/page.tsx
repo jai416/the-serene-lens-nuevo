@@ -112,7 +112,7 @@ export default function AdminChatPage() {
         <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A] mb-4 inline-block">
           {t("common.back", locale)}
         </Link>
-        <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+        <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
           <MessagesSquare className="w-3 h-3 mr-1.5" />
           Soporte
         </Badge>
@@ -135,7 +135,7 @@ export default function AdminChatPage() {
           <CardContent className="p-0">
             <MessagesSquare className="w-10 h-10 text-[#E8E8E8] mx-auto mb-3" />
             <p className="text-sm text-[#666666]">No hay conversaciones todavía.</p>
-            <p className="text-xs text-[#999999] mt-1">
+            <p className="text-xs text-[#6B6B6B] mt-1">
               Cuando un usuario escriba en el chat de la app, aparecerá aquí.
             </p>
           </CardContent>
@@ -156,7 +156,7 @@ export default function AdminChatPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#1A1A1A] flex items-center gap-1.5">
-                    <User className="w-3 h-3 text-[#88B078]" />
+                    <User className="w-3 h-3 text-[#4F7A3A]" />
                     {s.sessionId.slice(0, 8)}
                   </span>
                   {s.unreadCount > 0 && (
@@ -166,7 +166,7 @@ export default function AdminChatPage() {
                   )}
                 </div>
                 <p className="text-xs text-[#666666] mt-1.5 line-clamp-2">{s.lastMessage}</p>
-                <p className="text-[10px] text-[#999999] mt-1">
+                <p className="text-[10px] text-[#6B6B6B] mt-1">
                   {new Date(s.lastMessageAt).toLocaleString("es-ES", {
                     day: "numeric",
                     month: "short",
@@ -185,7 +185,7 @@ export default function AdminChatPage() {
                   Conversación {activeId?.slice(0, 8)}
                 </h2>
                 {active?.lastMessageAt && (
-                  <span className="text-[10px] text-[#999999]">
+                  <span className="text-[10px] text-[#6B6B6B]">
                     Última actividad {new Date(active.lastMessageAt).toLocaleString("es-ES")}
                   </span>
                 )}
@@ -193,7 +193,7 @@ export default function AdminChatPage() {
 
               <div className="flex-1 space-y-3 py-4 max-h-[420px] overflow-y-auto">
                 {messages.length === 0 ? (
-                  <p className="text-sm text-[#999999] text-center py-8">Sin mensajes.</p>
+                  <p className="text-sm text-[#6B6B6B] text-center py-8">Sin mensajes.</p>
                 ) : (
                   messages.map((m) => (
                     <div key={m.id} className={`flex ${m.isAdmin ? "justify-end" : "justify-start"}`}>
@@ -205,7 +205,7 @@ export default function AdminChatPage() {
                         }`}
                       >
                         <p className="whitespace-pre-wrap break-words">{m.message}</p>
-                        <p className={`text-[10px] mt-1 ${m.isAdmin ? "text-white/70" : "text-[#999999]"}`}>
+                        <p className={`text-[10px] mt-1 ${m.isAdmin ? "text-white/70" : "text-[#6B6B6B]"}`}>
                           {m.isAdmin ? "Tú" : "Usuario"} ·{" "}
                           {new Date(m.createdAt).toLocaleString("es-ES", {
                             day: "numeric",
@@ -235,7 +235,7 @@ export default function AdminChatPage() {
                   <Send className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-[10px] text-[#999999] mt-2">Ctrl+Enter para enviar</p>
+              <p className="text-[10px] text-[#6B6B6B] mt-2">Ctrl+Enter para enviar</p>
             </CardContent>
           </Card>
         </div>
