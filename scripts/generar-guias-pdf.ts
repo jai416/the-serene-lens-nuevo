@@ -29,6 +29,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { Pool } from "pg"
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib"
+import { resolveGuideContent } from "../src/lib/guide-content"
 
 const GUIDES_DIR = path.join(process.cwd(), "public", "guides")
 const MIN_VALID_BYTES = 2048
@@ -55,6 +56,7 @@ type GuideRow = {
 }
 
 type GuideMeta = {
+  slug: string
   title: string
   shortDesc: string
   description: string
@@ -118,6 +120,7 @@ async function loadGuides(): Promise<GuideRow[]> {
 
 function metaFromRow(row: GuideRow): GuideMeta {
   return {
+    slug: row.slug,
     title: row.title || titleFromSlug(row.slug),
     shortDesc: row.shortDesc || "",
     description: row.description || "",
@@ -192,6 +195,17 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
   const italic = await doc.embedFont(StandardFonts.HelveticaOblique)
 
+  // Contenido propio de la guía: ficha editorial por slug + tema de fondo.
+  // Nada de texto genérico: cada guía tiene su foco, sus ingredientes y sus mitos.
+  const contenido = resolveGuideContent({
+    slug: meta.slug,
+    title: meta.title,
+    description: meta.description,
+    shortDesc: meta.shortDesc,
+    category: meta.category,
+    level: meta.level
+  })
+
   // ---------- Portada ----------
   const cover = doc.addPage([PAGE_W, PAGE_H])
   cover.drawText(BRAND.toUpperCase(), { x: MARGIN, y: PAGE_H - 80, size: 10, font: bold, color: ACCENT })
@@ -219,13 +233,7 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
 
   cover.drawText("EN ESTA GUÍA", { x: MARGIN, y, size: 9, font: bold, color: ACCENT })
   y -= 24
-  const toc = [
-    `Qué es ${meta.topic} y por qué importa`,
-    "Cómo elegir productos e ingredientes adecuados a tu piel",
-    "La rutina paso a paso (limpiar · tratar · hidratar · proteger)",
-    "Errores frecuentes y cómo evitarlos",
-    "Cuándo consultar con un dermatólogo"
-  ]
+  const toc = contenido.queAprendes
   for (const item of toc) {
     cover.drawRectangle({ x: MARGIN, y: y + 3, width: 4, height: 4, color: ACCENT })
     y = drawParagraph(cover, item, regular, 11.5, INK, MARGIN + 14, y, CONTENT_W - 14, 17) - 6
@@ -262,36 +270,42 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
     by -= 8
   }
 
-  section("1. Qué vas a aprender", [
-    meta.description ||
-      `Esta guía explica ${meta.topic} de forma práctica: qué es, cómo funciona sobre la piel y cómo integrarlo en una rutina que puedas sostener.`,
-    `El objetivo es que termines con un plan claro y realista, no con una lista interminable de productos. Partimos de tu tipo de piel y de tu presupuesto, y ajustamos la rutina a partir de ahí.`
-  ])
+  const secciones: Array<{ heading: string; paragraphs: string[] }> = []
 
-  section("2. Antes de empezar: tu tipo de piel", [
-    "Antes de comprar nada, identifica tu tipo de piel. Puedes usar el análisis de la app para tener una referencia objetiva de tu piel (hidratación, textura y estado general) y compararla con la de hace un mes.",
-    "Toma nota de dos cosas: cómo se siente tu piel a media tarde (brilla, tira, pica) y si has tenido alguna reacción con algún producto en las últimas semanas. Esa información es la que determina qué necesitas y qué debes evitar."
-  ])
+  secciones.push({
+    heading: "Qué vas a aprender",
+    paragraphs: [contenido.intro, ...contenido.queAprendes.map((item) => `\u2022 ${item}`)]
+  })
 
-  section("3. La rutina en 4 pasos", [
-    "1) Limpieza: un limpiador suave, por la noche. Si tu piel es seca o reactiva, lava con agua y un limpiador mínimo.",
-    "2) Tratamiento: el ingrediente activo adecuado a tu objetivo, introducido de forma gradual (una vez cada dos o tres noches al principio).",
-    "3) Hidratación: un sérum y una crema que repongan la barrera cutánea. La hidratación es la base de cualquier progreso visible.",
-    "4) Protección solar: SPF 30 o superior cada mañana, incluso en días nublados. Sin esto, ningún tratamiento se mantiene."
-  ])
+  if (contenido.ingredientes.length > 0) {
+    secciones.push({
+      heading: "Ingredientes que funcionan",
+      paragraphs: contenido.ingredientes.map(([nombre, papel]) => `${nombre}: ${papel}.`)
+    })
+  }
 
-  section("4. Errores frecuentes", [
-    "Añadir demasiados activos a la vez: la piel se irrita y no sabes qué le pasa. Un cambio cada 2-3 semanas.",
-    "Esperar resultados en días: los cambios visibles tardan entre 6 y 12 semanas. Mide y compara fotos, no reflejos.",
-    "Descuidar el protector solar: es el motivo más común de que el melasma y las manchas no mejoran.",
-    "Usar productos caducados o abiertos durante meses: cambian la textura y la eficacia."
-  ])
+  const rutina: string[] = []
+  if (contenido.manana.length > 0) rutina.push(`Mañana: ${contenido.manana.join(" ")}`)
+  if (contenido.noche.length > 0) rutina.push(`Noche: ${contenido.noche.join(" ")}`)
+  if (rutina.length > 0) {
+    secciones.push({ heading: "Tu rutina con estos ingredientes", paragraphs: rutina })
+  }
 
-  section("5. Cuándo consultar con un dermatólogo", [
-    "Si tienes lesiones inflamatorias dolorosas, melasma avanzado, cicatrices marcadas, eczema o una reacción persistente.",
-    "Si estás embarazada o amamantando, valida cualquier activo con tu médico antes de usarlo.",
-    "Si usas medicación con foto-sensibilidad, ajusta la exposición solar con tu profesional."
-  ])
+  if (contenido.mitos.length > 0) {
+    secciones.push({
+      heading: "Mitos y verdades",
+      paragraphs: contenido.mitos.map((mito) => `\u2022 ${mito}`)
+    })
+  }
+
+  if (contenido.senales.length > 0) {
+    secciones.push({
+      heading: "Cuándo ver a un dermatólogo",
+      paragraphs: contenido.senales.map((senal) => `\u2022 ${senal}`)
+    })
+  }
+
+  secciones.forEach((s, i) => section(`${i + 1}. ${s.heading}`, s.paragraphs))
 
   by -= 6
   drawRule(body, by)
@@ -355,6 +369,7 @@ async function main(): Promise<void> {
     }
     if (!metaByFile.has(file)) orphans.push(file)
     const meta: GuideMeta = metaByFile.get(file) ?? {
+      slug: file.replace(/\.pdf$/, ""),
       title: titleFromSlug(file),
       shortDesc: "Guía práctica de skincare",
       description: `Guía práctica sobre ${titleFromSlug(file).toLowerCase()}.`,
