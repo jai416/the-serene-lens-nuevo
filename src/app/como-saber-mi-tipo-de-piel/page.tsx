@@ -73,7 +73,7 @@ export default function ComoSaberMiTipoDePielPage() {
           </Card>
         </div>
 
-        <p className="text-xs text-[#999999] mt-8">
+        <p className="text-xs text-[#6B6B6B] mt-8">
           Esta herramienta ofrece observaciones cosméticas orientativas, no diagnósticos médicos.
         </p>
       </article>

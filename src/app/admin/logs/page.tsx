@@ -51,10 +51,10 @@ export default function AdminLogsPage() {
   if (!session) redirect("/login?callbackUrl=/admin/logs")
 
   const actionColors: Record<string, string> = {
-    activate_transfer: "bg-[#88B078]/20 text-[#88B078]",
+    activate_transfer: "bg-[#88B078]/20 text-[#4F7A3A]",
     validate_transfer: "bg-[#D4A574]/20 text-[#D4A574]",
     cancel_transfer: "bg-[#E07070]/20 text-[#E07070]",
-    admin_login: "bg-[#88B078]/20 text-[#88B078]",
+    admin_login: "bg-[#88B078]/20 text-[#4F7A3A]",
   }
 
   return (
@@ -62,7 +62,7 @@ export default function AdminLogsPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#88B078]/20 flex items-center justify-center">
-            <Activity className="w-5 h-5 text-[#88B078]" />
+            <Activity className="w-5 h-5 text-[#4F7A3A]" />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-[#1A1A1A]">Registros de Auditoría</h1>

@@ -48,7 +48,7 @@ export function WhatsNewBanner({ locale }: { locale: string }) {
     <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#E2ECE0] to-[#F0F7EE] border border-[#88B078]/20 p-4 mb-6">
       <div className="flex items-start gap-3">
         <div className="w-8 h-8 rounded-lg bg-[#88B078]/20 flex items-center justify-center shrink-0 mt-0.5">
-          <Sparkles className="w-4 h-4 text-[#88B078]" />
+          <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-[#1A1A1A]">

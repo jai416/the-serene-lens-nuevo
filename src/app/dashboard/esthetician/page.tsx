@@ -192,7 +192,7 @@ export default function EstheticianPage() {
           <Card className="p-5 border border-[#E8E8E8]/60">
             <CardContent className="p-0">
               <h2 className="font-semibold text-sm text-[#1A1A1A] mb-4 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#D4A843]" />
+                <Building2 className="w-4 h-4 text-[#8A6A1F]" />
                 {locale === "en" ? "Clinic Profile" : "Perfil Profesional"}
               </h2>
               <div className="flex items-center gap-3 mb-4">
@@ -200,7 +200,7 @@ export default function EstheticianPage() {
                   {clinic?.logo ? (
                     <img src={clinic.logo} alt={clinic.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Building2 className="w-6 h-6 text-[#88B078]" />
+                    <Building2 className="w-6 h-6 text-[#4F7A3A]" />
                   )}
                 </div>
                 <div>
@@ -225,7 +225,7 @@ export default function EstheticianPage() {
             <CardContent className="p-0">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-semibold text-sm text-[#1A1A1A] flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#D4A843]" />
+                  <Users className="w-4 h-4 text-[#8A6A1F]" />
                   {locale === "en" ? "My Patients" : "Mis Pacientes"}
                   <Badge variant="secondary" className="text-[10px] ml-1">{clients.length}/200</Badge>
                 </h2>
@@ -242,7 +242,7 @@ export default function EstheticianPage() {
               </div>
 
               {loading ? (
-                <div className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-[#88B078]" /></div>
+                <div className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-[#4F7A3A]" /></div>
               ) : clients.length === 0 ? (
                 <div className="text-center py-8">
                   <Users className="w-10 h-10 mx-auto mb-3 text-[#666666]" />
@@ -259,7 +259,7 @@ export default function EstheticianPage() {
                   {clients.map((c) => (
                     <div key={c.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#FFF9E6] transition-colors group">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-8 h-8 rounded-full bg-[#E2ECE0] flex items-center justify-center text-sm font-medium text-[#88B078] shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#E2ECE0] flex items-center justify-center text-sm font-medium text-[#4F7A3A] shrink-0">
                           {c.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -279,7 +279,7 @@ export default function EstheticianPage() {
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
-                        <ChevronRight className="w-4 h-4 text-[#999999]" />
+                        <ChevronRight className="w-4 h-4 text-[#6B6B6B]" />
                       </div>
                     </div>
                   ))}
@@ -308,14 +308,14 @@ export default function EstheticianPage() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#FCEAA6] flex items-center justify-center">
-                    <BadgeCheck className="w-5 h-5 text-[#D4A843]" />
+                    <BadgeCheck className="w-5 h-5 text-[#8A6A1F]" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-[#1A1A1A]">
                       {locale === "en" ? "Your Referral Code" : "Tu Código de Referido"}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <code className="text-lg font-bold text-[#88B078]">{clinic.referralCode}</code>
+                      <code className="text-lg font-bold text-[#4F7A3A]">{clinic.referralCode}</code>
                       <button
                         onClick={() => {
                           navigator.clipboard.writeText(clinic.referralCode || "")
@@ -325,7 +325,7 @@ export default function EstheticianPage() {
                         }}
                         className="p-1.5 rounded-lg hover:bg-white transition-colors"
                       >
-                        {copied ? <Check className="w-4 h-4 text-[#88B078]" /> : <Copy className="w-4 h-4 text-[#666666]" />}
+                        {copied ? <Check className="w-4 h-4 text-[#4F7A3A]" /> : <Copy className="w-4 h-4 text-[#666666]" />}
                       </button>
                     </div>
                     <p className="text-xs text-[#666666] mt-0.5">
@@ -363,7 +363,7 @@ export default function EstheticianPage() {
                 <Card className="p-4 hover:-translate-y-0.5 transition-all duration-200 border border-[#E8E8E8]/60 cursor-pointer h-full">
                   <CardContent className="p-0">
                     <div className="w-10 h-10 rounded-xl bg-[#FFF9E6] flex items-center justify-center mb-3">
-                      <tool.icon className="w-5 h-5 text-[#D4A843]" />
+                      <tool.icon className="w-5 h-5 text-[#8A6A1F]" />
                     </div>
                     <p className="text-sm font-semibold text-[#1A1A1A] mb-0.5">{tool.label}</p>
                     <p className="text-xs text-[#666666]">{tool.desc}</p>

@@ -13,7 +13,7 @@ const adminColors = {
   textPrimary: "text-[#1A1A1A]",
   textSecondary: "text-[#666666]",
   textMuted: "text-[#666666]",
-  accent: "text-[#88B078]",
+  accent: "text-[#4F7A3A]",
   accentBg: "bg-[#88B078]",
   accentHover: "hover:bg-[#6F9A5E]",
   success: "bg-[#88B078]",
@@ -47,7 +47,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
           <h1 className="text-xl font-bold text-[#E07070] mb-2">Acceso denegado</h1>
           <p className="text-sm text-[#666666] mb-1">No tienes permisos de administrador.</p>
-          <p className="text-sm text-[#666666]">Tu rol: <code className="bg-[#F8F9FA] px-2 py-0.5 rounded text-[#88B078]">{session.user.role}</code></p>
+          <p className="text-sm text-[#666666]">Tu rol: <code className="bg-[#F8F9FA] px-2 py-0.5 rounded text-[#4F7A3A]">{session.user.role}</code></p>
         </div>
       </div>
     )
@@ -69,7 +69,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             ← Volver al sitio
           </Link>
           <div className="w-7 h-7 rounded-full bg-[#E2ECE0] flex items-center justify-center">
-            <span className="text-xs font-medium text-[#88B078]">
+            <span className="text-xs font-medium text-[#4F7A3A]">
               {(session.user.email || "A")[0].toUpperCase()}
             </span>
           </div>

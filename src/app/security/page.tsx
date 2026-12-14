@@ -260,7 +260,7 @@ export default function SecurityPage() {
             <h2 className="font-serif text-base font-semibold text-[#1A1A1A] mb-3">Índice</h2>
             <nav className="grid sm:grid-cols-2 gap-1">
               {sections.map((s) => (
-                <a key={s.id} href={`#${s.id}`} className="text-sm text-[#666666] hover:text-[#88B078] transition-colors">
+                <a key={s.id} href={`#${s.id}`} className="text-sm text-[#666666] hover:text-[#4F7A3A] transition-colors">
                   {s.title}
                 </a>
               ))}
@@ -272,7 +272,7 @@ export default function SecurityPage() {
           {sections.map((s) => (
             <section key={s.id} id={s.id}>
               <div className="flex items-center gap-2 mb-2">
-                <s.icon className="w-4 h-4 text-[#88B078]" />
+                <s.icon className="w-4 h-4 text-[#4F7A3A]" />
                 <h2 className="font-serif text-lg font-semibold text-[#1A1A1A]">{s.title}</h2>
               </div>
               {s.content}

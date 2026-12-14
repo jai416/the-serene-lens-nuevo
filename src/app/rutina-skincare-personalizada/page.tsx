@@ -77,7 +77,7 @@ export default function RutinaSkincarePersonalizadaPage() {
           </Card>
         </div>
 
-        <p className="text-xs text-[#999999] mt-8">
+        <p className="text-xs text-[#6B6B6B] mt-8">
           Las recomendaciones son cosméticas, no diagnósticos médicos. Consulta a un dermatólogo para problemas específicos.
         </p>
       </article>

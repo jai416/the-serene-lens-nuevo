@@ -41,7 +41,7 @@ export function SatisfactionSurvey() {
   return (
     <div className="bg-white rounded-xl border border-[#E8E8E8] p-6">
       <div className="flex items-center gap-2 mb-3">
-        <MessageSquare className="w-4 h-4 text-[#88B078]" />
+        <MessageSquare className="w-4 h-4 text-[#4F7A3A]" />
         <h3 className="text-sm font-medium text-[#1A1A1A]">¿Cómo fue tu experiencia?</h3>
       </div>
 
@@ -65,7 +65,7 @@ export function SatisfactionSurvey() {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="¿Qué podemos mejorar? (opcional)"
-        className="w-full border border-[#E8E8E8] rounded-xl p-3 text-sm text-[#1A1A1A] placeholder:text-[#999999] mb-4 resize-none focus:outline-none focus:ring-2 focus:ring-[#88B078]"
+        className="w-full border border-[#E8E8E8] rounded-xl p-3 text-sm text-[#1A1A1A] placeholder:text-[#6B6B6B] mb-4 resize-none focus:outline-none focus:ring-2 focus:ring-[#88B078]"
         rows={2}
       />
 

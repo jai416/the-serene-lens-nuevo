@@ -22,5 +22,7 @@ const badgeVariants = cva(
 interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
 export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div role="status" className={cn(badgeVariants({ variant }), className)} {...props} />
+  // Sin role="status": es un live region ruidoso que anuncia cada badge en
+  // pantalla. El significado lo da el texto que lo acompaña.
+  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
 }

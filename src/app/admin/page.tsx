@@ -150,7 +150,7 @@ export default function AdminPage() {
           </div>
           <h1 className="text-xl font-bold text-[#E07070] mb-2">Acceso denegado</h1>
           <p className="text-sm text-[#666666] mb-1">No tienes permisos de administrador.</p>
-          <p className="text-sm text-[#666666]">Tu rol: <code className="bg-[#E8E8E8] px-2 py-0.5 rounded text-[#88B078]">{session.user.role}</code></p>
+          <p className="text-sm text-[#666666]">Tu rol: <code className="bg-[#E8E8E8] px-2 py-0.5 rounded text-[#4F7A3A]">{session.user.role}</code></p>
           <p className="text-sm text-[#666666] mt-1">Email: {session.user.email}</p>
         </div>
       </div>
@@ -168,22 +168,22 @@ export default function AdminPage() {
   ]
 
   const metricCards = [
-    { label: "Nuevos Hoy", value: stats?.newUsersToday ?? "—", icon: UserPlus, color: "text-[#88B078]", sub: usersTrend !== 0 ? `${usersTrend > 0 ? "+" : ""}${usersTrend} vs ayer` : undefined },
-    { label: "Análisis Hoy", value: stats?.analysesToday ?? "—", icon: BarChart3, color: "text-[#88B078]", sub: analysesTrend !== 0 ? `${analysesTrend > 0 ? "+" : ""}${analysesTrend} vs ayer` : undefined },
-    { label: "Nuevos Semana", value: stats?.newUsersThisWeek ?? "—", icon: Calendar, color: "text-[#88B078]", sub: `${stats?.newUsersThisMonth ?? 0} este mes` },
-    { label: "Análisis Mes", value: stats?.analysesThisMonth ?? "—", icon: Activity, color: "text-[#88B078]" },
-    { label: "Tasa Conversión", value: stats?.conversionRate ? `${stats.conversionRate}%` : "0%", icon: TrendingUp, color: "text-[#88B078]" },
-    { label: "Usuarios Premium", value: stats?.paidUsers ?? "—", icon: Sparkles, color: "text-[#88B078]", sub: `${stats?.activeSubscriptions ?? 0} suscripciones activas` },
-    { label: "Pagos Completados", value: stats?.completedPayments ?? "—", icon: CheckCircle2, color: "text-[#88B078]", sub: `${stats?.pendingPayments ?? 0} pendientes` },
-    { label: "Guías Vendidas", value: stats?.guidesSold ?? "—", icon: Download, color: "text-[#88B078]", sub: `${stats?.referralRevenue ? `$${stats.referralRevenue.toFixed(2)} ref.` : ""}` },
-    { label: "Productos", value: stats?.products ?? "—", icon: Package, color: "text-[#88B078]" },
-    { label: "Blog Posts", value: stats?.posts ?? "—", icon: Newspaper, color: "text-[#88B078]" },
-    { label: "Suscripciones Activas", value: stats?.activeSubscriptions ?? "—", icon: ShieldCheck, color: "text-[#88B078]" },
-    { label: "Diario Entradas", value: stats?.diaryEntries ?? "—", icon: BookOpen, color: "text-[#88B078]" },
-    { label: "Comentarios", value: stats?.comments ?? "—", icon: MessageCircle, color: "text-[#88B078]" },
-    { label: "Desafíos", value: stats?.challenges ?? "—", icon: Trophy, color: "text-[#88B078]" },
-    { label: "Prom. Análisis/Usuario", value: stats?.avgAnalysesPerUser ?? "—", icon: Zap, color: "text-[#88B078]" },
-    { label: "Grupos Referidos", value: stats?.referralGroups ?? "—", icon: UsersRound, color: "text-[#88B078]", sub: `${stats?.completedGroups ?? 0} completados` },
+    { label: "Nuevos Hoy", value: stats?.newUsersToday ?? "—", icon: UserPlus, color: "text-[#4F7A3A]", sub: usersTrend !== 0 ? `${usersTrend > 0 ? "+" : ""}${usersTrend} vs ayer` : undefined },
+    { label: "Análisis Hoy", value: stats?.analysesToday ?? "—", icon: BarChart3, color: "text-[#4F7A3A]", sub: analysesTrend !== 0 ? `${analysesTrend > 0 ? "+" : ""}${analysesTrend} vs ayer` : undefined },
+    { label: "Nuevos Semana", value: stats?.newUsersThisWeek ?? "—", icon: Calendar, color: "text-[#4F7A3A]", sub: `${stats?.newUsersThisMonth ?? 0} este mes` },
+    { label: "Análisis Mes", value: stats?.analysesThisMonth ?? "—", icon: Activity, color: "text-[#4F7A3A]" },
+    { label: "Tasa Conversión", value: stats?.conversionRate ? `${stats.conversionRate}%` : "0%", icon: TrendingUp, color: "text-[#4F7A3A]" },
+    { label: "Usuarios Premium", value: stats?.paidUsers ?? "—", icon: Sparkles, color: "text-[#4F7A3A]", sub: `${stats?.activeSubscriptions ?? 0} suscripciones activas` },
+    { label: "Pagos Completados", value: stats?.completedPayments ?? "—", icon: CheckCircle2, color: "text-[#4F7A3A]", sub: `${stats?.pendingPayments ?? 0} pendientes` },
+    { label: "Guías Vendidas", value: stats?.guidesSold ?? "—", icon: Download, color: "text-[#4F7A3A]", sub: `${stats?.referralRevenue ? `$${stats.referralRevenue.toFixed(2)} ref.` : ""}` },
+    { label: "Productos", value: stats?.products ?? "—", icon: Package, color: "text-[#4F7A3A]" },
+    { label: "Blog Posts", value: stats?.posts ?? "—", icon: Newspaper, color: "text-[#4F7A3A]" },
+    { label: "Suscripciones Activas", value: stats?.activeSubscriptions ?? "—", icon: ShieldCheck, color: "text-[#4F7A3A]" },
+    { label: "Diario Entradas", value: stats?.diaryEntries ?? "—", icon: BookOpen, color: "text-[#4F7A3A]" },
+    { label: "Comentarios", value: stats?.comments ?? "—", icon: MessageCircle, color: "text-[#4F7A3A]" },
+    { label: "Desafíos", value: stats?.challenges ?? "—", icon: Trophy, color: "text-[#4F7A3A]" },
+    { label: "Prom. Análisis/Usuario", value: stats?.avgAnalysesPerUser ?? "—", icon: Zap, color: "text-[#4F7A3A]" },
+    { label: "Grupos Referidos", value: stats?.referralGroups ?? "—", icon: UsersRound, color: "text-[#4F7A3A]", sub: `${stats?.completedGroups ?? 0} completados` },
   ]
 
   const adminText = "text-[#1A1A1A]"
@@ -197,14 +197,14 @@ export default function AdminPage() {
       <NewUserToast />
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-3">
-          <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+          <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
             <LayoutDashboard className="w-3 h-3 mr-1.5" />
             Dashboard
           </Badge>
           {stats?.timestamp && (
             <span className="text-[10px] text-[#666666] flex items-center gap-2">
               {new Date(stats.timestamp).toLocaleTimeString("es")}
-              <button onClick={fetchStats} className="hover:text-[#88B078] transition-colors" title="Refrescar ahora">
+              <button onClick={fetchStats} className="hover:text-[#4F7A3A] transition-colors" title="Refrescar ahora">
                 <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
               </button>
             </span>
@@ -224,7 +224,7 @@ export default function AdminPage() {
                 <div className={`w-10 h-10 rounded-xl ${card.color} flex items-center justify-center`}>
                   <card.icon className="w-5 h-5 text-white" />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#666666] group-hover:text-[#88B078] transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-[#666666] group-hover:text-[#4F7A3A] transition-colors" />
               </div>
               <p className="text-2xl font-bold text-[#1A1A1A]">{card.value}</p>
               <p className="text-xs text-[#666666]">{card.label}</p>
@@ -252,10 +252,10 @@ export default function AdminPage() {
       {healthCheck && (
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5 mb-6">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#88B078]" />
+            <Activity className="w-4 h-4 text-[#4F7A3A]" />
             Health Check
             <span className={`ml-2 text-[10px] px-2 py-0.5 rounded-full font-medium ${
-              healthCheck.status === "ok" ? "bg-[#E2ECE0] text-[#88B078]" : "bg-[#FEF2F2] text-[#E07070]"
+              healthCheck.status === "ok" ? "bg-[#E2ECE0] text-[#4F7A3A]" : "bg-[#FEF2F2] text-[#E07070]"
             }`}>
               {healthCheck.status === "ok" ? "OPERATIONAL" : "DEGRADED"}
             </span>
@@ -295,7 +295,7 @@ export default function AdminPage() {
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-[#88B078]" />
+            <DollarSign className="w-4 h-4 text-[#4F7A3A]" />
             Ingresos por Proveedor
           </h2>
           <div className="space-y-3">
@@ -350,7 +350,7 @@ export default function AdminPage() {
             <div className="pt-2 border-t border-[#E8E8E8]">
               <div className="flex justify-between">
                 <span className="text-sm font-medium text-[#1A1A1A]">Total</span>
-                <span className="font-bold text-[#88B078]">${stats?.revenue?.toFixed(2) ?? "0.00"}</span>
+                <span className="font-bold text-[#4F7A3A]">${stats?.revenue?.toFixed(2) ?? "0.00"}</span>
               </div>
             </div>
           </div>
@@ -358,7 +358,7 @@ export default function AdminPage() {
 
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-[#88B078]" />
+            <BarChart3 className="w-4 h-4 text-[#4F7A3A]" />
             Distribución de Planes
           </h2>
           <div className="space-y-3">
@@ -382,7 +382,7 @@ export default function AdminPage() {
 
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <Heart className="w-4 h-4 text-[#88B078]" />
+            <Heart className="w-4 h-4 text-[#4F7A3A]" />
             Tipos de Piel Detectados
           </h2>
           <div className="space-y-3">
@@ -408,7 +408,7 @@ export default function AdminPage() {
       {/* Métricas de Crecimiento */}
       <div className="border border-[#E8E8E8] rounded-xl p-5 mb-6" style={{ backgroundColor: "#FFFFFF" }}>
         <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-[#88B078]" />
+          <TrendingUp className="w-4 h-4 text-[#4F7A3A]" />
           Métricas de Crecimiento
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -430,7 +430,7 @@ export default function AdminPage() {
                 value: `$${weightedMrr.toFixed(2)}`,
                 icon: DollarSign,
                 sub: `${paid} usuarios de pago · $${weightedAvg.toFixed(2)} promedio`,
-                color: "text-[#88B078]",
+                color: "text-[#4F7A3A]",
               },
               {
                 label: "Ingresos último mes",
@@ -456,13 +456,13 @@ export default function AdminPage() {
                   return (
                     <span className="flex items-center gap-0.5">
                       Ayer: {stats.analysesYesterday ?? 0}
-                      <span className={diff >= 0 ? "text-[#88B078]" : "text-[#E07070]"}>
+                      <span className={diff >= 0 ? "text-[#4F7A3A]" : "text-[#E07070]"}>
                         {diff >= 0 ? "↑" : "↓"} {Math.abs(diff)}
                       </span>
                     </span>
                   )
                 })(),
-                color: "text-[#88B078]",
+                color: "text-[#4F7A3A]",
               },
             ].map((m) => (
               <div key={m.label} className="p-3 rounded-lg border border-[#E8E8E8]" style={{ backgroundColor: "#FFFFFF" }}>
@@ -483,14 +483,14 @@ export default function AdminPage() {
       {queueStats && (
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5 mb-6">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <Loader2 className="w-4 h-4 text-[#88B078]" />
+            <Loader2 className="w-4 h-4 text-[#4F7A3A]" />
             Cola de Análisis
           </h2>
           <div className="grid grid-cols-4 gap-3">
             {[
               { label: "Pendientes", value: queueStats.pending, color: "text-[#FCD34D]", bg: "bg-[#FCD34D]/10" },
               { label: "Procesando", value: queueStats.processing, color: "text-[#60A5FA]", bg: "bg-[#60A5FA]/10" },
-              { label: "Completados", value: queueStats.completed, color: "text-[#88B078]", bg: "bg-[#E2ECE0]" },
+              { label: "Completados", value: queueStats.completed, color: "text-[#4F7A3A]", bg: "bg-[#E2ECE0]" },
               { label: "Fallidos", value: queueStats.failed, color: "text-[#E07070]", bg: "bg-[#FEF2F2]" },
             ].map((item) => (
               <div key={item.label} className={`p-3 rounded-lg border border-[#E8E8E8] ${item.bg}`}>
@@ -505,7 +505,7 @@ export default function AdminPage() {
         {/* Quick Links */}
       <div className="bg-white border border-[#E8E8E8] rounded-xl p-6 mb-6">
         <h2 className="text-base font-semibold mb-5 text-[#1A1A1A] flex items-center gap-2">
-          <Eye className="w-4 h-4 text-[#88B078]" />
+          <Eye className="w-4 h-4 text-[#4F7A3A]" />
           Acceso Rápido
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -528,7 +528,7 @@ export default function AdminPage() {
             <Link key={item.href} href={item.href}>
               <div className="flex flex-col items-center gap-2 p-4 rounded-xl border border-[#E8E8E8] hover:border-[#88B078]/40 hover:bg-[#F0F0F0] transition-all group">
                 <div className="w-10 h-10 rounded-lg bg-[#E2ECE0] flex items-center justify-center">
-                  <item.icon className="w-5 h-5 text-[#88B078]" />
+                  <item.icon className="w-5 h-5 text-[#4F7A3A]" />
                 </div>
                 <span className="text-xs font-medium text-[#1A1A1A] text-center leading-tight">{item.label}</span>
               </div>
@@ -541,7 +541,7 @@ export default function AdminPage() {
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <UserPlus className="w-4 h-4 text-[#88B078]" />
+            <UserPlus className="w-4 h-4 text-[#4F7A3A]" />
             Usuarios Recientes
           </h2>
           <div className="space-y-2">
@@ -551,7 +551,7 @@ export default function AdminPage() {
                   <p className="text-sm font-medium text-[#1A1A1A] truncate">{user.name || user.email}</p>
                   <p className="text-xs text-[#666666]">{user.email}</p>
                 </div>
-                <Badge variant={user.plan === "FREE" ? "secondary" : "primary"} className="text-[10px] bg-[#88B078]/20 text-[#88B078] border-0">
+                <Badge variant={user.plan === "FREE" ? "secondary" : "primary"} className="text-[10px] bg-[#88B078]/20 text-[#4F7A3A] border-0">
                   {getPlanLabel(user.plan)}
                 </Badge>
               </div>
@@ -563,7 +563,7 @@ export default function AdminPage() {
 
         <div className="bg-white border border-[#E8E8E8] rounded-xl p-5">
           <h2 className="text-base font-semibold mb-4 text-[#1A1A1A] flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#88B078]" />
+            <Activity className="w-4 h-4 text-[#4F7A3A]" />
             Análisis Recientes
           </h2>
           <div className="space-y-2">
@@ -578,7 +578,7 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#88B078]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A3A]" />
                   <span className="text-xs text-[#666666]">
                     {new Date(analysis.createdAt).toLocaleDateString("es")}
                   </span>

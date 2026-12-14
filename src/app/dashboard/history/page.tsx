@@ -157,7 +157,7 @@ export default function HistoryPage() {
                         )}
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#9BAA93] group-hover:text-[#1A1A1A] transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-[#6B6B6B] group-hover:text-[#1A1A1A] transition-colors" />
                   </CardContent>
                 </Card>
               </Link>

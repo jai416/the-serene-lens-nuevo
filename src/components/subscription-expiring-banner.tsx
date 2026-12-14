@@ -113,7 +113,7 @@ export function SubscriptionExpiringBanner({ locale }: { locale: string }) {
         <button
           onClick={handleDismiss}
           aria-label={locale === "en" ? "Dismiss" : "Descartar"}
-          className="shrink-0 text-[#999999] hover:text-[#666666] transition-colors"
+          className="shrink-0 text-[#6B6B6B] hover:text-[#666666] transition-colors"
         >
           <X className="w-4 h-4" />
         </button>

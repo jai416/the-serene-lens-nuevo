@@ -137,14 +137,14 @@ export default function AdminKnowledgePage() {
           Base de Conocimiento
         </Badge>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#1A1A1A] mt-3">
-          Conocimiento del <span className="text-[#88B078]">Bot</span>
+          Conocimiento del <span className="text-[#4F7A3A]">Bot</span>
         </h1>
         <p className="text-sm text-[#666666] mt-1">Gestiona la información que usa el bot de Telegram para responder</p>
       </div>
 
       {/* Actions */}
       <div className="flex gap-2 mb-6">
-        <Button onClick={handleSync} disabled={syncing} className="bg-[#88B078] text-[#1A1A1A] hover:bg-[#6F9A5E] hover:text-white">
+        <Button onClick={handleSync} disabled={syncing} className="bg-[#88B078] text-[#1A1A1A] hover:bg-[#6F9A5E]">
           <RefreshCw className={`w-4 h-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
           {syncing ? "Sincronizando..." : "Sincronizar con la web"}
         </Button>
@@ -189,7 +189,7 @@ export default function AdminKnowledgePage() {
                 className="w-24 px-4 py-2 rounded-lg text-sm border border-[#E8E8E8] bg-[#F8F9FA] text-[#1A1A1A]"
               />
             </div>
-            <Button onClick={handleCreate} className="bg-[#88B078] text-[#1A1A1A] hover:bg-[#6F9A5E] hover:text-white">
+            <Button onClick={handleCreate} className="bg-[#88B078] text-[#1A1A1A] hover:bg-[#6F9A5E]">
               <Plus className="w-4 h-4 mr-2" />
               Crear entrada
             </Button>
@@ -212,7 +212,7 @@ export default function AdminKnowledgePage() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${entry.enabled ? "bg-[#E2ECE0] text-[#88B078]" : "bg-[#FEF2F2] text-[#E07070]"}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${entry.enabled ? "bg-[#E2ECE0] text-[#4F7A3A]" : "bg-[#FEF2F2] text-[#E07070]"}`}>
                         {entry.enabled ? "Activo" : "Inactivo"}
                       </span>
                       <Badge className="text-[10px] bg-[#F8F9FA] text-[#666666]">

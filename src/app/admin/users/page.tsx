@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
     <div className="overflow-x-hidden">
       <div className="mb-8">
           <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">{t("common.back", locale)}</Link>
-        <Badge className="bg-[#88B078]/20 text-[#88B078] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
+        <Badge className="bg-[#88B078]/20 text-[#4F7A3A] border-0 rounded-full px-3 py-1 text-[10px] font-medium">
           <Users className="w-3 h-3 mr-1.5" />
           Usuarios
         </Badge>

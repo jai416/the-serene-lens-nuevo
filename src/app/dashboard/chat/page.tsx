@@ -135,12 +135,12 @@ export default function SupportChatPage() {
           <CardContent className="p-0">
             <div className="h-[420px] overflow-y-auto p-5 space-y-3 bg-white">
               {loading ? (
-                <p className="text-sm text-[#999999] text-center py-16">Cargando conversación...</p>
+                <p className="text-sm text-[#6B6B6B] text-center py-16">Cargando conversación...</p>
               ) : messages.length === 0 ? (
                 <div className="text-center py-16">
                   <MessagesSquare className="w-10 h-10 text-[#E8E8E8] mx-auto mb-3" />
                   <p className="text-sm text-[#666666] font-medium">Escribe tu primera pregunta</p>
-                  <p className="text-xs text-[#999999] mt-1">
+                  <p className="text-xs text-[#6B6B6B] mt-1">
                     Resolvemos dudas sobre tu análisis, rutina, productos o plan.
                   </p>
                 </div>
@@ -168,7 +168,7 @@ export default function SupportChatPage() {
                 ))
               )}
               {waitingForTeam && !loading && (
-                <p className="text-[11px] text-[#999999] text-center pt-1">
+                <p className="text-[11px] text-[#6B6B6B] text-center pt-1">
                   El equipo está revisando tu mensaje. Te respondemos en breve.
                 </p>
               )}
@@ -194,7 +194,7 @@ export default function SupportChatPage() {
                   <Send className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-[10px] text-[#999999] mt-1.5">Enter para enviar · Shift+Enter para salto de línea</p>
+              <p className="text-[10px] text-[#6B6B6B] mt-1.5">Enter para enviar · Shift+Enter para salto de línea</p>
             </div>
           </CardContent>
         </Card>

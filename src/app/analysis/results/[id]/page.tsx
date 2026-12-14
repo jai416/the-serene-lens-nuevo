@@ -251,7 +251,7 @@ export default function AnalysisResultsPage() {
               <CardContent className="p-0">
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-lg bg-white/60 flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 text-[#88B078]" />
+                    <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-[#1A1A1A] mb-1">
@@ -288,7 +288,7 @@ export default function AnalysisResultsPage() {
                   <p className="text-xs text-[#666666] mb-1">Nivel de confianza</p>
                   <p className="text-sm font-medium capitalize text-[#1A1A1A]">{result.confidence}</p>
                   {result.confidenceReason && (
-                    <p className="text-[10px] text-[#999999] mt-1">{result.confidenceReason}</p>
+                    <p className="text-[10px] text-[#6B6B6B] mt-1">{result.confidenceReason}</p>
                   )}
                 </div>
                 <div className="p-3 rounded-2xl bg-[#F8F9FA]">
@@ -300,9 +300,7 @@ export default function AnalysisResultsPage() {
                   <p className="text-sm font-medium text-[#1A1A1A]">{result.recommendations.length} sugerencias</p>
                 </div>
               </div>
-              <p className="text-[10px] text-[#999999] mt-2">
-                Basado únicamente en observaciones visuales de las fotografías.
-              </p>
+              <p className="text-[10px] text-[#6B6B6B] mt-2">Basado únicamente en observaciones visuales de las fotografías.</p>
             </CardContent>
           </Card>
 
@@ -351,7 +349,9 @@ export default function AnalysisResultsPage() {
                           {obs.badge}
                         </div>
                         {explanation && (
-                          <p className="text-[10px] text-[#999999] mt-2 italic">Por qué: {explanation}</p>
+                          <p className="text-[10px] text-[#6B6B6B] mt-2 italic">
+                            Por qué: {explanation}
+                          </p>
                         )}
                       </div>
                     )
@@ -360,7 +360,7 @@ export default function AnalysisResultsPage() {
                   <p className="text-sm text-[#666666]">No se detectaron observaciones adicionales.</p>
                 )}
               </div>
-              <p className="text-[10px] text-[#999999] mt-3">Basado en observación visual de las fotografías.</p>
+              <p className="text-[10px] text-[#6B6B6B] mt-3">Basado en observación visual de las fotografías.</p>
             </CardContent>
           </Card>
 
@@ -382,9 +382,7 @@ export default function AnalysisResultsPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-[10px] text-[#999999] mt-3">
-                  Basado únicamente en observaciones visuales de las fotografías proporcionadas.
-                </p>
+                <p className="text-[10px] text-[#6B6B6B] mt-3">Basado únicamente en observaciones visuales de las fotografías proporcionadas.</p>
               </CardContent>
             </Card>
           )}
@@ -402,7 +400,7 @@ export default function AnalysisResultsPage() {
                 <ul className="space-y-2">
                   {result.recommendations.map((rec, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-[#666666]">
-                      <CheckCircle2 className="w-4 h-4 text-[#88B078] mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4F7A3A] mt-0.5 shrink-0" />
                       {rec}
                     </li>
                   ))}
@@ -656,14 +654,14 @@ export default function AnalysisResultsPage() {
           <Card className="p-5 border border-[#E8E8E8]/60 bg-gradient-to-br from-[#F8F9FA] to-white">
             <CardContent className="p-0">
               <h3 className="font-semibold text-sm text-[#1A1A1A] mb-4 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#88B078]" />
+                <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
                 ¡Análisis completado! Ahora puedes:
               </h3>
               <div className="grid sm:grid-cols-3 gap-3">
                 <Link href="/dashboard/diary">
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E8E8] hover:border-[#88B078] transition-colors cursor-pointer">
                     <div className="w-8 h-8 rounded-lg bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                      <Droplets className="w-4 h-4 text-[#88B078]" />
+                      <Droplets className="w-4 h-4 text-[#4F7A3A]" />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-[#1A1A1A]">Ver tu rutina</p>
@@ -674,7 +672,7 @@ export default function AnalysisResultsPage() {
                 <Link href={`/analysis/results/${id}?share=1`}>
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E8E8] hover:border-[#88B078] transition-colors cursor-pointer">
                     <div className="w-8 h-8 rounded-lg bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                      <Share2 className="w-4 h-4 text-[#88B078]" />
+                      <Share2 className="w-4 h-4 text-[#4F7A3A]" />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-[#1A1A1A]">Compartir resultado</p>
@@ -685,7 +683,7 @@ export default function AnalysisResultsPage() {
                 <Link href="/dashboard/history">
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E8E8E8] hover:border-[#88B078] transition-colors cursor-pointer">
                     <div className="w-8 h-8 rounded-lg bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                      <History className="w-4 h-4 text-[#88B078]" />
+                      <History className="w-4 h-4 text-[#4F7A3A]" />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-[#1A1A1A]">Ir al historial</p>
@@ -721,7 +719,7 @@ export default function AnalysisResultsPage() {
                         "Rutinas que se adaptan a tus resultados"
                       ].map((f) => (
                         <li key={f} className="text-xs text-[#1A1A1A] flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#88B078] shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A3A] shrink-0" />
                           {f}
                         </li>
                       ))}

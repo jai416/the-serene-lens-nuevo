@@ -122,7 +122,7 @@ export default function ChallengesPage() {
               <Card className="p-5">
                 <CardContent className="p-0 flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-[#E2ECE0] flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-[#88B078]" />
+                    <Sparkles className="w-5 h-5 text-[#4F7A3A]" />
                   </div>
                   <div>
                     <p className="text-xl font-semibold text-[#1A1A1A]">{totalPoints}</p>
@@ -133,7 +133,7 @@ export default function ChallengesPage() {
               <Card className="p-5">
                 <CardContent className="p-0 flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-[#E2ECE0] flex items-center justify-center">
-                    <Check className="w-5 h-5 text-[#88B078]" />
+                    <Check className="w-5 h-5 text-[#4F7A3A]" />
                   </div>
                   <div>
                     <p className="text-xl font-semibold text-[#1A1A1A]">{done.length}/{challenges.length}</p>
@@ -167,7 +167,7 @@ export default function ChallengesPage() {
                                 <Badge className="rounded-full px-2 py-0.5 text-[10px] border-0 bg-[#F8F9FA] text-[#666666]">
                                   {FREQUENCY_LABELS[c.frequency]?.[locale === "en" ? "en" : "es"] || c.frequency}
                                 </Badge>
-                                <Badge className="rounded-full px-2 py-0.5 text-[10px] border-0 bg-[#E2ECE0] text-[#88B078]">
+                                <Badge className="rounded-full px-2 py-0.5 text-[10px] border-0 bg-[#E2ECE0] text-[#4F7A3A]">
                                   {c.points} pts
                                 </Badge>
                               </div>
@@ -193,7 +193,7 @@ export default function ChallengesPage() {
                 {done.length > 0 && (
                   <div className="space-y-3">
                     <h2 className="text-sm font-semibold text-[#1A1A1A] flex items-center gap-2">
-                      <Flame className="w-4 h-4 text-[#88B078]" />
+                      <Flame className="w-4 h-4 text-[#4F7A3A]" />
                       Completados
                     </h2>
                     {done.map((c) => (
@@ -201,12 +201,12 @@ export default function ChallengesPage() {
                         <CardContent className="p-0 flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-8 h-8 rounded-lg bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                              <Check className="w-4 h-4 text-[#88B078]" />
+                              <Check className="w-4 h-4 text-[#4F7A3A]" />
                             </div>
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-[#1A1A1A] truncate">{c.title}</p>
                               {c.completedAt && (
-                                <p className="text-[10px] text-[#999999] flex items-center gap-1">
+                                <p className="text-[10px] text-[#6B6B6B] flex items-center gap-1">
                                   <Calendar className="w-3 h-3" />
                                   {new Date(c.completedAt).toLocaleDateString(
                                     locale === "en" ? "en-US" : "es-ES",
@@ -216,7 +216,7 @@ export default function ChallengesPage() {
                               )}
                             </div>
                           </div>
-                          <Badge className="rounded-full px-2 py-0.5 text-[10px] border-0 bg-[#E2ECE0] text-[#88B078] shrink-0">
+                          <Badge className="rounded-full px-2 py-0.5 text-[10px] border-0 bg-[#E2ECE0] text-[#4F7A3A] shrink-0">
                             {c.points} pts
                           </Badge>
                         </CardContent>

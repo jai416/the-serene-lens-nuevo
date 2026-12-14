@@ -107,7 +107,7 @@ export function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-[#E2ECE0] border border-[#88B078]/30 text-[#88B078] hover:bg-[#88B078] hover:text-white shadow-sm hover:shadow-md transition-all duration-200"
+        className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-[#E2ECE0] border border-[#88B078]/30 text-[#4F7A3A] hover:bg-[#88B078] shadow-sm hover:shadow-md transition-all duration-200"
         aria-label="Notificaciones"
       >
         {unread > 0 ? (
@@ -145,11 +145,11 @@ export function NotificationBell() {
 
           <div className="max-h-[340px] overflow-y-auto">
             {loading && !data ? (
-              <div className="p-6 text-center text-sm text-[#999999]">
+              <div className="p-6 text-center text-sm text-[#6B6B6B]">
                 Cargando...
               </div>
             ) : !Array.isArray(data?.notifications) || data.notifications.length === 0 ? (
-              <div className="p-6 text-center text-sm text-[#999999]">
+              <div className="p-6 text-center text-sm text-[#6B6B6B]">
                 No tienes notificaciones
               </div>
             ) : (
@@ -175,7 +175,7 @@ export function NotificationBell() {
                     <p className="text-xs text-[#666666] mt-0.5 line-clamp-2">
                       {n.message}
                     </p>
-                    <p className="text-[10px] text-[#999999] mt-1">
+                    <p className="text-[10px] text-[#6B6B6B] mt-1">
                       {timeAgo(n.createdAt)}
                     </p>
                   </div>
@@ -184,7 +184,7 @@ export function NotificationBell() {
                       e.stopPropagation()
                       markAsRead(n.id)
                     }}
-                    className="shrink-0 p-1 rounded-lg text-[#999999] hover:text-[#666666] hover:bg-[#E2ECE0] transition-colors"
+                    className="shrink-0 p-1 rounded-lg text-[#6B6B6B] hover:text-[#666666] hover:bg-[#E2ECE0] transition-colors"
                     aria-label="Eliminar"
                   >
                     <X className="w-3.5 h-3.5" />

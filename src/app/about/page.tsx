@@ -76,7 +76,7 @@ export default function AboutPage() {
             Nuestra historia
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold mb-4">
-            Sobre <span className="text-[#88B078]">The Serene Lens</span>
+            Sobre <span className="text-[#4F7A3A]">The Serene Lens</span>
           </h1>
         </div>
 

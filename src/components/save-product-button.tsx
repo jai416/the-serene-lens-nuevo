@@ -46,7 +46,7 @@ export function SaveProductButton({ productId, className = "" }: Props) {
       className={className}
     >
       {saved ? (
-        <BookmarkCheck className="w-4 h-4 mr-1.5 text-[#88B078]" />
+        <BookmarkCheck className="w-4 h-4 mr-1.5 text-[#4F7A3A]" />
       ) : (
         <Bookmark className="w-4 h-4 mr-1.5" />
       )}

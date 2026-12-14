@@ -213,7 +213,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div
           className="prose prose-sm sm:prose-base max-w-none
             prose-headings:font-serif prose-headings:font-semibold
-            prose-a:text-[#88B078] prose-a:no-underline hover:prose-a:underline
+            prose-a:text-[#4F7A3A] prose-a:no-underline hover:prose-a:underline
             prose-img:rounded-2xl prose-img:shadow-sm"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
         />

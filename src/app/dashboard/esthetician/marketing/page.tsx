@@ -75,7 +75,7 @@ export default function MarketingKitPage() {
   if (!isEstheticianPlan(user?.plan)) redirect("/dashboard/profile")
 
   if (loading) {
-    return <div className="text-center py-12"><Loader2 className="w-8 h-8 animate-spin mx-auto text-[#88B078]" /></div>
+    return <div className="text-center py-12"><Loader2 className="w-8 h-8 animate-spin mx-auto text-[#4F7A3A]" /></div>
   }
 
   if (!data?.clinic) {
@@ -121,11 +121,11 @@ export default function MarketingKitPage() {
           <CardContent className="p-0">
             <p className="text-xs text-[#666666] mb-1">{t("esthetician.referralCode", locale)}</p>
             <div className="flex items-center gap-2">
-              <code className="text-lg font-bold text-[#88B078]">{clinic.referralCode}</code>
+              <code className="text-lg font-bold text-[#4F7A3A]">{clinic.referralCode}</code>
               <button onClick={() => copyCode(clinic.referralCode)} className="p-1.5 rounded-lg hover:bg-[#E2ECE0] transition-colors"
                 aria-label={t("esthetician.copyCode", locale)}
               >
-                {copied ? <Check className="w-4 h-4 text-[#88B078]" /> : <Copy className="w-4 h-4 text-[#666666]" />}
+                {copied ? <Check className="w-4 h-4 text-[#4F7A3A]" /> : <Copy className="w-4 h-4 text-[#666666]" />}
               </button>
             </div>
           </CardContent>
@@ -135,7 +135,7 @@ export default function MarketingKitPage() {
             <p className="text-xs text-[#666666] mb-1">{t("esthetician.discountCode", locale)}</p>
             {discountCode ? (
               <div className="flex items-center gap-2">
-                <code className="text-lg font-bold text-[#D4A843]">{discountCode.code}</code>
+                <code className="text-lg font-bold text-[#8A6A1F]">{discountCode.code}</code>
                 <Badge variant="mint" className="text-[10px]">{discountCode.discount}%</Badge>
                 <button onClick={() => copyCode(discountCode.code)} className="p-1.5 rounded-lg hover:bg-[#FFF9E6] transition-colors"
                   aria-label={t("esthetician.copyCode", locale)}
@@ -157,7 +157,7 @@ export default function MarketingKitPage() {
       <Card className="p-5 border border-[#E8E8E8]/60">
         <CardContent className="p-0">
           <h2 className="font-semibold text-sm text-[#1A1A1A] mb-3 flex items-center gap-2">
-            <Share2 className="w-4 h-4 text-[#D4A843]" />
+            <Share2 className="w-4 h-4 text-[#8A6A1F]" />
             {t("esthetician.shareCode", locale)}
           </h2>
           <p className="text-xs text-[#666666] mb-4">
@@ -191,7 +191,7 @@ export default function MarketingKitPage() {
         <Card className="p-5 border border-[#E8E8E8]/60">
           <CardContent className="p-0">
             <div className="w-12 h-12 rounded-xl bg-[#FFF9E6] flex items-center justify-center mb-3">
-              <Image className="w-6 h-6 text-[#D4A843]" />
+              <Image className="w-6 h-6 text-[#8A6A1F]" />
             </div>
             <h2 className="font-semibold text-sm text-[#1A1A1A] mb-1">{t("esthetician.flyerTitle", locale)}</h2>
             <p className="text-xs text-[#666666] mb-4">Imagen promocional para compartir en WhatsApp o redes sociales</p>
@@ -203,9 +203,9 @@ export default function MarketingKitPage() {
                 <p className="font-serif text-sm font-semibold text-[#1A1A1A]">The Serene Lens</p>
                 <p className="text-xs text-[#666666] mb-2">Análisis de piel con IA</p>
                 <div className="bg-[#E2ECE0] rounded-lg px-3 py-2 inline-block">
-                  <code className="text-sm font-bold text-[#88B078]">{clinic.referralCode}</code>
+                  <code className="text-sm font-bold text-[#4F7A3A]">{clinic.referralCode}</code>
                 </div>
-                <p className="text-[10px] text-[#999999] mt-2">Usa este código al registrarte</p>
+                <p className="text-[10px] text-[#6B6B6B] mt-2">Usa este código al registrarte</p>
               </div>
             </div>
             <Button variant="secondary" size="sm" onClick={() => copyCode(clinic.referralCode)} className="w-full">
@@ -219,7 +219,7 @@ export default function MarketingKitPage() {
         <Card className="p-5 border border-[#E8E8E8]/60">
           <CardContent className="p-0">
             <div className="w-12 h-12 rounded-xl bg-[#FFF9E6] flex items-center justify-center mb-3">
-              <QrCode className="w-6 h-6 text-[#D4A843]" />
+              <QrCode className="w-6 h-6 text-[#8A6A1F]" />
             </div>
             <h2 className="font-semibold text-sm text-[#1A1A1A] mb-1">Código QR</h2>
             <p className="text-xs text-[#666666] mb-4">Imprime o comparte este QR para que tus pacientes se registren</p>
@@ -231,7 +231,7 @@ export default function MarketingKitPage() {
         <Card className="p-5 border border-[#E8E8E8]/60">
           <CardContent className="p-0">
             <div className="w-12 h-12 rounded-xl bg-[#FFF9E6] flex items-center justify-center mb-3">
-              <Mail className="w-6 h-6 text-[#D4A843]" />
+              <Mail className="w-6 h-6 text-[#8A6A1F]" />
             </div>
             <h2 className="font-semibold text-sm text-[#1A1A1A] mb-1">{t("esthetician.emailTemplate", locale)}</h2>
             <p className="text-xs text-[#666666] mb-4">Texto listo para enviar a tus clientes</p>
@@ -249,7 +249,7 @@ export default function MarketingKitPage() {
             <a href={`mailto:?subject=${emailSubject}&body=${encodeURIComponent(
               t("esthetician.emailBody", locale).replace("{code}", clinic.referralCode) + (discountCode ? ` (${discountCode.discount}% descuento)` : "") + `\n\nRegístrate aquí: ${typeof window !== "undefined" ? window.location.origin : ""}/register`
             )}`}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-xl bg-[#88B078] text-[#1A1A1A] hover:bg-[#7A9D68] hover:text-white transition-colors gap-1.5">
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-xl bg-[#88B078] text-[#1A1A1A] hover:bg-[#7A9D68] transition-colors gap-1.5">
               <Mail className="w-3.5 h-3.5" />
               Abrir en Email
             </a>
@@ -263,7 +263,7 @@ export default function MarketingKitPage() {
           <CardContent className="p-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#FCEAA6] flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5 text-[#D4A843]" />
+                <CheckCircle2 className="w-5 h-5 text-[#8A6A1F]" />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-[#1A1A1A]">{t("esthetician.discountCode", locale)}</p>

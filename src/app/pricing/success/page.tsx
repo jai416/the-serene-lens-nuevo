@@ -112,7 +112,7 @@ export default function PricingSuccessPage() {
       <div className="min-h-screen flex items-center justify-center px-4 py-16">
         <Card className="max-w-md w-full p-8 text-center">
           <CardContent className="p-0 space-y-6">
-            <Loader2 className="w-12 h-12 text-[#88B078] mx-auto animate-spin" />
+            <Loader2 className="w-12 h-12 text-[#4F7A3A] mx-auto animate-spin" />
             <div>
               <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-2">
                 Verificando tu pago...
@@ -147,7 +147,7 @@ export default function PricingSuccessPage() {
         <CardContent className="p-0 space-y-6">
           <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${isConfirmed ? "bg-[#88B078]/20" : "bg-amber-100"}`}>
             {isConfirmed ? (
-              <CheckCircle2 className="w-8 h-8 text-[#88B078]" />
+              <CheckCircle2 className="w-8 h-8 text-[#4F7A3A]" />
             ) : state === "error" ? (
               <AlertCircle className="w-8 h-8 text-red-500" />
             ) : (
@@ -171,7 +171,7 @@ export default function PricingSuccessPage() {
                 <p className="font-mono text-lg font-bold text-[#1A1A1A] select-all">{giftCode}</p>
                 <button
                   onClick={() => { navigator.clipboard?.writeText(giftCode) }}
-                  className="mt-2 text-xs text-[#88B078] hover:underline"
+                  className="mt-2 text-xs text-[#4F7A3A] hover:underline"
                 >
                   Copiar código
                 </button>
@@ -208,7 +208,7 @@ export default function PricingSuccessPage() {
           </div>
 
           {session && (
-            <p className="text-xs text-[#9BAA93]">
+            <p className="text-xs text-[#6B6B6B]">
               Sesión activa como {session.user.email}
             </p>
           )}

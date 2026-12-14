@@ -65,7 +65,7 @@ function TrendIndicator({ current, previous }: { current: string; previous: stri
   if (currScore === 0 || prevScore === 0) return null
 
   if (currScore < prevScore) {
-    return <span title="Mejoró"><TrendingUp className="w-4 h-4 text-[#88B078]" /></span>
+    return <span title="Mejoró"><TrendingUp className="w-4 h-4 text-[#4F7A3A]" /></span>
   }
   if (currScore > prevScore) {
     return <span title="Empeoró"><TrendingDown className="w-4 h-4 text-[#E8A0A0]" /></span>

@@ -30,13 +30,13 @@ export function GuestResult({ result }: { result: GuestResultData }) {
       <Card className="p-6 border-0 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
         <CardContent className="p-0">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="w-4 h-4 text-[#88B078]" />
+            <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
             <span className="text-xs font-medium text-[#666666] uppercase tracking-wide">Tu análisis está listo</span>
           </div>
 
           {result.skinType && (
             <div className="mb-4">
-              <Badge className="rounded-full px-3 py-1 border-0 bg-[#E2ECE0] text-[#88B078]">
+              <Badge className="rounded-full px-3 py-1 border-0 bg-[#E2ECE0] text-[#4F7A3A]">
                 {result.skinType}
               </Badge>
             </div>
@@ -52,7 +52,7 @@ export function GuestResult({ result }: { result: GuestResultData }) {
               <ul className="space-y-1.5">
                 {observations.map((o, i) => (
                   <li key={i} className="text-sm text-[#666666] flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#88B078] mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A3A] mt-0.5 shrink-0" />
                     {o}
                   </li>
                 ))}
@@ -66,7 +66,7 @@ export function GuestResult({ result }: { result: GuestResultData }) {
               <ul className="space-y-1.5">
                 {recommendations.map((r, i) => (
                   <li key={i} className="text-sm text-[#666666] flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#88B078] mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#4F7A3A] mt-0.5 shrink-0" />
                     {r}
                   </li>
                 ))}
@@ -136,15 +136,15 @@ export function GuestResult({ result }: { result: GuestResultData }) {
 
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#666666]">
             <span className="flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5 text-[#88B078]" />
+              <History className="w-3.5 h-3.5 text-[#4F7A3A]" />
               Historial de análisis
             </span>
             <span className="flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[#88B078]" />
+              <TrendingUp className="w-3.5 h-3.5 text-[#4F7A3A]" />
               Gráfico de evolución
             </span>
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#88B078]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#4F7A3A]" />
               3 análisis al mes
             </span>
           </div>
