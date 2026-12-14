@@ -68,3 +68,18 @@ export function trackSignupFromSource(source: string) {
 export function trackTrialToPaid(provider: string, plan: string, amount: number) {
   trackEvent("trial_to_paid", { provider, plan, amount })
 }
+
+/**
+ * Evento CLAVE de activación: el usuario ha visto su PRIMER análisis.
+ *
+ * `mode` distingue el flujo con cuenta ("account") del flujo de invitado
+ * ("guest", donde el resultado se ve antes de registrarse).
+ *
+ * Con este evento se mide la Tasa de Activación:
+ *   usuarios con >= 1 `analysis_completed` / usuarios registrados.
+ * El cálculo vive en `src/lib/activation-rate.ts` (lógica pura) y el
+ * reporte diario se genera con `scripts/activation-rate.ts`.
+ */
+export function trackAnalysisCompleted(mode: "guest" | "account") {
+  trackEvent("analysis_completed", { mode, source: "web" })
+}

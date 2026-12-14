@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest"
-import { analysisBodySchema, contactSchema, profileSchema, feedbackSchema, clinicSchema, registerSchema, diaryEntrySchema, challengeCompleteSchema, challengeCreateSchema } from "@/lib/validations"
+import {
+  analysisBodySchema,
+  contactSchema,
+  profileSchema,
+  feedbackSchema,
+  clinicSchema,
+  registerSchema,
+  diaryEntrySchema,
+  challengeCompleteSchema,
+  challengeCreateSchema
+} from "@/lib/validations"
 
 describe("analysisBodySchema", () => {
   it("accepts valid input with all fields", () => {
@@ -9,14 +19,14 @@ describe("analysisBodySchema", () => {
       gender: "femenino",
       climate: "tropical",
       routine: "basica",
-      language: "es",
+      language: "es"
     })
     expect(result.success).toBe(true)
   })
 
   it("accepts input with only concerns", () => {
     const result = analysisBodySchema.safeParse({
-      concerns: "arrugas",
+      concerns: "arrugas"
     })
     expect(result.success).toBe(true)
   })
@@ -29,7 +39,7 @@ describe("analysisBodySchema", () => {
   it("rejects extra keys (strict mode)", () => {
     const result = analysisBodySchema.safeParse({
       concerns: "acné",
-      unknownField: "value",
+      unknownField: "value"
     })
     expect(result.success).toBe(false)
   })
@@ -37,7 +47,7 @@ describe("analysisBodySchema", () => {
   it("rejects invalid age value", () => {
     const result = analysisBodySchema.safeParse({
       concerns: "acné",
-      age: "35-44",
+      age: "35-44"
     })
     expect(result.success).toBe(false)
   })
@@ -56,7 +66,7 @@ describe("contactSchema", () => {
       name: "Juan",
       email: "juan@test.com",
       subject: "Consulta",
-      message: "Hola, tengo una pregunta",
+      message: "Hola, tengo una pregunta"
     })
     expect(result.success).toBe(true)
   })
@@ -66,7 +76,7 @@ describe("contactSchema", () => {
       name: "Juan",
       email: "not-an-email",
       subject: "Test",
-      message: "Message",
+      message: "Message"
     })
     expect(result.success).toBe(false)
   })
@@ -76,7 +86,7 @@ describe("contactSchema", () => {
       name: "",
       email: "juan@test.com",
       subject: "Test",
-      message: "Message",
+      message: "Message"
     })
     expect(result.success).toBe(false)
   })
@@ -87,7 +97,7 @@ describe("contactSchema", () => {
       email: "juan@test.com",
       subject: "Test",
       message: "Message",
-      extra: "field",
+      extra: "field"
     })
     expect(result.success).toBe(false)
   })
@@ -111,7 +121,7 @@ describe("feedbackSchema", () => {
       analysisId: "abc123",
       rating: 5,
       comment: "Muy útil",
-      wouldRecommend: true,
+      wouldRecommend: true
     })
     expect(result.success).toBe(true)
   })
@@ -120,7 +130,7 @@ describe("feedbackSchema", () => {
     const result = feedbackSchema.safeParse({
       analysisId: "abc123",
       rating: 10,
-      wouldRecommend: true,
+      wouldRecommend: true
     })
     expect(result.success).toBe(false)
   })
@@ -129,7 +139,7 @@ describe("feedbackSchema", () => {
     const result = feedbackSchema.safeParse({
       analysisId: "abc123",
       rating: 3,
-      wouldRecommend: false,
+      wouldRecommend: false
     })
     expect(result.success).toBe(true)
   })
@@ -137,7 +147,7 @@ describe("feedbackSchema", () => {
   it("rejects missing analysisId", () => {
     const result = feedbackSchema.safeParse({
       rating: 3,
-      wouldRecommend: false,
+      wouldRecommend: false
     })
     expect(result.success).toBe(false)
   })
@@ -149,14 +159,14 @@ describe("clinicSchema", () => {
       name: "Clínica Dermatológica",
       logo: "https://example.com/logo.png",
       address: "Calle 123",
-      phone: "+123456789",
+      phone: "+123456789"
     })
     expect(result.success).toBe(true)
   })
 
   it("accepts clinic with only name", () => {
     const result = clinicSchema.safeParse({
-      name: "Clínica",
+      name: "Clínica"
     })
     expect(result.success).toBe(true)
   })
@@ -169,7 +179,7 @@ describe("clinicSchema", () => {
   it("accepts logo as any string (base64 data URLs included)", () => {
     const result = clinicSchema.safeParse({
       name: "Clínica",
-      logo: "data:image/png;base64,iVBOR",
+      logo: "data:image/png;base64,iVBOR"
     })
     expect(result.success).toBe(true)
   })
@@ -181,15 +191,38 @@ describe("registerSchema", () => {
       email: "test@test.com",
       password: "SecurePass1!",
       name: "Test User",
+      biometricConsent: true
     })
     expect(result.success).toBe(true)
+  })
+
+  it("rejects registration without explicit biometric consent (GDPR)", () => {
+    const result = registerSchema.safeParse({
+      email: "test@test.com",
+      password: "SecurePass1!",
+      name: "Test User"
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path.includes("biometricConsent"))).toBe(true)
+    }
+  })
+
+  it("rejects registration with biometric consent explicitly false", () => {
+    const result = registerSchema.safeParse({
+      email: "test@test.com",
+      password: "SecurePass1!",
+      name: "Test User",
+      biometricConsent: false
+    })
+    expect(result.success).toBe(false)
   })
 
   it("rejects short password", () => {
     const result = registerSchema.safeParse({
       email: "test@test.com",
       password: "123",
-      name: "Test",
+      name: "Test"
     })
     expect(result.success).toBe(false)
   })
@@ -198,7 +231,7 @@ describe("registerSchema", () => {
     const result = registerSchema.safeParse({
       email: "invalid",
       password: "SecurePass1!",
-      name: "Test",
+      name: "Test"
     })
     expect(result.success).toBe(false)
   })
@@ -207,7 +240,7 @@ describe("registerSchema", () => {
     const result = registerSchema.safeParse({
       email: "test@test.com",
       password: "SecurePass1!",
-      name: "",
+      name: ""
     })
     expect(result.success).toBe(false)
   })
@@ -217,7 +250,7 @@ describe("registerSchema", () => {
       email: "test@test.com",
       password: "SecurePass1!",
       name: "Test",
-      role: "ADMIN",
+      role: "ADMIN"
     })
     expect(result.success).toBe(false)
   })
@@ -228,7 +261,7 @@ describe("diaryEntrySchema", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
       feeling: 4,
-      notes: "Mi piel se siente bien hoy",
+      notes: "Mi piel se siente bien hoy"
     })
     expect(result.success).toBe(true)
   })
@@ -236,7 +269,7 @@ describe("diaryEntrySchema", () => {
   it("accepts entry without notes", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
-      feeling: 3,
+      feeling: 3
     })
     expect(result.success).toBe(true)
   })
@@ -244,7 +277,7 @@ describe("diaryEntrySchema", () => {
   it("rejects feeling below 1", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
-      feeling: 0,
+      feeling: 0
     })
     expect(result.success).toBe(false)
   })
@@ -252,7 +285,7 @@ describe("diaryEntrySchema", () => {
   it("rejects feeling above 5", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
-      feeling: 6,
+      feeling: 6
     })
     expect(result.success).toBe(false)
   })
@@ -260,7 +293,7 @@ describe("diaryEntrySchema", () => {
   it("rejects non-integer feeling", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
-      feeling: 3.5,
+      feeling: 3.5
     })
     expect(result.success).toBe(false)
   })
@@ -268,7 +301,7 @@ describe("diaryEntrySchema", () => {
   it("rejects empty date", () => {
     const result = diaryEntrySchema.safeParse({
       date: "",
-      feeling: 3,
+      feeling: 3
     })
     expect(result.success).toBe(false)
   })
@@ -277,7 +310,7 @@ describe("diaryEntrySchema", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
       feeling: 3,
-      notes: "x".repeat(501),
+      notes: "x".repeat(501)
     })
     expect(result.success).toBe(false)
   })
@@ -286,7 +319,7 @@ describe("diaryEntrySchema", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
       feeling: 3,
-      notes: "x".repeat(500),
+      notes: "x".repeat(500)
     })
     expect(result.success).toBe(true)
   })
@@ -295,7 +328,7 @@ describe("diaryEntrySchema", () => {
     const result = diaryEntrySchema.safeParse({
       date: "2026-06-23",
       feeling: 3,
-      extra: "field",
+      extra: "field"
     })
     expect(result.success).toBe(false)
   })
@@ -327,7 +360,7 @@ describe("challengeCreateSchema", () => {
   it("accepts valid challenge data", () => {
     const result = challengeCreateSchema.safeParse({
       title: "New Challenge",
-      description: "Do something great",
+      description: "Do something great"
     })
     expect(result.success).toBe(true)
   })
@@ -335,7 +368,7 @@ describe("challengeCreateSchema", () => {
   it("uses default values for points and frequency", () => {
     const result = challengeCreateSchema.safeParse({
       title: "Test",
-      description: "Test desc",
+      description: "Test desc"
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -351,7 +384,7 @@ describe("challengeCreateSchema", () => {
       description: "Test desc",
       points: 50,
       frequency: "daily",
-      active: false,
+      active: false
     })
     expect(result.success).toBe(true)
     if (result.success) {
@@ -363,7 +396,7 @@ describe("challengeCreateSchema", () => {
   it("rejects empty title", () => {
     const result = challengeCreateSchema.safeParse({
       title: "",
-      description: "Test",
+      description: "Test"
     })
     expect(result.success).toBe(false)
   })
@@ -371,7 +404,7 @@ describe("challengeCreateSchema", () => {
   it("rejects empty description", () => {
     const result = challengeCreateSchema.safeParse({
       title: "Test",
-      description: "",
+      description: ""
     })
     expect(result.success).toBe(false)
   })
@@ -380,7 +413,7 @@ describe("challengeCreateSchema", () => {
     const result = challengeCreateSchema.safeParse({
       title: "Test",
       description: "Test",
-      points: 0,
+      points: 0
     })
     expect(result.success).toBe(false)
   })
@@ -389,7 +422,7 @@ describe("challengeCreateSchema", () => {
     const result = challengeCreateSchema.safeParse({
       title: "Test",
       description: "Test",
-      points: 1001,
+      points: 1001
     })
     expect(result.success).toBe(false)
   })
@@ -398,7 +431,7 @@ describe("challengeCreateSchema", () => {
     const result = challengeCreateSchema.safeParse({
       title: "Test",
       description: "Test",
-      frequency: "yearly",
+      frequency: "yearly"
     })
     expect(result.success).toBe(false)
   })
@@ -408,7 +441,7 @@ describe("challengeCreateSchema", () => {
       const result = challengeCreateSchema.safeParse({
         title: "Test",
         description: "Test",
-        frequency: freq,
+        frequency: freq
       })
       expect(result.success).toBe(true)
     }

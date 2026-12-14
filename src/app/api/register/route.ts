@@ -24,15 +24,17 @@ export async function POST(req: NextRequest) {
       return error(parsed.error.issues.map((i) => i.message).join(", "), 400)
     }
 
-    const { name, email, password, username, estheticianCode } = parsed.data
+    const { name, email, password, username, estheticianCode, biometricConsent } = parsed.data
 
-    const result = await registerUser(email, password, name, username, estheticianCode)
+    const result = await registerUser(email, password, name, username, estheticianCode, biometricConsent)
     if (result.error) {
       return error(result.error, 400)
     }
 
     if (result.user?.id) {
-      createWelcomeNotification(result.user.id, name || username || "").catch((e) => logger.error("Welcome notif failed", { error: e }))
+      createWelcomeNotification(result.user.id, name || username || "").catch((e) =>
+        logger.error("Welcome notif failed", { error: e })
+      )
     }
 
     return ok({ userId: result.user?.id })

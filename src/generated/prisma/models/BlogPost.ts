@@ -45,6 +45,8 @@ export type BlogPostMinAggregateOutputType = {
   image: string | null
   category: string | null
   tags: string | null
+  cluster: string | null
+  clusterRole: string | null
   published: boolean | null
   publishedAt: Date | null
   readTime: number | null
@@ -62,6 +64,8 @@ export type BlogPostMaxAggregateOutputType = {
   image: string | null
   category: string | null
   tags: string | null
+  cluster: string | null
+  clusterRole: string | null
   published: boolean | null
   publishedAt: Date | null
   readTime: number | null
@@ -79,6 +83,8 @@ export type BlogPostCountAggregateOutputType = {
   image: number
   category: number
   tags: number
+  cluster: number
+  clusterRole: number
   published: number
   publishedAt: number
   readTime: number
@@ -108,6 +114,8 @@ export type BlogPostMinAggregateInputType = {
   image?: true
   category?: true
   tags?: true
+  cluster?: true
+  clusterRole?: true
   published?: true
   publishedAt?: true
   readTime?: true
@@ -125,6 +133,8 @@ export type BlogPostMaxAggregateInputType = {
   image?: true
   category?: true
   tags?: true
+  cluster?: true
+  clusterRole?: true
   published?: true
   publishedAt?: true
   readTime?: true
@@ -142,6 +152,8 @@ export type BlogPostCountAggregateInputType = {
   image?: true
   category?: true
   tags?: true
+  cluster?: true
+  clusterRole?: true
   published?: true
   publishedAt?: true
   readTime?: true
@@ -246,6 +258,8 @@ export type BlogPostGroupByOutputType = {
   image: string
   category: string
   tags: string | null
+  cluster: string | null
+  clusterRole: string | null
   published: boolean
   publishedAt: Date | null
   readTime: number | null
@@ -286,6 +300,8 @@ export type BlogPostWhereInput = {
   image?: Prisma.StringFilter<"BlogPost"> | string
   category?: Prisma.StringFilter<"BlogPost"> | string
   tags?: Prisma.StringNullableFilter<"BlogPost"> | string | null
+  cluster?: Prisma.StringNullableFilter<"BlogPost"> | string | null
+  clusterRole?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   published?: Prisma.BoolFilter<"BlogPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   readTime?: Prisma.IntNullableFilter<"BlogPost"> | number | null
@@ -303,6 +319,8 @@ export type BlogPostOrderByWithRelationInput = {
   image?: Prisma.SortOrder
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrderInput | Prisma.SortOrder
+  cluster?: Prisma.SortOrderInput | Prisma.SortOrder
+  clusterRole?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readTime?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -323,6 +341,8 @@ export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
   image?: Prisma.StringFilter<"BlogPost"> | string
   category?: Prisma.StringFilter<"BlogPost"> | string
   tags?: Prisma.StringNullableFilter<"BlogPost"> | string | null
+  cluster?: Prisma.StringNullableFilter<"BlogPost"> | string | null
+  clusterRole?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   published?: Prisma.BoolFilter<"BlogPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   readTime?: Prisma.IntNullableFilter<"BlogPost"> | number | null
@@ -340,6 +360,8 @@ export type BlogPostOrderByWithAggregationInput = {
   image?: Prisma.SortOrder
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrderInput | Prisma.SortOrder
+  cluster?: Prisma.SortOrderInput | Prisma.SortOrder
+  clusterRole?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   readTime?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -365,6 +387,8 @@ export type BlogPostScalarWhereWithAggregatesInput = {
   image?: Prisma.StringWithAggregatesFilter<"BlogPost"> | string
   category?: Prisma.StringWithAggregatesFilter<"BlogPost"> | string
   tags?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
+  cluster?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
+  clusterRole?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   published?: Prisma.BoolWithAggregatesFilter<"BlogPost"> | boolean
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BlogPost"> | Date | string | null
   readTime?: Prisma.IntNullableWithAggregatesFilter<"BlogPost"> | number | null
@@ -382,6 +406,8 @@ export type BlogPostCreateInput = {
   image: string
   category: string
   tags?: string | null
+  cluster?: string | null
+  clusterRole?: string | null
   published?: boolean
   publishedAt?: Date | string | null
   readTime?: number | null
@@ -399,6 +425,8 @@ export type BlogPostUncheckedCreateInput = {
   image: string
   category: string
   tags?: string | null
+  cluster?: string | null
+  clusterRole?: string | null
   published?: boolean
   publishedAt?: Date | string | null
   readTime?: number | null
@@ -416,6 +444,8 @@ export type BlogPostUpdateInput = {
   image?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cluster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clusterRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -433,6 +463,8 @@ export type BlogPostUncheckedUpdateInput = {
   image?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cluster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clusterRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -450,6 +482,8 @@ export type BlogPostCreateManyInput = {
   image: string
   category: string
   tags?: string | null
+  cluster?: string | null
+  clusterRole?: string | null
   published?: boolean
   publishedAt?: Date | string | null
   readTime?: number | null
@@ -467,6 +501,8 @@ export type BlogPostUpdateManyMutationInput = {
   image?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cluster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clusterRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -484,6 +520,8 @@ export type BlogPostUncheckedUpdateManyInput = {
   image?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cluster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clusterRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   readTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -501,6 +539,8 @@ export type BlogPostCountOrderByAggregateInput = {
   image?: Prisma.SortOrder
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  cluster?: Prisma.SortOrder
+  clusterRole?: Prisma.SortOrder
   published?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   readTime?: Prisma.SortOrder
@@ -523,6 +563,8 @@ export type BlogPostMaxOrderByAggregateInput = {
   image?: Prisma.SortOrder
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  cluster?: Prisma.SortOrder
+  clusterRole?: Prisma.SortOrder
   published?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   readTime?: Prisma.SortOrder
@@ -540,6 +582,8 @@ export type BlogPostMinOrderByAggregateInput = {
   image?: Prisma.SortOrder
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  cluster?: Prisma.SortOrder
+  clusterRole?: Prisma.SortOrder
   published?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   readTime?: Prisma.SortOrder
@@ -564,6 +608,8 @@ export type BlogPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   image?: boolean
   category?: boolean
   tags?: boolean
+  cluster?: boolean
+  clusterRole?: boolean
   published?: boolean
   publishedAt?: boolean
   readTime?: boolean
@@ -581,6 +627,8 @@ export type BlogPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   image?: boolean
   category?: boolean
   tags?: boolean
+  cluster?: boolean
+  clusterRole?: boolean
   published?: boolean
   publishedAt?: boolean
   readTime?: boolean
@@ -598,6 +646,8 @@ export type BlogPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   image?: boolean
   category?: boolean
   tags?: boolean
+  cluster?: boolean
+  clusterRole?: boolean
   published?: boolean
   publishedAt?: boolean
   readTime?: boolean
@@ -615,6 +665,8 @@ export type BlogPostSelectScalar = {
   image?: boolean
   category?: boolean
   tags?: boolean
+  cluster?: boolean
+  clusterRole?: boolean
   published?: boolean
   publishedAt?: boolean
   readTime?: boolean
@@ -623,7 +675,7 @@ export type BlogPostSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "excerpt" | "content" | "image" | "category" | "tags" | "published" | "publishedAt" | "readTime" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["blogPost"]>
+export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "excerpt" | "content" | "image" | "category" | "tags" | "cluster" | "clusterRole" | "published" | "publishedAt" | "readTime" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["blogPost"]>
 
 export type $BlogPostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BlogPost"
@@ -637,6 +689,8 @@ export type $BlogPostPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     image: string
     category: string
     tags: string | null
+    cluster: string | null
+    clusterRole: string | null
     published: boolean
     publishedAt: Date | null
     readTime: number | null
@@ -1074,6 +1128,8 @@ export interface BlogPostFieldRefs {
   readonly image: Prisma.FieldRef<"BlogPost", 'String'>
   readonly category: Prisma.FieldRef<"BlogPost", 'String'>
   readonly tags: Prisma.FieldRef<"BlogPost", 'String'>
+  readonly cluster: Prisma.FieldRef<"BlogPost", 'String'>
+  readonly clusterRole: Prisma.FieldRef<"BlogPost", 'String'>
   readonly published: Prisma.FieldRef<"BlogPost", 'Boolean'>
   readonly publishedAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
   readonly readTime: Prisma.FieldRef<"BlogPost", 'Int'>
