@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       if (!serviceIdentity.scopes.includes("analyze:write")) return error("Permisos insuficientes", 403)
       const user = await db.user.findUnique({
         where: { id: serviceIdentity.userId },
-        select: { id: true, plan: true, role: true },
+        select: { id: true, plan: true, role: true }
       })
       if (!user) return unauthorized() // cascada FK: no esperado
       userId = user.id
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       if (!validateCsrf(req)) return error("CSRF token inválido", 403)
       const user = await db.user.findUnique({
         where: { id: session.user.id },
-        select: { id: true, plan: true, role: true },
+        select: { id: true, plan: true, role: true }
       })
       if (!user) return unauthorized()
       userId = user.id
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
 
       const user = await db.user.findFirst({
         where: { telegramId: String(telegramId) },
-        select: { id: true, plan: true, role: true },
+        select: { id: true, plan: true, role: true }
       })
       if (!user) return error("Usuario de Telegram no encontrado", 404)
       userId = user.id
@@ -139,6 +139,19 @@ export async function POST(req: NextRequest) {
       return error("Debes aceptar el consentimiento de tratamiento de fotos por IA para analizar", 400)
     }
 
+    // GDPR — constancia del consentimiento: si el usuario no lo registró en el
+    // alta (p. ej. se registró con Google), se guarda la fecha la primera vez
+    // que acepta antes de analizar. No bloquea: el paso "Consentimiento" ya es
+    // obligatorio para poder analizar.
+    try {
+      await db.user.updateMany({
+        where: { id: userId, biometricConsentAt: null },
+        data: { biometricConsentAt: new Date() }
+      })
+    } catch (e) {
+      logger.warn("Could not stamp biometric consent", { userId, errorType: e instanceof Error ? e.name : "unknown" })
+    }
+
     const body: Record<string, string> = {}
     for (const key of ["concerns", "age", "gender", "climate", "routine", "language", "clientId"]) {
       const val = formData.get(key)
@@ -159,7 +172,8 @@ export async function POST(req: NextRequest) {
     // ── clientId: validación de PROPIETARIO (jamás un id de otra esteticista) ──
     if (body.clientId) {
       const client = await db.client.findUnique({ where: { id: body.clientId }, select: { estheticianId: true } })
-      if (!client || client.estheticianId !== userId) return error("La clienta indicada no pertenece a este usuario", 400)
+      if (!client || client.estheticianId !== userId)
+        return error("La clienta indicada no pertenece a este usuario", 400)
     }
 
     // 3. LÍMITE DIARIO DE3 (no ESTHETICIAN): SkinAnalysis de hoy + trabajos
@@ -171,8 +185,8 @@ export async function POST(req: NextRequest) {
       const [todayCount, activeJobs] = await Promise.all([
         db.skinAnalysis.count({ where: { userId, createdAt: { gte: todayStart } } }),
         db.analysisJob.count({
-          where: { userId, status: { in: ["PENDING", "PROCESSING"] }, createdAt: { gte: todayStart } },
-        }),
+          where: { userId, status: { in: ["PENDING", "PROCESSING"] }, createdAt: { gte: todayStart } }
+        })
       ])
 
       if (todayCount + activeJobs >= 3) {
@@ -198,11 +212,11 @@ export async function POST(req: NextRequest) {
       // UI; sin sistema nuevo, igual que la clave de idempotencia)
       consentVersion: "2026-12",
       // auditoría ligera (sin sistema nuevo): solo metadatos de la clave, NUNCA el header ni el secreto
-      ...(serviceIdentity ? { serviceKeyId: serviceIdentity.keyId, serviceKeyPrefix: serviceIdentity.keyPrefix } : {}),
+      ...(serviceIdentity ? { serviceKeyId: serviceIdentity.keyId, serviceKeyPrefix: serviceIdentity.keyPrefix } : {})
     })
     const job = await analysisQueue.add(userId, photos, body, {
       idempotencyKey: rawKey,
-      clientId: body.clientId || null,
+      clientId: body.clientId || null
     })
     logger.info("Analysis job accepted", { jobId: job.jobId, position: job.position, deduped: job.deduped })
 
@@ -213,7 +227,7 @@ export async function POST(req: NextRequest) {
         message: "Tu análisis está en proceso. No necesitas reintentar: esta página lo recuperará automáticamente.",
         jobId: job.jobId,
         position: job.position,
-        deduped: job.deduped,
+        deduped: job.deduped
       },
       { status: 202 }
     )
@@ -229,7 +243,7 @@ export async function POST(req: NextRequest) {
         COMPRESSION: 400,
         AI_ERROR: 502,
         DB_ERROR: 500,
-        UNKNOWN: 500,
+        UNKNOWN: 500
       }
       const status = statusMap[e.code] || 500
       logger.error("Analysis failed", { duration, code: e.code, message: e.message })
@@ -238,7 +252,10 @@ export async function POST(req: NextRequest) {
     logger.error("Analysis failed", { duration, error: e })
     const msg = e instanceof Error ? e.message : String(e)
     if (msg.includes("ETIMEDOUT") || msg.includes("fetch failed") || msg.includes("timeout")) {
-      return error("El servicio de análisis IA está temporalmente no disponible. Intenta de nuevo en unos minutos.", 503)
+      return error(
+        "El servicio de análisis IA está temporalmente no disponible. Intenta de nuevo en unos minutos.",
+        503
+      )
     }
     return error("Error al analizar las imágenes. Intenta de nuevo.", 500)
   }

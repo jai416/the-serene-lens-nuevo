@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next"
 import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
+import { BLOG_CLUSTERS } from "@/lib/blog-clusters"
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || ""
 
@@ -55,6 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/analysis`, changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${BASE_URL}/products`, changeFrequency: "weekly" as const, priority: 0.8 },
     { url: `${BASE_URL}/blog`, changeFrequency: "daily" as const, priority: 0.7 },
+    { url: `${BASE_URL}/blog/topic`, changeFrequency: "weekly" as const, priority: 0.6 },
     { url: `${BASE_URL}/community`, changeFrequency: "daily" as const, priority: 0.6 },
     { url: `${BASE_URL}/contact`, changeFrequency: "yearly" as const, priority: 0.4 },
     { url: `${BASE_URL}/payment-policy`, changeFrequency: "yearly" as const, priority: 0.3 },
@@ -88,6 +90,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6
     }))
 
+    // Hubs SEO por cluster ("cómo quitar manchas", "rutina para piel grasa"…):
+    // cada hub es una página que agrupa los artículos de un tema y enlaza al
+    // resto, reforzando la autoridad interna del cluster.
+    const clusterUrls: MetadataRoute.Sitemap = BLOG_CLUSTERS.map((c) => ({
+      url: `${BASE_URL}/blog/topic/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6
+    }))
+
     const productUrls = products.map((p) => ({
       url: `${BASE_URL}/products/${p.slug}`,
       lastModified: p.updatedAt,
@@ -110,7 +121,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     ]
 
-    return [...staticPages, ...blogUrls, ...productUrls, ...guideUrls]
+    return [...staticPages, ...blogUrls, ...clusterUrls, ...productUrls, ...guideUrls]
   } catch (e) {
     // NO se traga el error en silencio: si la BD no está disponible el sitemap
     // se degrada a las páginas estáticas, pero queda registrado en el log para

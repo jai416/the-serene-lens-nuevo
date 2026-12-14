@@ -27,7 +27,10 @@ async function hashPassword(password: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const salt = crypto.randomBytes(16).toString("hex")
     crypto.scrypt(password, salt, 64, (err, derivedKey) => {
-      if (err) { reject(err); return }
+      if (err) {
+        reject(err)
+        return
+      }
       resolve(`${salt}:${derivedKey.toString("hex")}`)
     })
   })
@@ -38,13 +41,23 @@ async function verifyPassword(password: string, hash: string): Promise<boolean> 
   return new Promise((resolve, reject) => {
     const [salt, key] = hash.split(":")
     crypto.scrypt(password, salt, 64, (err, derivedKey) => {
-      if (err) { reject(err); return }
+      if (err) {
+        reject(err)
+        return
+      }
       resolve(derivedKey.toString("hex") === key)
     })
   })
 }
 
-export async function registerUser(email: string, password: string, name?: string, username?: string, estheticianCode?: string) {
+export async function registerUser(
+  email: string,
+  password: string,
+  name?: string,
+  username?: string,
+  estheticianCode?: string,
+  biometricConsent?: boolean
+) {
   const existing = await db.user.findUnique({ where: { email } })
   if (existing) return { error: "Ya existe una cuenta con este email" }
 
@@ -76,15 +89,23 @@ export async function registerUser(email: string, password: string, name?: strin
       plan: isAdmin ? "PRO_PLUS" : "PREMIUM",
       analysisLimit: 0,
       trialEndsAt: isAdmin ? undefined : new Date(Date.now() + 7 * 86400000),
-      referredByEstheticianId: referredByClinicId,
-    },
+      // GDPR: se guarda la fecha del consentimiento explícito para el
+      // tratamiento de datos biométricos (fotos del rostro). Sin ella el
+      // usuario no puede分析与 la piel.
+      biometricConsentAt: biometricConsent ? new Date() : null,
+      referredByEstheticianId: referredByClinicId
+    }
   })
 
   if (!isAdmin && user) {
     try {
       const { createWelcomeNotification } = await import("@/lib/notifications")
-      createWelcomeNotification(user.id, name || "Usuario").catch((e) => logger.error("Welcome notification failed", { error: e }))
-    } catch (e) { logger.error("Welcome notification import failed", { error: e }) }
+      createWelcomeNotification(user.id, name || "Usuario").catch((e) =>
+        logger.error("Welcome notification failed", { error: e })
+      )
+    } catch (e) {
+      logger.error("Welcome notification import failed", { error: e })
+    }
   }
 
   return { user: { id: user.id, email: user.email, name: user.name } }
@@ -101,27 +122,28 @@ export const authOptions: NextAuthOptions = {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
+        secure: process.env.NODE_ENV === "production"
+      }
+    }
   },
   pages: {
     signIn: "/login",
-    error: "/login",
+    error: "/login"
   },
   providers: [
     CredentialsProvider({
       name: "credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+        password: { label: "Password", type: "password" }
       },
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null
 
-        const ip = typeof req?.headers?.["x-forwarded-for"] === "string"
-          ? req.headers["x-forwarded-for"].split(",")[0].trim()
-          : "unknown"
+        const ip =
+          typeof req?.headers?.["x-forwarded-for"] === "string"
+            ? req.headers["x-forwarded-for"].split(",")[0].trim()
+            : "unknown"
 
         const { allowed: ipAllowed } = await checkRateLimit(`login:ip:${ip}`, 10, 60000)
         if (!ipAllowed) return null
@@ -131,7 +153,7 @@ export const authOptions: NextAuthOptions = {
         if (!emailAllowed) return null
 
         const user = await db.user.findUnique({
-          where: { email: credentials.email },
+          where: { email: credentials.email }
         })
 
         if (!user || !user.password) return null
@@ -150,26 +172,26 @@ export const authOptions: NextAuthOptions = {
           plan: user.plan,
           username: user.username,
           latitude: user.latitude,
-          longitude: user.longitude,
+          longitude: user.longitude
         }
-      },
+      }
     }),
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
           GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          }),
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET
+          })
         ]
       : []),
     ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
       ? [
           GitHubProvider({
             clientId: process.env.GITHUB_CLIENT_ID,
-            clientSecret: process.env.GITHUB_CLIENT_SECRET,
-          }),
+            clientSecret: process.env.GITHUB_CLIENT_SECRET
+          })
         ]
-      : []),
+      : [])
   ],
   callbacks: {
     async signIn({ user, account }) {
@@ -177,7 +199,7 @@ export const authOptions: NextAuthOptions = {
 
       const existingUser = await db.user.findUnique({
         where: { email: user.email! },
-        include: { accounts: true },
+        include: { accounts: true }
       })
 
       if (!existingUser) {
@@ -185,36 +207,40 @@ export const authOptions: NextAuthOptions = {
       }
 
       if (!existingUser.trialEndsAt && !existingUser.email.endsWith("@theserene.app")) {
-        await db.user.update({
-          where: { id: existingUser.id },
-          data: {
-            plan: "PREMIUM",
-            analysisLimit: 0,
-            trialEndsAt: new Date(Date.now() + 7 * 86400000),
-          },
-        }).catch((e) => logger.error("Trial setup failed", { error: e }))
+        await db.user
+          .update({
+            where: { id: existingUser.id },
+            data: {
+              plan: "PREMIUM",
+              analysisLimit: 0,
+              trialEndsAt: new Date(Date.now() + 7 * 86400000)
+            }
+          })
+          .catch((e) => logger.error("Trial setup failed", { error: e }))
       }
 
       // Auto-generate username for Google/GitHub users if not set
       if (!existingUser.username && user.email) {
-        let username = user.email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").toLowerCase().slice(0, 20)
+        let username = user.email
+          .split("@")[0]
+          .replace(/[^a-zA-Z0-9_]/g, "")
+          .toLowerCase()
+          .slice(0, 20)
         const existingUsername = await db.user.findFirst({ where: { username } })
         if (existingUsername) username += Math.floor(100 + Math.random() * 900)
-        await db.user.update({ where: { id: existingUser.id }, data: { username } }).catch((e) => logger.error("Username gen failed", { error: e }))
+        await db.user
+          .update({ where: { id: existingUser.id }, data: { username } })
+          .catch((e) => logger.error("Username gen failed", { error: e }))
       }
 
-      const hasLinkedAccount = existingUser.accounts.some(
-        (a) => a.provider === account.provider
-      )
+      const hasLinkedAccount = existingUser.accounts.some((a) => a.provider === account.provider)
 
       if (hasLinkedAccount) return true
 
       const hasPassword = !!existingUser.password
 
       if (hasPassword) {
-        const alreadyLinkedToOther = existingUser.accounts.some(
-          (a) => a.provider !== account.provider
-        )
+        const alreadyLinkedToOther = existingUser.accounts.some((a) => a.provider !== account.provider)
         if (alreadyLinkedToOther) return true
 
         await db.account.create({
@@ -229,8 +255,8 @@ export const authOptions: NextAuthOptions = {
             token_type: account.token_type,
             scope: account.scope,
             id_token: account.id_token,
-            session_state: account.session_state,
-          },
+            session_state: account.session_state
+          }
         })
 
         user.id = existingUser.id
@@ -252,7 +278,15 @@ export const authOptions: NextAuthOptions = {
         try {
           const dbUser = await db.user.findUnique({
             where: { id: token.sub },
-            select: { name: true, plan: true, role: true, username: true, latitude: true, longitude: true, trialEndsAt: true },
+            select: {
+              name: true,
+              plan: true,
+              role: true,
+              username: true,
+              latitude: true,
+              longitude: true,
+              trialEndsAt: true
+            }
           })
           if (dbUser) {
             token.name = dbUser.name
@@ -264,7 +298,9 @@ export const authOptions: NextAuthOptions = {
             token.longitude = dbUser.longitude
             token.trialEndsAt = dbUser.trialEndsAt?.toISOString() ?? null
           }
-        } catch (e) { logger.error("JWT token DB lookup failed", { error: e }) }
+        } catch (e) {
+          logger.error("JWT token DB lookup failed", { error: e })
+        }
       }
       return token
     },
@@ -280,6 +316,6 @@ export const authOptions: NextAuthOptions = {
         setSentryUser({ id: token.sub!, email: session.user.email!, role: token.role as string })
       }
       return session
-    },
-  },
+    }
+  }
 }

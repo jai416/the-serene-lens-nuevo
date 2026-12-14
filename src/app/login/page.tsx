@@ -22,14 +22,14 @@ const errorMessages: Record<string, string> = {
   OAuthSignin: "Error al iniciar sesión con el proveedor",
   OAuthCallback: "Error al iniciar sesión con el proveedor",
   AccessDenied: "No tienes permisos para acceder a esta página",
-  default: "Error de autenticación" }
+  default: "Error de autenticación"
+}
 
 function LoginForm() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const rawCallback = searchParams.get("callbackUrl") || "/dashboard"
-  const callbackUrl =
-    rawCallback.startsWith("/") && !rawCallback.startsWith("//") ? rawCallback : "/dashboard"
+  const callbackUrl = rawCallback.startsWith("/") && !rawCallback.startsWith("//") ? rawCallback : "/dashboard"
   const errorParam = searchParams.get("error")
 
   const [isRegister, setIsRegister] = useState(searchParams.get("mode") === "register")
@@ -42,8 +42,13 @@ function LoginForm() {
     name: "",
     // El QR de referido y el kit de marketing enlazan a /register?ref=CODIGO:
     // se prellena para no perder la atribución del referido
-    estheticianCode: searchParams.get("ref") || "",
+    estheticianCode: searchParams.get("ref") || ""
   })
+
+  // GDPR: consentimiento explícito para el tratamiento de datos biométricos
+  // (fotos del rostro). Sin marcarlo, el registro se rechaza (validación
+  // también en el servidor, no sólo en el cliente).
+  const [biometricConsent, setBiometricConsent] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -61,14 +66,20 @@ function LoginForm() {
           const fromSource = searchParams.get("from")
           if (fromSource) trackSignupFromSource(fromSource)
         } catch {}
-        const payload: Record<string, string> = { email: form.email, password: form.password }
+        const payload: Record<string, string | boolean> = {
+          email: form.email,
+          password: form.password,
+          // GDPR: consentimiento explícito para analizar la piel.
+          biometricConsent
+        }
         if (form.name) payload.name = form.name
         if (form.estheticianCode) payload.estheticianCode = form.estheticianCode.trim()
 
         const res = await apiFetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload) })
+          body: JSON.stringify(payload)
+        })
         const data = await res.json()
         if (!res.ok) {
           setError(data.error?.message || data.error || "Error al registrarse")
@@ -77,7 +88,8 @@ function LoginForm() {
         const signInResult = await signIn("credentials", {
           email: form.email,
           password: form.password,
-          redirect: false })
+          redirect: false
+        })
         if (signInResult?.error) {
           toast.success("Cuenta creada. Inicia sesión con tus credenciales.")
           setIsRegister(false)
@@ -91,7 +103,8 @@ function LoginForm() {
       const result = await signIn("credentials", {
         email: form.email,
         password: form.password,
-        redirect: false })
+        redirect: false
+      })
 
       if (result?.error) {
         setError(errorMessages[result.error] || "Email o contraseña incorrectos")
@@ -118,7 +131,13 @@ function LoginForm() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-2xl bg-[#88B078] flex items-center justify-center mx-auto mb-4 overflow-hidden">
-            <Image src="/logo.webp" alt="The Serene Lens" width={56} height={56} className="w-full h-full object-cover" />
+            <Image
+              src="/logo.webp"
+              alt="The Serene Lens"
+              width={56}
+              height={56}
+              className="w-full h-full object-cover"
+            />
           </div>
           <Badge variant="mint" className="mb-4 rounded-full px-4 py-1.5 border-0">
             {isRegister ? <UserPlus className="w-3.5 h-3.5 mr-2" /> : <LogIn className="w-3.5 h-3.5 mr-2" />}
@@ -138,7 +157,11 @@ function LoginForm() {
         <Card>
           <CardContent className="p-8">
             {error && (
-              <div id="login-error" role="alert" className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3 mb-4 text-sm text-[#E07070]">
+              <div
+                id="login-error"
+                role="alert"
+                className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3 mb-4 text-sm text-[#E07070]"
+              >
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 {error}
               </div>
@@ -151,7 +174,10 @@ function LoginForm() {
                     Nombre
                   </label>
                   <div className="relative">
-                    <UserPlus aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]" />
+                    <UserPlus
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]"
+                    />
                     <input
                       id="name"
                       name="name"
@@ -171,21 +197,24 @@ function LoginForm() {
                 <label htmlFor="email" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
                   Email
                 </label>
-                  <div className="relative">
-                    <Mail aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]" />
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete={isRegister ? "email" : "username"}
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#9BAA93] text-[#1A1A1A]"
-                      placeholder="tu@email.com"
-                      aria-label="Email"
-                      aria-describedby={error ? "login-error" : undefined}
-                      required
-                    />
+                <div className="relative">
+                  <Mail
+                    aria-hidden="true"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]"
+                  />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete={isRegister ? "email" : "username"}
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#9BAA93] text-[#1A1A1A]"
+                    placeholder="tu@email.com"
+                    aria-label="Email"
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
                 </div>
               </div>
 
@@ -193,21 +222,24 @@ function LoginForm() {
                 <label htmlFor="password" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
                   Contraseña
                 </label>
-                  <div className="relative">
-                    <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]" />
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete={isRegister ? "new-password" : "current-password"}
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#9BAA93] text-[#1A1A1A]"
-                      placeholder="••••••••"
-                      aria-label="Contraseña"
-                      aria-describedby={error ? "login-error" : undefined}
-                      required
-                    />
+                <div className="relative">
+                  <Lock
+                    aria-hidden="true"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]"
+                  />
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={isRegister ? "new-password" : "current-password"}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#9BAA93] text-[#1A1A1A]"
+                    placeholder="••••••••"
+                    aria-label="Contraseña"
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
@@ -225,7 +257,10 @@ function LoginForm() {
                     Código de Esteticista <span className="text-[#999999]">(opcional)</span>
                   </label>
                   <div className="relative">
-                    <UserPlus aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]" />
+                    <UserPlus
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9BAA93]"
+                    />
                     <input
                       id="estheticianCode"
                       name="estheticianCode"
@@ -241,6 +276,32 @@ function LoginForm() {
                     Si un esteticista te dio un código, ingrésalo para vincular tu cuenta
                   </p>
                 </div>
+              )}
+
+              {isRegister && (
+                <label
+                  htmlFor="biometricConsent"
+                  className="flex items-start gap-3 rounded-xl border border-[#E8E8E8] bg-white p-3 cursor-pointer"
+                >
+                  <input
+                    id="biometricConsent"
+                    name="biometricConsent"
+                    type="checkbox"
+                    checked={biometricConsent}
+                    onChange={(e) => setBiometricConsent(e.target.checked)}
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#88B078]"
+                    aria-describedby="biometricConsent-text"
+                  />
+                  <span id="biometricConsent-text" className="text-xs leading-relaxed text-[#666666]">
+                    Acepto el tratamiento de mis fotos de rostro (datos biométricos) para el análisis de piel, como base
+                    legal de consentimiento explícito. Puedes consultar la{" "}
+                    <Link href="/privacy" className="underline hover:text-[#1A1A1A]">
+                      Política de Privacidad
+                    </Link>{" "}
+                    y retirar tu consentimiento en cualquier momento.
+                  </span>
+                </label>
               )}
 
               <Button type="submit" variant="primary" className="w-full py-5 h-auto text-base" disabled={loading}>
@@ -259,7 +320,10 @@ function LoginForm() {
 
               {!isRegister && (
                 <div className="text-center">
-                  <Link href="/forgot-password" className="text-xs text-[#666666] hover:text-[#1A1A1A] transition-colors">
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-[#666666] hover:text-[#1A1A1A] transition-colors"
+                  >
                     ¿Olvidaste tu contraseña?
                   </Link>
                 </div>
@@ -296,7 +360,10 @@ function LoginForm() {
         </Card>
 
         <div className="text-center mt-6">
-          <Link href="/" className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5">
+          <Link
+            href="/"
+            className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5"
+          >
             <ArrowLeft className="w-3.5 h-3.5" />
             Volver al inicio
           </Link>

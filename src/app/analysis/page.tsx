@@ -6,8 +6,21 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
-  Scan, Camera, Loader2, AlertCircle, CheckCircle2, Shield, User, ArrowLeft, ArrowRight,
-  Droplets, ClipboardList, Trash2, Sparkles, Check } from "lucide-react"
+  Scan,
+  Camera,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Shield,
+  User,
+  ArrowLeft,
+  ArrowRight,
+  Droplets,
+  ClipboardList,
+  Trash2,
+  Sparkles,
+  Check
+} from "lucide-react"
 import WebcamCapture from "@/components/webcam-capture"
 import { GuestResult } from "@/components/guest-result"
 import Image from "next/image"
@@ -16,7 +29,13 @@ import { compressImage } from "@/lib/image-compression"
 import { validatePhoto } from "@/lib/photo-quality"
 import { getPhotoSteps } from "@/lib/photo-steps"
 import { apiFetch } from "@/lib/csrf-client"
-import { trackAnalysisStarted, trackAnalysisPhotoUploaded, trackAnalysisAbandoned, trackGuestAnalysisDone } from "@/lib/tracking"
+import {
+  trackAnalysisStarted,
+  trackAnalysisPhotoUploaded,
+  trackAnalysisAbandoned,
+  trackGuestAnalysisDone,
+  trackAnalysisCompleted
+} from "@/lib/tracking"
 import { payloadSignature, nextIdemKey, restartIdemKey } from "@/lib/analysis-idempotency"
 import Link from "next/link"
 import { errMessage } from "@/lib/api-response"
@@ -27,7 +46,9 @@ const STORAGE_KEY = "tsl_analysis_draft"
 function makeIdemKey(): string {
   try {
     if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID()
-  } catch { /* sin crypto */ }
+  } catch {
+    /* sin crypto */
+  }
   return `${Date.now().toString(36)}${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`
 }
 
@@ -35,7 +56,7 @@ const STEPS = [
   { id: "consent", label: "Consentimiento" },
   { id: "photos", label: "Fotos" },
   { id: "data", label: "Datos" },
-  { id: "review", label: "Analizar" },
+  { id: "review", label: "Analizar" }
 ] as const
 type StepId = (typeof STEPS)[number]["id"]
 
@@ -44,7 +65,9 @@ function loadDraft() {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     return JSON.parse(raw)
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
 function saveDraft(data: Record<string, string>) {
@@ -54,7 +77,9 @@ function saveDraft(data: Record<string, string>) {
 }
 
 function clearDraft() {
-  try { localStorage.removeItem(STORAGE_KEY) } catch {}
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {}
 }
 
 export default function AnalysisPage() {
@@ -114,17 +139,25 @@ export default function AnalysisPage() {
 
   const handlePhoto = useCallback(async (slotId: string, file: File) => {
     userStartedRef.current = true // F8: el flujo es del usuario; el restore no interviene
-    if (!file.type.startsWith("image/")) { setError("Por favor selecciona una imagen válida"); return }
-    if (file.size > 10 * 1024 * 1024) { setError("La imagen no debe superar los 10MB"); return }
+    if (!file.type.startsWith("image/")) {
+      setError("Por favor selecciona una imagen válida")
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("La imagen no debe superar los 10MB")
+      return
+    }
     setError("")
     try {
       const quality = await validatePhoto(file)
       if (!quality.pass) {
         const reasons: string[] = []
         if (!quality.blur.pass) reasons.push("Foto muy borrosa")
-        if (!quality.brightness.pass) reasons.push(quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta")
+        if (!quality.brightness.pass)
+          reasons.push(quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta")
         setError(reasons.join(". ") + ". Toma una foto con mejor iluminación y enfoca bien.")
-        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false); return
+        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false)
+        return
       }
       trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, true)
       const compressed = await compressImage(file)
@@ -133,15 +166,20 @@ export default function AnalysisPage() {
         setPhotos((prev) => ({ ...prev, [slotId]: { file: compressed, preview: e.target?.result as string } }))
       }
       reader.readAsDataURL(compressed)
-    } catch { setError("Error al procesar la imagen") }
+    } catch {
+      setError("Error al procesar la imagen")
+    }
   }, [])
 
-  const handleWebcamCapture = useCallback((blob: Blob) => {
-    if (!webcamSlot) return
-    const file = new File([blob], `webcam-${webcamSlot}-${Date.now()}.jpg`, { type: "image/jpeg" })
-    handlePhoto(webcamSlot, file)
-    setWebcamSlot(null)
-  }, [webcamSlot, handlePhoto])
+  const handleWebcamCapture = useCallback(
+    (blob: Blob) => {
+      if (!webcamSlot) return
+      const file = new File([blob], `webcam-${webcamSlot}-${Date.now()}.jpg`, { type: "image/jpeg" })
+      handlePhoto(webcamSlot, file)
+      setWebcamSlot(null)
+    },
+    [webcamSlot, handlePhoto]
+  )
 
   const openWebcam = (slotId: string) => setWebcamSlot(slotId)
 
@@ -172,7 +210,11 @@ export default function AnalysisPage() {
       const f = photos[s.id]?.file
       return f ? { name: f.name, size: f.size, lastModified: f.lastModified } : null
     }),
-    age, gender, climate, concerns, routine,
+    age,
+    gender,
+    climate,
+    concerns,
+    routine
   })
   useEffect(() => {
     const sig = payloadSignature(signatureInput())
@@ -211,9 +253,13 @@ export default function AnalysisPage() {
           setIsAnalyzing(true)
           setPollMessage("Retomando tu análisis en curso…")
         }
-      } catch { /* sin conexión: la página sigue siendo usable */ }
+      } catch {
+        /* sin conexión: la página sigue siendo usable */
+      }
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [status, router])
 
   //── M3.5.21 — Polling del trabajo (la desconexión del navegador NUNCA cancela el job) ──
@@ -272,26 +318,38 @@ export default function AnalysisPage() {
     }
     const iv = setInterval(tick, 2500)
     void tick()
-    return () => { stopped = true; clearInterval(iv) }
+    return () => {
+      stopped = true
+      clearInterval(iv)
+    }
   }, [activeJobId, router])
 
   const removePhoto = (slotId: string) => setPhotos((prev) => ({ ...prev, [slotId]: { file: null, preview: null } }))
 
-  const requiredPhotosDone = photoSteps.length === 2
-    ? photos.front.file !== null && photos.side.file !== null
-    : photos.front.file !== null && photos.left.file !== null && photos.right.file !== null
+  const requiredPhotosDone =
+    photoSteps.length === 2
+      ? photos.front.file !== null && photos.side.file !== null
+      : photos.front.file !== null && photos.left.file !== null && photos.right.file !== null
   const photosCount = Object.values(photos).filter((p) => p.file !== null).length
 
   const handleAnalyze = async () => {
     if (!requiredPhotosDone) return
     userStartedRef.current = true // F8: un envío propio anula cualquier restore pendiente
     setIsAnalyzing(true)
-    if (!hasTrackedStart.current) { hasTrackedStart.current = true; trackAnalysisStarted() }
+    if (!hasTrackedStart.current) {
+      hasTrackedStart.current = true
+      trackAnalysisStarted()
+    }
 
     const formData = new FormData()
-    Object.entries(photos).forEach(([id, p]) => { if (p.file) formData.append("photos", p.file) })
-    formData.append("age", age); formData.append("gender", gender)
-    formData.append("climate", climate); formData.append("concerns", concerns); formData.append("routine", routine)
+    Object.entries(photos).forEach(([id, p]) => {
+      if (p.file) formData.append("photos", p.file)
+    })
+    formData.append("age", age)
+    formData.append("gender", gender)
+    formData.append("climate", climate)
+    formData.append("concerns", concerns)
+    formData.append("routine", routine)
     // FASE A — el consentimiento aceptado en el paso inicial viaja al
     // servidor, que lo valida (defensa en profundidad).
     formData.append("consentAccepted", String(consentAccepted))
@@ -300,7 +358,8 @@ export default function AnalysisPage() {
       const res = await apiFetch("/api/analyze", {
         method: "POST",
         headers: { "Idempotency-Key": idemKeyRef.current },
-        body: formData })
+        body: formData
+      })
       if (!res.ok) {
         const d = await res.json().catch(() => null)
         // F8 —409 = el servidor detectó otra operación bajo ESTA clave:
@@ -321,7 +380,12 @@ export default function AnalysisPage() {
         // Embudo: registra que este navegador ya hizo un análisis como invitado
         // (lo consume el registro para emitir signup_from_guest)
         trackGuestAnalysisDone()
-        try { localStorage.setItem("tsl_guest_analysis_done", "1") } catch {}
+        // Evento CLAVE de activación: el invitado ya vio su primer análisis
+        // (la Tasa de Activación se mide con analysis_completed).
+        trackAnalysisCompleted("guest")
+        try {
+          localStorage.setItem("tsl_guest_analysis_done", "1")
+        } catch {}
         return
       }
       if (data.jobId) {
@@ -355,15 +419,25 @@ export default function AnalysisPage() {
     }
   }
 
-  const handleTriggerUpload = (slotId: string) => { setActivePhotoSlot(slotId); fileInputRef.current?.click() }
+  const handleTriggerUpload = (slotId: string) => {
+    setActivePhotoSlot(slotId)
+    fileInputRef.current?.click()
+  }
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file && activePhotoSlot) { handlePhoto(activePhotoSlot, file) }
-    e.target.value = ""; setActivePhotoSlot(null)
+    if (file && activePhotoSlot) {
+      handlePhoto(activePhotoSlot, file)
+    }
+    e.target.value = ""
+    setActivePhotoSlot(null)
   }
-  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation() }
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }
   const handleDrop = (e: React.DragEvent, slotId: string) => {
-    e.preventDefault(); e.stopPropagation()
+    e.preventDefault()
+    e.stopPropagation()
     const file = e.dataTransfer.files?.[0]
     if (file) handlePhoto(slotId, file)
   }
@@ -392,8 +466,8 @@ export default function AnalysisPage() {
         {status === "unauthenticated" && (
           <div className="mb-6 p-3.5 rounded-xl bg-[#E2ECE0] border border-[#88B078]/30 text-center">
             <p className="text-xs text-[#1A1A1A]">
-              Puedes analizar tu piel <strong>sin registrarte</strong> (1 análisis al día).
-              Crea una cuenta gratis para guardar tu historial y repetir cuando quieras.
+              Puedes analizar tu piel <strong>sin registrarte</strong> (1 análisis al día). Crea una cuenta gratis para
+              guardar tu historial y repetir cuando quieras.
             </p>
           </div>
         )}
@@ -418,7 +492,8 @@ export default function AnalysisPage() {
                   stepIndex >= i ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E8E8E8] text-[#666666]"
                 }`}
               >
-                <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
+                <span
+                  className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
                   style={{ backgroundColor: stepIndex >= i ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.08)" }}
                 >
                   {stepIndex > i ? <Check className="w-3 h-3" /> : i + 1}
@@ -433,9 +508,14 @@ export default function AnalysisPage() {
         </div>
 
         {error && !isAnalyzing && (
-          <div className="flex items-center gap-2 p-4 mb-6 rounded-xl" style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}>
+          <div
+            className="flex items-center gap-2 p-4 mb-6 rounded-xl"
+            style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}
+          >
             <AlertCircle className="w-4 h-4 flex-shrink-0" style={{ color: "#E07070" }} />
-            <span className="text-sm" style={{ color: "#E07070" }}>{error}</span>
+            <span className="text-sm" style={{ color: "#E07070" }}>
+              {error}
+            </span>
           </div>
         )}
 
@@ -450,23 +530,43 @@ export default function AnalysisPage() {
             {currentStep === "consent" && (
               <section className="bg-white rounded-[20px] border p-6 animate-fadeIn" style={{ borderColor: "#E8E8E8" }}>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#88B078" }}>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: "#88B078" }}
+                  >
                     <Shield className="w-5 h-5" style={{ color: "#1A1A1A" }} />
                   </div>
-                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>Consentimiento</h2>
+                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>
+                    Consentimiento
+                  </h2>
                 </div>
 
-                <div className="text-sm leading-relaxed mb-4 p-4 rounded-xl" style={{ color: "#666666", backgroundColor: "#F8F9FA", border: "1px solid #E8E8E8" }}>
-                  <p className="mb-2 font-medium" style={{ color: "#1A1A1A" }}>¿Qué pasa con tus fotos?</p>
+                <div
+                  className="text-sm leading-relaxed mb-4 p-4 rounded-xl"
+                  style={{ color: "#666666", backgroundColor: "#F8F9FA", border: "1px solid #E8E8E8" }}
+                >
+                  <p className="mb-2 font-medium" style={{ color: "#1A1A1A" }}>
+                    ¿Qué pasa con tus fotos?
+                  </p>
                   <ul className="list-disc pl-4 space-y-1 mb-3">
-                    <li>Las fotos se envían a un proveedor de IA (<strong>NVIDIA</strong>, con Gemini como respaldo) para el análisis.</li>
+                    <li>
+                      Las fotos se envían a un proveedor de IA (<strong>NVIDIA</strong>, con Gemini como respaldo) para
+                      el análisis.
+                    </li>
                     <li>No se usan para entrenar modelos ni se comparten con terceros.</li>
                     <li>Puedes eliminar tus fotos y análisis en cualquier momento desde tu dashboard.</li>
-                    <li>Puedes solicitar la eliminación completa de tus datos escribiendo a theserenelens@gmail.com.</li>
+                    <li>
+                      Puedes solicitar la eliminación completa de tus datos escribiendo a theserenelens@gmail.com.
+                    </li>
                   </ul>
-                  <p className="mb-2 font-medium" style={{ color: "#1A1A1A" }}>Importante</p>
+                  <p className="mb-2 font-medium" style={{ color: "#1A1A1A" }}>
+                    Importante
+                  </p>
                   <ul className="list-disc pl-4 space-y-1">
-                    <li>Esta herramienta realiza <strong>observaciones cosméticas</strong> basadas en fotografías, no diagnósticos médicos.</li>
+                    <li>
+                      Esta herramienta realiza <strong>observaciones cosméticas</strong> basadas en fotografías, no
+                      diagnósticos médicos.
+                    </li>
                     <li>No sustituye a dermatólogos ni profesionales de la salud.</li>
                     <li>La IA puede cometer errores. Verifica siempre con un profesional.</li>
                     <li>Puedes retirar tu consentimiento en cualquier momento.</li>
@@ -482,8 +582,12 @@ export default function AnalysisPage() {
                     style={{ accentColor: "#88B078", borderColor: "#E8E8E8" }}
                   />
                   <span className="text-sm" style={{ color: "#666666" }}>
-                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis fotos por IA (Google Gemini) según la{" "}
-                    <Link href="/privacy" className="underline hover:text-[#88B078]">Política de Privacidad</Link>.
+                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis
+                    fotos por IA (Google Gemini) según la{" "}
+                    <Link href="/privacy" className="underline hover:text-[#88B078]">
+                      Política de Privacidad
+                    </Link>
+                    .
                   </span>
                 </label>
 
@@ -499,17 +603,25 @@ export default function AnalysisPage() {
             {currentStep === "photos" && (
               <section className="bg-white rounded-[20px] border p-6 animate-fadeIn" style={{ borderColor: "#E8E8E8" }}>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#88B078" }}>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: "#88B078" }}
+                  >
                     <Camera className="w-5 h-5" style={{ color: "#1A1A1A" }} />
                   </div>
                   <div>
-                    <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>Fotos</h2>
-                    <p className="text-xs" style={{ color: "#666666" }}>{photosCount}/{photoSteps.length} fotos</p>
+                    <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>
+                      Fotos
+                    </h2>
+                    <p className="text-xs" style={{ color: "#666666" }}>
+                      {photosCount}/{photoSteps.length} fotos
+                    </p>
                   </div>
                 </div>
 
                 <div className="text-sm text-[#666666] bg-[#E2ECE0] p-4 rounded-xl mb-4">
-                  Toma tus fotos en un lugar bien iluminado, sin filtros ni maquillaje. La IA analizará textura, poros, hidratación y más.
+                  Toma tus fotos en un lugar bien iluminado, sin filtros ni maquillaje. La IA analizará textura, poros,
+                  hidratación y más.
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -519,32 +631,62 @@ export default function AnalysisPage() {
                     return (
                       <div key={slot.id} onDragOver={handleDragOver} onDrop={(e) => handleDrop(e, slot.id)}>
                         {hasPhoto ? (
-                          <div className="relative aspect-square rounded-xl overflow-hidden" style={{ border: "1px solid #E8E8E8" }}>
-<Image src={photo.preview!} alt={slot.label} fill className="object-cover" loading="lazy" fetchPriority="low" />
+                          <div
+                            className="relative aspect-square rounded-xl overflow-hidden"
+                            style={{ border: "1px solid #E8E8E8" }}
+                          >
+                            <Image
+                              src={photo.preview!}
+                              alt={slot.label}
+                              fill
+                              className="object-cover"
+                              loading="lazy"
+                              fetchPriority="low"
+                            />
                             <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors" />
-                            <button onClick={() => removePhoto(slot.id)}
+                            <button
+                              onClick={() => removePhoto(slot.id)}
                               className="absolute top-2 right-2 text-xs px-2.5 py-1.5 rounded-full shadow-sm backdrop-blur-sm"
-                              style={{ backgroundColor: "rgba(255,255,255,0.9)", color: "#666666", border: "1px solid #E8E8E8" }}>
+                              style={{
+                                backgroundColor: "rgba(255,255,255,0.9)",
+                                color: "#666666",
+                                border: "1px solid #E8E8E8"
+                              }}
+                            >
                               <Trash2 className="w-3 h-3" />
                             </button>
-                            <div className="absolute bottom-2 left-2 text-xs px-2.5 py-1 rounded-full font-medium backdrop-blur-sm"
-                              style={{ backgroundColor: "rgba(255,255,255,0.9)", color: "#1A1A1A", border: "1px solid #E8E8E8" }}>
+                            <div
+                              className="absolute bottom-2 left-2 text-xs px-2.5 py-1 rounded-full font-medium backdrop-blur-sm"
+                              style={{
+                                backgroundColor: "rgba(255,255,255,0.9)",
+                                color: "#1A1A1A",
+                                border: "1px solid #E8E8E8"
+                              }}
+                            >
                               <CheckCircle2 className="w-3 h-3 inline mr-1" style={{ color: "#88B078" }} />
                               {slot.label}
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-2">
-                            <button onClick={() => handleTriggerUpload(slot.id)}
+                            <button
+                              onClick={() => handleTriggerUpload(slot.id)}
                               className="w-full aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1.5 transition-all hover:opacity-80"
-                              style={{ borderColor: "#E8E8E8", backgroundColor: "#F8F9FA" }}>
+                              style={{ borderColor: "#E8E8E8", backgroundColor: "#F8F9FA" }}
+                            >
                               <Camera className="w-6 h-6" style={{ color: "#666666" }} />
-                              <span className="text-xs font-medium" style={{ color: "#666666" }}>Agregar</span>
-                              <span className="text-[10px]" style={{ color: "#666666" }}>{slot.label}</span>
+                              <span className="text-xs font-medium" style={{ color: "#666666" }}>
+                                Agregar
+                              </span>
+                              <span className="text-[10px]" style={{ color: "#666666" }}>
+                                {slot.label}
+                              </span>
                             </button>
-                            <button onClick={() => openWebcam(slot.id)}
+                            <button
+                              onClick={() => openWebcam(slot.id)}
                               className="w-full text-xs py-2 rounded-lg border flex items-center justify-center gap-1.5 transition-all hover:opacity-80"
-                              style={{ borderColor: "#88B078", color: "#88B078", backgroundColor: "#E2ECE0" }}>
+                              style={{ borderColor: "#88B078", color: "#88B078", backgroundColor: "#E2ECE0" }}
+                            >
                               <Camera className="w-3.5 h-3.5" /> Cámara
                             </button>
                           </div>
@@ -571,31 +713,53 @@ export default function AnalysisPage() {
             {currentStep === "data" && (
               <section className="bg-white rounded-[20px] border p-6 animate-fadeIn" style={{ borderColor: "#E8E8E8" }}>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#88B078" }}>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: "#88B078" }}
+                  >
                     <User className="w-5 h-5" style={{ color: "#1A1A1A" }} />
                   </div>
-                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>Sobre ti</h2>
+                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>
+                    Sobre ti
+                  </h2>
                 </div>
 
-                <div className="text-sm text-[#666666] bg-[#F8F9FA] p-4 rounded-xl mb-4" style={{ border: "1px solid #E8E8E8" }}>
+                <div
+                  className="text-sm text-[#666666] bg-[#F8F9FA] p-4 rounded-xl mb-4"
+                  style={{ border: "1px solid #E8E8E8" }}
+                >
                   Estos datos ayudan a la IA a personalizar mejor las recomendaciones. Toda la información es anónima.
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>Edad</label>
-                    <select value={age} onChange={(e) => setAge(e.target.value)}
+                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                      Edad
+                    </label>
+                    <select
+                      value={age}
+                      onChange={(e) => setAge(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
-                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}>
+                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}
+                    >
                       <option value="">Selecciona</option>
-                      {["<18", "18-24", "25-30", "31-40", "41-50", "51+"].map((a) => <option key={a} value={a}>{a}</option>)}
+                      {["<18", "18-24", "25-30", "31-40", "41-50", "51+"].map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>Sexo</label>
-                    <select value={gender} onChange={(e) => setGender(e.target.value)}
+                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                      Sexo
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
-                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}>
+                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}
+                    >
                       <option value="">Selecciona</option>
                       <option value="femenino">Femenino</option>
                       <option value="masculino">Masculino</option>
@@ -603,10 +767,15 @@ export default function AnalysisPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>Clima</label>
-                    <select value={climate} onChange={(e) => setClimate(e.target.value)}
+                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                      Clima
+                    </label>
+                    <select
+                      value={climate}
+                      onChange={(e) => setClimate(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
-                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}>
+                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}
+                    >
                       <option value="">Selecciona</option>
                       <option value="tropical">Tropical</option>
                       <option value="seco">Seco/Árido</option>
@@ -619,24 +788,36 @@ export default function AnalysisPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block flex items-center gap-2" style={{ color: "#1A1A1A" }}>
+                    <label
+                      className="text-sm font-medium mb-1.5 block flex items-center gap-2"
+                      style={{ color: "#1A1A1A" }}
+                    >
                       <Droplets className="w-4 h-4" style={{ color: "#666666" }} />
                       Principales preocupaciones
                     </label>
-                    <textarea value={concerns} onChange={(e) => setConcerns(e.target.value)}
+                    <textarea
+                      value={concerns}
+                      onChange={(e) => setConcerns(e.target.value)}
                       placeholder="Ej: manchas, arrugas, ojeras, piel opaca, poros abiertos..."
                       className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] min-h-[80px] resize-none placeholder-[#666666]"
-                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }} />
+                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}
+                    />
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block flex items-center gap-2" style={{ color: "#1A1A1A" }}>
+                    <label
+                      className="text-sm font-medium mb-1.5 block flex items-center gap-2"
+                      style={{ color: "#1A1A1A" }}
+                    >
                       <ClipboardList className="w-4 h-4" style={{ color: "#666666" }} />
                       Rutina actual
                     </label>
-                    <textarea value={routine} onChange={(e) => setRoutine(e.target.value)}
+                    <textarea
+                      value={routine}
+                      onChange={(e) => setRoutine(e.target.value)}
                       placeholder="Ej: lavo mi cara con jabón neutro y uso crema hidratante..."
                       className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] min-h-[80px] resize-none placeholder-[#666666]"
-                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }} />
+                      style={{ border: "1px solid #E8E8E8", backgroundColor: "white", color: "#1A1A1A" }}
+                    />
                   </div>
                 </div>
 
@@ -655,10 +836,15 @@ export default function AnalysisPage() {
             {currentStep === "review" && (
               <section className="bg-white rounded-[20px] border p-6 animate-fadeIn" style={{ borderColor: "#E8E8E8" }}>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#88B078" }}>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: "#88B078" }}
+                  >
                     <Sparkles className="w-5 h-5" style={{ color: "#1A1A1A" }} />
                   </div>
-                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>Revisar y Analizar</h2>
+                  <h2 className="font-serif text-lg font-semibold" style={{ color: "#1A1A1A" }}>
+                    Revisar y Analizar
+                  </h2>
                 </div>
 
                 {/* Resumen fotos */}
@@ -666,17 +852,32 @@ export default function AnalysisPage() {
                   {photoSteps.map((slot) => {
                     const photo = photos[slot.id]
                     return (
-                      <div key={slot.id} className="aspect-square rounded-xl overflow-hidden relative"
-                        style={{ border: "1px solid #E8E8E8", backgroundColor: "#F8F9FA" }}>
+                      <div
+                        key={slot.id}
+                        className="aspect-square rounded-xl overflow-hidden relative"
+                        style={{ border: "1px solid #E8E8E8", backgroundColor: "#F8F9FA" }}
+                      >
                         {photo?.file ? (
-                          <Image src={photo.preview!} alt={slot.label} fill className="object-cover" loading="lazy" fetchPriority="low" />
+                          <Image
+                            src={photo.preview!}
+                            alt={slot.label}
+                            fill
+                            className="object-cover"
+                            loading="lazy"
+                            fetchPriority="low"
+                          />
                         ) : (
-                          <div className="flex items-center justify-center h-full text-[10px]" style={{ color: "#666666" }}>
+                          <div
+                            className="flex items-center justify-center h-full text-[10px]"
+                            style={{ color: "#666666" }}
+                          >
                             Sin foto
                           </div>
                         )}
-                        <div className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded font-medium backdrop-blur-sm"
-                          style={{ backgroundColor: "rgba(255,255,255,0.85)", color: "#1A1A1A" }}>
+                        <div
+                          className="absolute bottom-1 left-1 text-[10px] px-1.5 py-0.5 rounded font-medium backdrop-blur-sm"
+                          style={{ backgroundColor: "rgba(255,255,255,0.85)", color: "#1A1A1A" }}
+                        >
                           {slot.label}
                         </div>
                       </div>
@@ -685,12 +886,34 @@ export default function AnalysisPage() {
                 </div>
 
                 {/* Resumen datos */}
-                <div className="text-sm space-y-2 mb-6 p-4 rounded-xl" style={{ backgroundColor: "#F8F9FA", border: "1px solid #E8E8E8" }}>
-                  <p><span style={{ color: "#666666" }}>Edad:</span> <span style={{ color: "#1A1A1A" }}>{age || "—"}</span></p>
-                  <p><span style={{ color: "#666666" }}>Sexo:</span> <span style={{ color: "#1A1A1A" }}>{gender || "—"}</span></p>
-                  <p><span style={{ color: "#666666" }}>Clima:</span> <span style={{ color: "#1A1A1A" }}>{climate || "—"}</span></p>
-                  {concerns && <p><span style={{ color: "#666666" }}>Preocupaciones:</span> <span style={{ color: "#1A1A1A" }}>{concerns}</span></p>}
-                  {routine && <p><span style={{ color: "#666666" }}>Rutina:</span> <span style={{ color: "#1A1A1A" }}>{routine}</span></p>}
+                <div
+                  className="text-sm space-y-2 mb-6 p-4 rounded-xl"
+                  style={{ backgroundColor: "#F8F9FA", border: "1px solid #E8E8E8" }}
+                >
+                  <p>
+                    <span style={{ color: "#666666" }}>Edad:</span>{" "}
+                    <span style={{ color: "#1A1A1A" }}>{age || "—"}</span>
+                  </p>
+                  <p>
+                    <span style={{ color: "#666666" }}>Sexo:</span>{" "}
+                    <span style={{ color: "#1A1A1A" }}>{gender || "—"}</span>
+                  </p>
+                  <p>
+                    <span style={{ color: "#666666" }}>Clima:</span>{" "}
+                    <span style={{ color: "#1A1A1A" }}>{climate || "—"}</span>
+                  </p>
+                  {concerns && (
+                    <p>
+                      <span style={{ color: "#666666" }}>Preocupaciones:</span>{" "}
+                      <span style={{ color: "#1A1A1A" }}>{concerns}</span>
+                    </p>
+                  )}
+                  {routine && (
+                    <p>
+                      <span style={{ color: "#666666" }}>Rutina:</span>{" "}
+                      <span style={{ color: "#1A1A1A" }}>{routine}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex justify-between">
@@ -713,7 +936,10 @@ export default function AnalysisPage() {
           /* ─── Analyzing State ─── */
           <div className="text-center py-16">
             <div className="relative w-24 h-24 mx-auto mb-8">
-              <div className="w-24 h-24 rounded-full flex items-center justify-center" style={{ backgroundColor: "#88B078" }}>
+              <div
+                className="w-24 h-24 rounded-full flex items-center justify-center"
+                style={{ backgroundColor: "#88B078" }}
+              >
                 <Loader2 className="w-10 h-10 animate-spin" style={{ color: "#1A1A1A" }} />
               </div>
             </div>
@@ -723,8 +949,12 @@ export default function AnalysisPage() {
             <p className="text-sm max-w-sm mx-auto" style={{ color: "#666666" }}>
               Estamos examinando las características visibles desde múltiples ángulos. Esto toma solo unos segundos.
             </p>
-            <div className="mt-8 max-w-xs mx-auto h-1 rounded-full overflow-hidden" style={{ backgroundColor: "#E8E8E8" }}
-              role="progressbar" aria-label="Progreso del análisis">
+            <div
+              className="mt-8 max-w-xs mx-auto h-1 rounded-full overflow-hidden"
+              style={{ backgroundColor: "#E8E8E8" }}
+              role="progressbar"
+              aria-label="Progreso del análisis"
+            >
               <div className="h-full w-1/3 rounded-full animate-pulse" style={{ backgroundColor: "#88B078" }} />
             </div>
           </div>

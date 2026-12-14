@@ -66,6 +66,7 @@ export type UserMinAggregateOutputType = {
   maxStreak: number | null
   lastCheckInDate: Date | null
   trialEndsAt: Date | null
+  biometricConsentAt: Date | null
   qvapayId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -94,6 +95,7 @@ export type UserMaxAggregateOutputType = {
   maxStreak: number | null
   lastCheckInDate: Date | null
   trialEndsAt: Date | null
+  biometricConsentAt: Date | null
   qvapayId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -122,6 +124,7 @@ export type UserCountAggregateOutputType = {
   maxStreak: number
   lastCheckInDate: number
   trialEndsAt: number
+  biometricConsentAt: number
   qvapayId: number
   createdAt: number
   updatedAt: number
@@ -170,6 +173,7 @@ export type UserMinAggregateInputType = {
   maxStreak?: true
   lastCheckInDate?: true
   trialEndsAt?: true
+  biometricConsentAt?: true
   qvapayId?: true
   createdAt?: true
   updatedAt?: true
@@ -198,6 +202,7 @@ export type UserMaxAggregateInputType = {
   maxStreak?: true
   lastCheckInDate?: true
   trialEndsAt?: true
+  biometricConsentAt?: true
   qvapayId?: true
   createdAt?: true
   updatedAt?: true
@@ -226,6 +231,7 @@ export type UserCountAggregateInputType = {
   maxStreak?: true
   lastCheckInDate?: true
   trialEndsAt?: true
+  biometricConsentAt?: true
   qvapayId?: true
   createdAt?: true
   updatedAt?: true
@@ -341,6 +347,7 @@ export type UserGroupByOutputType = {
   maxStreak: number
   lastCheckInDate: Date | null
   trialEndsAt: Date | null
+  biometricConsentAt: Date | null
   qvapayId: string | null
   createdAt: Date
   updatedAt: Date
@@ -392,6 +399,7 @@ export type UserWhereInput = {
   maxStreak?: Prisma.IntFilter<"User"> | number
   lastCheckInDate?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   trialEndsAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  biometricConsentAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   qvapayId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -463,6 +471,7 @@ export type UserOrderByWithRelationInput = {
   maxStreak?: Prisma.SortOrder
   lastCheckInDate?: Prisma.SortOrderInput | Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  biometricConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   qvapayId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -538,6 +547,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   maxStreak?: Prisma.IntFilter<"User"> | number
   lastCheckInDate?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   trialEndsAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  biometricConsentAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByEstheticianId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -608,6 +618,7 @@ export type UserOrderByWithAggregationInput = {
   maxStreak?: Prisma.SortOrder
   lastCheckInDate?: Prisma.SortOrderInput | Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  biometricConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   qvapayId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -644,6 +655,7 @@ export type UserScalarWhereWithAggregatesInput = {
   maxStreak?: Prisma.IntWithAggregatesFilter<"User"> | number
   lastCheckInDate?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   trialEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  biometricConsentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   qvapayId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -672,6 +684,7 @@ export type UserCreateInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -742,6 +755,7 @@ export type UserUncheckedCreateInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -812,6 +826,7 @@ export type UserUpdateInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -882,6 +897,7 @@ export type UserUncheckedUpdateInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -952,6 +968,7 @@ export type UserCreateManyInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -980,6 +997,7 @@ export type UserUpdateManyMutationInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1007,6 +1025,7 @@ export type UserUncheckedUpdateManyInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1035,6 +1054,7 @@ export type UserCountOrderByAggregateInput = {
   maxStreak?: Prisma.SortOrder
   lastCheckInDate?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
+  biometricConsentAt?: Prisma.SortOrder
   qvapayId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1072,6 +1092,7 @@ export type UserMaxOrderByAggregateInput = {
   maxStreak?: Prisma.SortOrder
   lastCheckInDate?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
+  biometricConsentAt?: Prisma.SortOrder
   qvapayId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1100,6 +1121,7 @@ export type UserMinOrderByAggregateInput = {
   maxStreak?: Prisma.SortOrder
   lastCheckInDate?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
+  biometricConsentAt?: Prisma.SortOrder
   qvapayId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1841,6 +1863,7 @@ export type UserCreateWithoutAnalysisJobsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1910,6 +1933,7 @@ export type UserUncheckedCreateWithoutAnalysisJobsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1995,6 +2019,7 @@ export type UserUpdateWithoutAnalysisJobsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2064,6 +2089,7 @@ export type UserUncheckedUpdateWithoutAnalysisJobsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2133,6 +2159,7 @@ export type UserCreateWithoutAccountsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2202,6 +2229,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2287,6 +2315,7 @@ export type UserUpdateWithoutAccountsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2356,6 +2385,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2425,6 +2455,7 @@ export type UserCreateWithoutSessionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2494,6 +2525,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2579,6 +2611,7 @@ export type UserUpdateWithoutSessionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2648,6 +2681,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2717,6 +2751,7 @@ export type UserCreateWithoutServiceKeysInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2786,6 +2821,7 @@ export type UserUncheckedCreateWithoutServiceKeysInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2871,6 +2907,7 @@ export type UserUpdateWithoutServiceKeysInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2940,6 +2977,7 @@ export type UserUncheckedUpdateWithoutServiceKeysInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3009,6 +3047,7 @@ export type UserCreateWithoutAnalysesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3078,6 +3117,7 @@ export type UserUncheckedCreateWithoutAnalysesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3163,6 +3203,7 @@ export type UserUpdateWithoutAnalysesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3232,6 +3273,7 @@ export type UserUncheckedUpdateWithoutAnalysesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3301,6 +3343,7 @@ export type UserCreateWithoutPaymentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3370,6 +3413,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3455,6 +3499,7 @@ export type UserUpdateWithoutPaymentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3524,6 +3569,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3593,6 +3639,7 @@ export type UserCreateWithoutTransferPaymentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3662,6 +3709,7 @@ export type UserUncheckedCreateWithoutTransferPaymentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3736,6 +3784,7 @@ export type UserCreateWithoutValidatedTransfersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3805,6 +3854,7 @@ export type UserUncheckedCreateWithoutValidatedTransfersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3879,6 +3929,7 @@ export type UserCreateWithoutActivatedTransfersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3948,6 +3999,7 @@ export type UserUncheckedCreateWithoutActivatedTransfersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4033,6 +4085,7 @@ export type UserUpdateWithoutTransferPaymentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4102,6 +4155,7 @@ export type UserUncheckedUpdateWithoutTransferPaymentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4182,6 +4236,7 @@ export type UserUpdateWithoutValidatedTransfersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4251,6 +4306,7 @@ export type UserUncheckedUpdateWithoutValidatedTransfersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4331,6 +4387,7 @@ export type UserUpdateWithoutActivatedTransfersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4400,6 +4457,7 @@ export type UserUncheckedUpdateWithoutActivatedTransfersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4469,6 +4527,7 @@ export type UserCreateWithoutAuditLogsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4538,6 +4597,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4623,6 +4683,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4692,6 +4753,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4761,6 +4823,7 @@ export type UserCreateWithoutSubscriptionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4830,6 +4893,7 @@ export type UserUncheckedCreateWithoutSubscriptionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4915,6 +4979,7 @@ export type UserUpdateWithoutSubscriptionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4984,6 +5049,7 @@ export type UserUncheckedUpdateWithoutSubscriptionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5053,6 +5119,7 @@ export type UserCreateWithoutPurchasePacksInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5122,6 +5189,7 @@ export type UserUncheckedCreateWithoutPurchasePacksInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5207,6 +5275,7 @@ export type UserUpdateWithoutPurchasePacksInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5276,6 +5345,7 @@ export type UserUncheckedUpdateWithoutPurchasePacksInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5345,6 +5415,7 @@ export type UserCreateWithoutUsageRecordsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5414,6 +5485,7 @@ export type UserUncheckedCreateWithoutUsageRecordsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5499,6 +5571,7 @@ export type UserUpdateWithoutUsageRecordsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5568,6 +5641,7 @@ export type UserUncheckedUpdateWithoutUsageRecordsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5637,6 +5711,7 @@ export type UserCreateWithoutClinicInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5706,6 +5781,7 @@ export type UserUncheckedCreateWithoutClinicInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5780,6 +5856,7 @@ export type UserCreateWithoutReferredByInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5849,6 +5926,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5939,6 +6017,7 @@ export type UserUpdateWithoutClinicInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6008,6 +6087,7 @@ export type UserUncheckedUpdateWithoutClinicInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6096,6 +6176,7 @@ export type UserScalarWhereInput = {
   maxStreak?: Prisma.IntFilter<"User"> | number
   lastCheckInDate?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   trialEndsAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  biometricConsentAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   qvapayId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -6124,6 +6205,7 @@ export type UserCreateWithoutAffiliateClicksInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6193,6 +6275,7 @@ export type UserUncheckedCreateWithoutAffiliateClicksInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6278,6 +6361,7 @@ export type UserUpdateWithoutAffiliateClicksInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6347,6 +6431,7 @@ export type UserUncheckedUpdateWithoutAffiliateClicksInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6416,6 +6501,7 @@ export type UserCreateWithoutContactMessagesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6485,6 +6571,7 @@ export type UserUncheckedCreateWithoutContactMessagesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6570,6 +6657,7 @@ export type UserUpdateWithoutContactMessagesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6639,6 +6727,7 @@ export type UserUncheckedUpdateWithoutContactMessagesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6708,6 +6797,7 @@ export type UserCreateWithoutEvolutionInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6777,6 +6867,7 @@ export type UserUncheckedCreateWithoutEvolutionInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6862,6 +6953,7 @@ export type UserUpdateWithoutEvolutionInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6931,6 +7023,7 @@ export type UserUncheckedUpdateWithoutEvolutionInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7000,6 +7093,7 @@ export type UserCreateWithoutSurveyFeedbackInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7069,6 +7163,7 @@ export type UserUncheckedCreateWithoutSurveyFeedbackInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7154,6 +7249,7 @@ export type UserUpdateWithoutSurveyFeedbackInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7223,6 +7319,7 @@ export type UserUncheckedUpdateWithoutSurveyFeedbackInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7292,6 +7389,7 @@ export type UserCreateWithoutCommunityPostsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7361,6 +7459,7 @@ export type UserUncheckedCreateWithoutCommunityPostsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7446,6 +7545,7 @@ export type UserUpdateWithoutCommunityPostsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7515,6 +7615,7 @@ export type UserUncheckedUpdateWithoutCommunityPostsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7584,6 +7685,7 @@ export type UserCreateWithoutCommentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7653,6 +7755,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7738,6 +7841,7 @@ export type UserUpdateWithoutCommentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7807,6 +7911,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7876,6 +7981,7 @@ export type UserCreateWithoutCommunityGroupsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7945,6 +8051,7 @@ export type UserUncheckedCreateWithoutCommunityGroupsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8030,6 +8137,7 @@ export type UserUpdateWithoutCommunityGroupsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8099,6 +8207,7 @@ export type UserUncheckedUpdateWithoutCommunityGroupsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8168,6 +8277,7 @@ export type UserCreateWithoutCommunityMembershipsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8237,6 +8347,7 @@ export type UserUncheckedCreateWithoutCommunityMembershipsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8322,6 +8433,7 @@ export type UserUpdateWithoutCommunityMembershipsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8391,6 +8503,7 @@ export type UserUncheckedUpdateWithoutCommunityMembershipsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8460,6 +8573,7 @@ export type UserCreateWithoutPostReactionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8529,6 +8643,7 @@ export type UserUncheckedCreateWithoutPostReactionsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8614,6 +8729,7 @@ export type UserUpdateWithoutPostReactionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8683,6 +8799,7 @@ export type UserUncheckedUpdateWithoutPostReactionsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8752,6 +8869,7 @@ export type UserCreateWithoutSkinDiaryInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8821,6 +8939,7 @@ export type UserUncheckedCreateWithoutSkinDiaryInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8906,6 +9025,7 @@ export type UserUpdateWithoutSkinDiaryInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8975,6 +9095,7 @@ export type UserUncheckedUpdateWithoutSkinDiaryInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9044,6 +9165,7 @@ export type UserCreateWithoutUserChallengesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9113,6 +9235,7 @@ export type UserUncheckedCreateWithoutUserChallengesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9198,6 +9321,7 @@ export type UserUpdateWithoutUserChallengesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9267,6 +9391,7 @@ export type UserUncheckedUpdateWithoutUserChallengesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9336,6 +9461,7 @@ export type UserCreateWithoutProductReviewsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9405,6 +9531,7 @@ export type UserUncheckedCreateWithoutProductReviewsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9490,6 +9617,7 @@ export type UserUpdateWithoutProductReviewsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9559,6 +9687,7 @@ export type UserUncheckedUpdateWithoutProductReviewsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9628,6 +9757,7 @@ export type UserCreateWithoutGroupsOwnedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9697,6 +9827,7 @@ export type UserUncheckedCreateWithoutGroupsOwnedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9782,6 +9913,7 @@ export type UserUpdateWithoutGroupsOwnedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9851,6 +9983,7 @@ export type UserUncheckedUpdateWithoutGroupsOwnedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9920,6 +10053,7 @@ export type UserCreateWithoutReferralsOwnedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9989,6 +10123,7 @@ export type UserUncheckedCreateWithoutReferralsOwnedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10063,6 +10198,7 @@ export type UserCreateWithoutReferralsReferredInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10132,6 +10268,7 @@ export type UserUncheckedCreateWithoutReferralsReferredInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10217,6 +10354,7 @@ export type UserUpdateWithoutReferralsOwnedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10286,6 +10424,7 @@ export type UserUncheckedUpdateWithoutReferralsOwnedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10366,6 +10505,7 @@ export type UserUpdateWithoutReferralsReferredInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10435,6 +10575,7 @@ export type UserUncheckedUpdateWithoutReferralsReferredInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10504,6 +10645,7 @@ export type UserCreateWithoutDigitalPurchasesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10573,6 +10715,7 @@ export type UserUncheckedCreateWithoutDigitalPurchasesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10658,6 +10801,7 @@ export type UserUpdateWithoutDigitalPurchasesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10727,6 +10871,7 @@ export type UserUncheckedUpdateWithoutDigitalPurchasesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10796,6 +10941,7 @@ export type UserCreateWithoutCheckInsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10865,6 +11011,7 @@ export type UserUncheckedCreateWithoutCheckInsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10950,6 +11097,7 @@ export type UserUpdateWithoutCheckInsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11019,6 +11167,7 @@ export type UserUncheckedUpdateWithoutCheckInsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11088,6 +11237,7 @@ export type UserCreateWithoutClientsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11157,6 +11307,7 @@ export type UserUncheckedCreateWithoutClientsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11242,6 +11393,7 @@ export type UserUpdateWithoutClientsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11311,6 +11463,7 @@ export type UserUncheckedUpdateWithoutClientsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11380,6 +11533,7 @@ export type UserCreateWithoutNotificationsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11449,6 +11603,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11534,6 +11689,7 @@ export type UserUpdateWithoutNotificationsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11603,6 +11759,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11672,6 +11829,7 @@ export type UserCreateWithoutSupportTicketsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11741,6 +11899,7 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11826,6 +11985,7 @@ export type UserUpdateWithoutSupportTicketsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11895,6 +12055,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11964,6 +12125,7 @@ export type UserCreateWithoutTicketResponsesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12033,6 +12195,7 @@ export type UserUncheckedCreateWithoutTicketResponsesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12118,6 +12281,7 @@ export type UserUpdateWithoutTicketResponsesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12187,6 +12351,7 @@ export type UserUncheckedUpdateWithoutTicketResponsesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12256,6 +12421,7 @@ export type UserCreateWithoutChatMessagesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12325,6 +12491,7 @@ export type UserUncheckedCreateWithoutChatMessagesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12410,6 +12577,7 @@ export type UserUpdateWithoutChatMessagesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12479,6 +12647,7 @@ export type UserUncheckedUpdateWithoutChatMessagesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12548,6 +12717,7 @@ export type UserCreateWithoutGiftPacksBoughtInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12617,6 +12787,7 @@ export type UserUncheckedCreateWithoutGiftPacksBoughtInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12691,6 +12862,7 @@ export type UserCreateWithoutGiftPacksRedeemedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12760,6 +12932,7 @@ export type UserUncheckedCreateWithoutGiftPacksRedeemedInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12845,6 +13018,7 @@ export type UserUpdateWithoutGiftPacksBoughtInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12914,6 +13088,7 @@ export type UserUncheckedUpdateWithoutGiftPacksBoughtInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12994,6 +13169,7 @@ export type UserUpdateWithoutGiftPacksRedeemedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13063,6 +13239,7 @@ export type UserUncheckedUpdateWithoutGiftPacksRedeemedInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13132,6 +13309,7 @@ export type UserCreateWithoutRemindersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13201,6 +13379,7 @@ export type UserUncheckedCreateWithoutRemindersInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13286,6 +13465,7 @@ export type UserUpdateWithoutRemindersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13355,6 +13535,7 @@ export type UserUncheckedUpdateWithoutRemindersInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13424,6 +13605,7 @@ export type UserCreateWithoutSavedProductsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13493,6 +13675,7 @@ export type UserUncheckedCreateWithoutSavedProductsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13578,6 +13761,7 @@ export type UserUpdateWithoutSavedProductsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13647,6 +13831,7 @@ export type UserUncheckedUpdateWithoutSavedProductsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13716,6 +13901,7 @@ export type UserCreateWithoutUserBadgesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13785,6 +13971,7 @@ export type UserUncheckedCreateWithoutUserBadgesInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13870,6 +14057,7 @@ export type UserUpdateWithoutUserBadgesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13939,6 +14127,7 @@ export type UserUncheckedUpdateWithoutUserBadgesInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14008,6 +14197,7 @@ export type UserCreateWithoutWeatherLogsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14077,6 +14267,7 @@ export type UserUncheckedCreateWithoutWeatherLogsInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14162,6 +14353,7 @@ export type UserUpdateWithoutWeatherLogsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14231,6 +14423,7 @@ export type UserUncheckedUpdateWithoutWeatherLogsInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14300,6 +14493,7 @@ export type UserCreateManyReferredByInput = {
   maxStreak?: number
   lastCheckInDate?: Date | string | null
   trialEndsAt?: Date | string | null
+  biometricConsentAt?: Date | string | null
   qvapayId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14327,6 +14521,7 @@ export type UserUpdateWithoutReferredByInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14396,6 +14591,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14465,6 +14661,7 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   maxStreak?: Prisma.IntFieldUpdateOperationsInput | number
   lastCheckInDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  biometricConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   qvapayId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14874,6 +15071,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   maxStreak?: boolean
   lastCheckInDate?: boolean
   trialEndsAt?: boolean
+  biometricConsentAt?: boolean
   qvapayId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -14946,6 +15144,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   maxStreak?: boolean
   lastCheckInDate?: boolean
   trialEndsAt?: boolean
+  biometricConsentAt?: boolean
   qvapayId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -14975,6 +15174,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   maxStreak?: boolean
   lastCheckInDate?: boolean
   trialEndsAt?: boolean
+  biometricConsentAt?: boolean
   qvapayId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -15004,13 +15204,14 @@ export type UserSelectScalar = {
   maxStreak?: boolean
   lastCheckInDate?: boolean
   trialEndsAt?: boolean
+  biometricConsentAt?: boolean
   qvapayId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   referredByEstheticianId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "password" | "username" | "role" | "plan" | "analysisLimit" | "analysisUsed" | "analysisResetAt" | "telegramId" | "telegramTrialStartedAt" | "isTelegramPremiumActive" | "latitude" | "longitude" | "currentStreak" | "maxStreak" | "lastCheckInDate" | "trialEndsAt" | "qvapayId" | "createdAt" | "updatedAt" | "referredByEstheticianId", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "password" | "username" | "role" | "plan" | "analysisLimit" | "analysisUsed" | "analysisResetAt" | "telegramId" | "telegramTrialStartedAt" | "isTelegramPremiumActive" | "latitude" | "longitude" | "currentStreak" | "maxStreak" | "lastCheckInDate" | "trialEndsAt" | "biometricConsentAt" | "qvapayId" | "createdAt" | "updatedAt" | "referredByEstheticianId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -15133,6 +15334,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     maxStreak: number
     lastCheckInDate: Date | null
     trialEndsAt: Date | null
+    biometricConsentAt: Date | null
     qvapayId: string | null
     createdAt: Date
     updatedAt: Date
@@ -15624,6 +15826,7 @@ export interface UserFieldRefs {
   readonly maxStreak: Prisma.FieldRef<"User", 'Int'>
   readonly lastCheckInDate: Prisma.FieldRef<"User", 'DateTime'>
   readonly trialEndsAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly biometricConsentAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly qvapayId: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>

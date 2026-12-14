@@ -29,6 +29,11 @@ model User {
   maxStreak         Int       @default(0)
   lastCheckInDate   DateTime?
   trialEndsAt       DateTime?
+  // GDPR: fecha del consentimiento explícito para el tratamiento de datos
+  // biométricos (fotos del rostro) con fines de análisis de piel.
+  // NULL = registrado antes de este control (o sin consentimiento) ⇒ no se
+  // permite el análisis con imagen hasta registrar el consentimiento.
+  biometricConsentAt DateTime?
   // Legado QvaPay — se conserva porque es el método de pago real en Cuba
   qvapayId          String?   @unique
   createdAt         DateTime  @default(now())
@@ -212,6 +217,12 @@ model BlogPost {
   image       String
   category    String
   tags        String?
+  // Clusters SEO: agrupan artículos por intención de búsqueda ("cómo quitar
+  // manchas", "rutina para piel grasa"…) para construir hubs internos.
+  // cluster = slug del hub; clusterRole = papel del artículo dentro del hub
+  // (pillar | support | comparison). Ambos nullable ⇒ retrocompatible.
+  cluster     String?
+  clusterRole String?
   published   Boolean   @default(false)
   publishedAt DateTime?
   readTime    Int?
@@ -222,6 +233,7 @@ model BlogPost {
   @@index([published])
   @@index([publishedAt])
   @@index([category])
+  @@index([cluster])
 }
 
 model Product {

@@ -264,6 +264,7 @@ export type WebhookEventOrderByWithRelationInput = {
 
 export type WebhookEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  provider_eventType?: Prisma.WebhookEventProviderEventTypeCompoundUniqueInput
   AND?: Prisma.WebhookEventWhereInput | Prisma.WebhookEventWhereInput[]
   OR?: Prisma.WebhookEventWhereInput[]
   NOT?: Prisma.WebhookEventWhereInput | Prisma.WebhookEventWhereInput[]
@@ -275,7 +276,7 @@ export type WebhookEventWhereUniqueInput = Prisma.AtLeast<{
   lastAttempt?: Prisma.DateTimeNullableFilter<"WebhookEvent"> | Date | string | null
   error?: Prisma.StringNullableFilter<"WebhookEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WebhookEvent"> | Date | string
-}, "id">
+}, "id" | "provider_eventType">
 
 export type WebhookEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -391,6 +392,11 @@ export type WebhookEventUncheckedUpdateManyInput = {
   lastAttempt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type WebhookEventProviderEventTypeCompoundUniqueInput = {
+  provider: string
+  eventType: string
 }
 
 export type WebhookEventCountOrderByAggregateInput = {
