@@ -11,7 +11,19 @@ import { LocaleSwitcher } from "@/components/locale-switcher"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
 import {
-  Crown, Trash2, LogOut, Save, AlertCircle, User, Mail, Calendar, Activity, Bell, Loader2, Send } from "lucide-react"
+  Crown,
+  Trash2,
+  LogOut,
+  Save,
+  AlertCircle,
+  User,
+  Mail,
+  Calendar,
+  Activity,
+  Bell,
+  Loader2,
+  Send
+} from "lucide-react"
 import { toast } from "sonner"
 import { apiFetch } from "@/lib/csrf-client"
 
@@ -20,7 +32,8 @@ const PLAN_LABELS: Record<string, { en: string; es: string }> = {
   PREMIUM: { en: "Premium", es: "Premium" },
   PRO: { en: "Pro", es: "Pro" },
   PRO_PLUS: { en: "Pro+", es: "Pro+" },
-  ESTHETICIAN: { en: "Esthetician", es: "Esteticista" } }
+  ESTHETICIAN: { en: "Esthetician", es: "Esteticista" }
+}
 
 export default function ProfilePage() {
   const pathname = usePathname()
@@ -62,7 +75,8 @@ export default function ProfilePage() {
       const res = await apiFetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }) })
+        body: JSON.stringify({ name })
+      })
       if (!res.ok) throw new Error()
       await update()
       toast.success(t("profile.saved", locale))
@@ -89,7 +103,8 @@ export default function ProfilePage() {
       const res = await apiFetch("/api/user/reminders", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ frequency: reminderFreq, enabled: reminderOn }) })
+        body: JSON.stringify({ frequency: reminderFreq, enabled: reminderOn })
+      })
       if (res.ok) toast.success("Recordatorio guardado")
       else toast.error("Error al guardar recordatorio")
     } catch {
@@ -100,7 +115,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen px-4 py-6 md:py-8 bg-[#F8F9FA]">
       <div className="max-w-2xl mx-auto space-y-5">
-
         {/* User Card */}
         <Card className="p-6 border-0 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
           <CardContent className="p-0">
@@ -119,10 +133,10 @@ export default function ProfilePage() {
                 </div>
                 <p className="text-sm text-[#666666]">{user.email}</p>
               </div>
-                  <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/login" })}>
-                    <LogOut className="w-3.5 h-3.5 mr-1" />
-                    {t("nav.logout", locale)}
-                  </Button>
+              <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/login" })}>
+                <LogOut className="w-3.5 h-3.5 mr-1" />
+                {t("nav.logout", locale)}
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -133,34 +147,40 @@ export default function ProfilePage() {
             <tbody>
               <tr className="border-b border-[#E8E8E8]/50">
                 <td className="py-3.5 px-5 text-[#666666]">
-                  <span className="flex items-center gap-2"><User className="w-4 h-4" /> {t("profile.name", locale)}</span>
+                  <span className="flex items-center gap-2">
+                    <User className="w-4 h-4" /> {t("profile.name", locale)}
+                  </span>
                 </td>
                 <td className="py-3.5 px-5 text-[#1A1A1A] font-medium break-words">{user.name || "—"}</td>
               </tr>
               <tr className="border-b border-[#E8E8E8]/50">
                 <td className="py-3.5 px-5 text-[#666666]">
-                  <span className="flex items-center gap-2"><Mail className="w-4 h-4" /> {t("profile.email", locale)}</span>
+                  <span className="flex items-center gap-2">
+                    <Mail className="w-4 h-4" /> {t("profile.email", locale)}
+                  </span>
                 </td>
                 <td className="py-3.5 px-5 text-[#1A1A1A] font-medium break-all">{user.email}</td>
               </tr>
               <tr className="border-b border-[#E8E8E8]/50">
                 <td className="py-3.5 px-5 text-[#666666]">
-                  <span className="flex items-center gap-2"><Crown className="w-4 h-4" /> {t("profile.plan", locale)}</span>
+                  <span className="flex items-center gap-2">
+                    <Crown className="w-4 h-4" /> {t("profile.plan", locale)}
+                  </span>
                 </td>
                 <td className="py-3.5 px-5">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-[#1A1A1A]">{planLabel}</span>
-                    <Link href="/dashboard/subscription">
-                      <Button variant="ghost" size="sm" className="text-xs">
-                        {t("plan.manage", locale)}
-                      </Button>
-                    </Link>
+                    <Button variant="ghost" size="sm" className="text-xs" asChild>
+                      <Link href="/dashboard/subscription">{t("plan.manage", locale)}</Link>
+                    </Button>
                   </div>
                 </td>
               </tr>
               <tr className="border-b border-[#E8E8E8]/50">
                 <td className="py-3.5 px-5 text-[#666666]">
-                  <span className="flex items-center gap-2"><Activity className="w-4 h-4" /> {t("profile.analyses", locale)}</span>
+                  <span className="flex items-center gap-2">
+                    <Activity className="w-4 h-4" /> {t("profile.analyses", locale)}
+                  </span>
                 </td>
                 <td className="py-3.5 px-5 text-[#1A1A1A] font-medium">
                   <Link href="/dashboard/history" className="text-[#4F7A3A] hover:underline">
@@ -170,12 +190,17 @@ export default function ProfilePage() {
               </tr>
               <tr>
                 <td className="py-3.5 px-5 text-[#666666]">
-                  <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {t("profile.registered", locale)}</span>
+                  <span className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4" /> {t("profile.registered", locale)}
+                  </span>
                 </td>
                 <td className="py-3.5 px-5 text-[#1A1A1A] font-medium">
                   {user.createdAt
                     ? new Date(user.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
-                        year: "numeric", month: "long", day: "numeric" })
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                      })
                     : "—"}
                 </td>
               </tr>
@@ -222,7 +247,9 @@ export default function ProfilePage() {
               <Bell className="w-4 h-4 text-[#4F7A3A]" />
               Recordatorios de cuidado
             </h3>
-            <p className="text-xs text-[#666666] mb-4">Recibe correos recordatorios para analizar tu piel regularmente.</p>
+            <p className="text-xs text-[#666666] mb-4">
+              Recibe correos recordatorios para analizar tu piel regularmente.
+            </p>
             {reminderLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-[#666666]" />
             ) : (
@@ -233,7 +260,9 @@ export default function ProfilePage() {
                     onClick={() => setReminderOn(!reminderOn)}
                     className={`w-10 h-5 rounded-full transition-colors relative ${reminderOn ? "bg-[#88B078]" : "bg-[#E2ECE0]"}`}
                   >
-                    <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${reminderOn ? "translate-x-5" : "translate-x-0.5"}`} />
+                    <span
+                      className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${reminderOn ? "translate-x-5" : "translate-x-0.5"}`}
+                    />
                   </button>
                 </label>
                 {reminderOn && (
@@ -272,14 +301,21 @@ export default function ProfilePage() {
             ) : (
               <div>
                 <p className="text-sm text-[#666666] mb-3">
-                  Vincula tu cuenta de Telegram para recibir alertas, recordatorios y usar el asistente IA desde el chat.
+                  Vincula tu cuenta de Telegram para recibir alertas, recordatorios y usar el asistente IA desde el
+                  chat.
                 </p>
                 <div className="bg-[#F8F9FA] rounded-xl p-3 border border-[#E8E8E8]/50">
                   <p className="text-xs text-[#666666] mb-2 font-medium">Cómo vincular:</p>
                   <ol className="text-xs text-[#666666] space-y-1 list-decimal list-inside">
-                    <li>Busca <strong>@TheSereneLensBot</strong> en Telegram</li>
-                    <li>Inicia el bot con <code className="bg-[#E2ECE0] px-1 rounded">/start</code></li>
-                    <li>Envía tu código de usuario: <code className="bg-[#E2ECE0] px-1 rounded">{user?.id}</code></li>
+                    <li>
+                      Busca <strong>@TheSereneLensBot</strong> en Telegram
+                    </li>
+                    <li>
+                      Inicia el bot con <code className="bg-[#E2ECE0] px-1 rounded">/start</code>
+                    </li>
+                    <li>
+                      Envía tu código de usuario: <code className="bg-[#E2ECE0] px-1 rounded">{user?.id}</code>
+                    </li>
                   </ol>
                 </div>
               </div>
@@ -300,19 +336,28 @@ export default function ProfilePage() {
                 <Button variant="outline" size="sm" onClick={() => setShowDelete(false)}>
                   {t("profile.cancel", locale)}
                 </Button>
-                <Button variant="outline" size="sm" className="border-[#E07070] text-[#E07070] hover:bg-[#FEF2F2]" onClick={handleDelete}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-[#E07070] text-[#E07070] hover:bg-[#FEF2F2]"
+                  onClick={handleDelete}
+                >
                   {t("profile.confirmDelete", locale)}
                 </Button>
               </div>
             ) : (
-              <Button variant="outline" size="sm" className="border-[#E07070] text-[#E07070] hover:bg-[#FEF2F2]" onClick={() => setShowDelete(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[#E07070] text-[#E07070] hover:bg-[#FEF2F2]"
+                onClick={() => setShowDelete(true)}
+              >
                 <Trash2 className="w-4 h-4 mr-1.5" />
                 {t("profile.deleteAccount", locale)}
               </Button>
             )}
           </CardContent>
         </Card>
-
       </div>
     </div>
   )

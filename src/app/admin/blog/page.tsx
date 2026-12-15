@@ -31,7 +31,15 @@ export default function AdminBlogPage() {
   const { data: session, status } = useSession()
   const [posts, setPosts] = useState<BlogPost[]>([])
   const [editing, setEditing] = useState<string | null>(null)
-  const [form, setForm] = useState({ title: "", slug: "", excerpt: "", content: "", category: "", image: "", published: false })
+  const [form, setForm] = useState({
+    title: "",
+    slug: "",
+    excerpt: "",
+    content: "",
+    category: "",
+    image: "",
+    published: false
+  })
   const [generating, setGenerating] = useState(false)
   const [genKeyword, setGenKeyword] = useState("")
   const [genContext, setGenContext] = useState("")
@@ -43,7 +51,8 @@ export default function AdminBlogPage() {
       const res = await apiFetch("/api/admin/blog/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keyword: genKeyword, context: genContext }) })
+        body: JSON.stringify({ keyword: genKeyword, context: genContext })
+      })
       const data = await res.json()
       const payload = data?.data || data
       if (payload?.content) {
@@ -52,23 +61,32 @@ export default function AdminBlogPage() {
       } else {
         toast.error(errMessage(payload, "Error al generar"))
       }
-    } catch { toast.error("Error al generar borrador") }
-    finally { setGenerating(false) }
+    } catch {
+      toast.error("Error al generar borrador")
+    } finally {
+      setGenerating(false)
+    }
   }
 
   useEffect(() => {
     if (session?.user?.role === "ADMIN") {
       fetch("/api/admin/blog")
-        .then((r) => r.ok ? r.json() : { data: { posts: [] } })
+        .then((r) => (r.ok ? r.json() : { data: { posts: [] } }))
         .then((d) => setPosts(d?.data?.posts || d.posts || []))
         .catch(() => toast.error("Error al cargar artículos"))
     }
   }, [session])
 
-  if (status === "loading") return <div className="min-h-screen pt-24 flex items-center justify-center"><ListSkeleton rows={5} /></div>
+  if (status === "loading")
+    return (
+      <div className="min-h-screen pt-24 flex items-center justify-center">
+        <ListSkeleton rows={5} />
+      </div>
+    )
   if (!session || session.user.role !== "ADMIN") redirect("/")
 
-  const resetForm = () => setForm({ title: "", slug: "", excerpt: "", content: "", category: "", image: "", published: false })
+  const resetForm = () =>
+    setForm({ title: "", slug: "", excerpt: "", content: "", category: "", image: "", published: false })
 
   const createPost = async () => {
     if (!form.title || !form.slug) return
@@ -76,7 +94,8 @@ export default function AdminBlogPage() {
       const res = await apiFetch("/api/admin/blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, slug: form.slug.toLowerCase().replace(/\s+/g, "-") }) })
+        body: JSON.stringify({ ...form, slug: form.slug.toLowerCase().replace(/\s+/g, "-") })
+      })
       if (res.ok) {
         const data = await res.json()
         const post = data?.data?.post || data.post
@@ -98,7 +117,8 @@ export default function AdminBlogPage() {
       const res = await apiFetch("/api/admin/blog", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }) })
+        body: JSON.stringify({ id })
+      })
       if (res.ok) {
         setPosts(posts.filter((p) => p.id !== id))
         toast.success("Artículo eliminado")
@@ -116,7 +136,8 @@ export default function AdminBlogPage() {
       const res = await apiFetch("/api/admin/blog", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: post.id, published: !post.published }) })
+        body: JSON.stringify({ id: post.id, published: !post.published })
+      })
       if (res.ok) {
         setPosts(posts.map((p) => (p.id === post.id ? { ...p, published: !p.published } : p)))
       } else {
@@ -131,7 +152,9 @@ export default function AdminBlogPage() {
     <div className="min-h-screen bg-[#F8F9FA] pt-24 pb-16 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">{t("common.back", locale)}</Link>
+          <Link href="/admin" className="text-sm text-[#666666] hover:text-[#1A1A1A]">
+            {t("common.back", locale)}
+          </Link>
           <Badge variant="secondary" className="mb-4 rounded-full px-4 py-1.5">
             <Newspaper className="w-3.5 h-3.5 mr-2" />
             Blog
@@ -160,7 +183,12 @@ export default function AdminBlogPage() {
                   onChange={(e) => setGenKeyword(e.target.value)}
                   className="flex-1 rounded-lg border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
-                <Button onClick={generateDraft} disabled={generating || !genKeyword.trim()} className="rounded-lg" size="sm">
+                <Button
+                  onClick={generateDraft}
+                  disabled={generating || !genKeyword.trim()}
+                  className="rounded-lg"
+                  size="sm"
+                >
                   {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   {generating ? "Generando..." : "Generar"}
                 </Button>
@@ -246,9 +274,11 @@ export default function AdminBlogPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <Link href={`/blog/${post.slug}`} target="_blank">
-                    <Button variant="ghost" size="sm"><ExternalLink className="w-3.5 h-3.5" /></Button>
-                  </Link>
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link href={`/blog/${post.slug}`} target="_blank">
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  </Button>
                   <Button variant="ghost" size="sm" onClick={() => togglePublish(post)}>
                     {post.published ? "Ocultar" : "Publicar"}
                   </Button>
@@ -259,9 +289,7 @@ export default function AdminBlogPage() {
               </CardContent>
             </Card>
           ))}
-          {posts.length === 0 && (
-            <p className="text-center text-[#666666] py-10">No hay artículos aún</p>
-          )}
+          {posts.length === 0 && <p className="text-center text-[#666666] py-10">No hay artículos aún</p>}
         </div>
       </div>
     </div>

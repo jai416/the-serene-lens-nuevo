@@ -181,12 +181,12 @@ export default function AnalysisResultsPage() {
           </div>
           <h2 className="font-serif text-xl font-semibold mb-2 text-[#1A1A1A]">Análisis no encontrado</h2>
           <p className="text-[#666666] text-sm mb-6">Este análisis no existe o ha sido eliminado.</p>
-          <Link href="/analysis">
-            <Button variant="primary">
+          <Button variant="primary" asChild>
+            <Link href="/analysis">
               <Scan className="w-4 h-4 mr-2" />
               Nuevo análisis
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     )
@@ -300,7 +300,9 @@ export default function AnalysisResultsPage() {
                   <p className="text-sm font-medium text-[#1A1A1A]">{result.recommendations.length} sugerencias</p>
                 </div>
               </div>
-              <p className="text-[10px] text-[#6B6B6B] mt-2">Basado únicamente en observaciones visuales de las fotografías.</p>
+              <p className="text-[10px] text-[#6B6B6B] mt-2">
+                Basado únicamente en observaciones visuales de las fotografías.
+              </p>
             </CardContent>
           </Card>
 
@@ -349,9 +351,7 @@ export default function AnalysisResultsPage() {
                           {obs.badge}
                         </div>
                         {explanation && (
-                          <p className="text-[10px] text-[#6B6B6B] mt-2 italic">
-                            Por qué: {explanation}
-                          </p>
+                          <p className="text-[10px] text-[#6B6B6B] mt-2 italic">Por qué: {explanation}</p>
                         )}
                       </div>
                     )
@@ -382,7 +382,9 @@ export default function AnalysisResultsPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-[10px] text-[#6B6B6B] mt-3">Basado únicamente en observaciones visuales de las fotografías proporcionadas.</p>
+                <p className="text-[10px] text-[#6B6B6B] mt-3">
+                  Basado únicamente en observaciones visuales de las fotografías proporcionadas.
+                </p>
               </CardContent>
             </Card>
           )}
@@ -475,18 +477,18 @@ export default function AnalysisResultsPage() {
                 piel.
               </p>
               <div className="flex flex-wrap gap-2">
-                <Link href="/products">
-                  <Button variant="secondary">
+                <Button variant="secondary" asChild>
+                  <Link href="/products">
                     <ShoppingBag className="w-4 h-4 mr-2" />
                     Ver catálogo de productos
-                  </Button>
-                </Link>
-                <Link href="/ingredients-analyzer">
-                  <Button variant="outline">
+                  </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link href="/ingredients-analyzer">
                     <Scan className="w-4 h-4 mr-2" />
                     Escanear ingredientes
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -505,18 +507,18 @@ export default function AnalysisResultsPage() {
                 visuales de tu piel. Tu historial completo estará disponible para comparar la evolución.
               </p>
               <div className="flex flex-wrap gap-2">
-                <Link href="/dashboard/history">
-                  <Button variant="secondary">
+                <Button variant="secondary" asChild>
+                  <Link href="/dashboard/history">
                     <History className="w-4 h-4 mr-2" />
                     Ver historial completo
-                  </Button>
-                </Link>
-                <Link href="/analysis">
-                  <Button variant="primary">
+                  </Link>
+                </Button>
+                <Button variant="primary" asChild>
+                  <Link href="/analysis">
                     <Scan className="w-4 h-4 mr-2" />
                     Nueva observación
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -725,17 +727,15 @@ export default function AnalysisResultsPage() {
                       ))}
                     </ul>
                     <div className="flex flex-wrap gap-3">
-                      <Link href="/pricing">
-                        <Button variant="primary" className="px-6">
+                      <Button variant="primary" className="px-6" asChild>
+                        <Link href="/pricing">
                           Ver planes
                           <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
-                      </Link>
-                      <Link href="/dashboard/subscription">
-                        <Button variant="secondary" className="px-6">
-                          Gestionar plan
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
+                      <Button variant="secondary" className="px-6" asChild>
+                        <Link href="/dashboard/subscription">Gestionar plan</Link>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -745,18 +745,18 @@ export default function AnalysisResultsPage() {
 
           {/* ─── Actions ─── */}
           <div className="flex gap-3 pt-2">
-            <Link href="/dashboard/history" className="flex-1">
-              <Button variant="secondary" className="w-full">
+            <Button variant="secondary" className="w-full" asChild>
+              <Link href="/dashboard/history" className="flex-1">
                 <Clock className="w-4 h-4 mr-2" />
                 Ver historial
-              </Button>
-            </Link>
-            <Link href="/analysis" className="flex-1">
-              <Button variant="primary" className="w-full">
+              </Link>
+            </Button>
+            <Button variant="primary" className="w-full" asChild>
+              <Link href="/analysis" className="flex-1">
                 <Scan className="w-4 h-4 mr-2" />
                 Nueva observación
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

@@ -156,12 +156,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <span className="text-[#1A1A1A] truncate max-w-[200px]">{post.title}</span>
         </nav>
 
-        <Link href="/blog">
-          <Button variant="ghost" size="sm" className="mb-6">
+        <Button variant="ghost" size="sm" className="mb-6" asChild>
+          <Link href="/blog">
             <ArrowLeft className="w-4 h-4 mr-1.5" />
             Volver al blog
-          </Button>
-        </Link>
+          </Link>
+        </Button>
 
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <Badge variant="secondary" className="rounded-full px-4 py-1.5">

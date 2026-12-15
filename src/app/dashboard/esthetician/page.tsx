@@ -8,10 +8,31 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
-  User, Users, FileText, Settings, TrendingUp, Calendar,
-  Search, Plus, ChevronRight, Clock, Activity, Building2,
-  Edit2, Trash2, X, Loader2, Mail, Phone, MapPin,
-  Gift, Share2, Copy, Check, BadgeCheck } from "lucide-react"
+  User,
+  Users,
+  FileText,
+  Settings,
+  TrendingUp,
+  Calendar,
+  Search,
+  Plus,
+  ChevronRight,
+  Clock,
+  Activity,
+  Building2,
+  Edit2,
+  Trash2,
+  X,
+  Loader2,
+  Mail,
+  Phone,
+  MapPin,
+  Gift,
+  Share2,
+  Copy,
+  Check,
+  BadgeCheck
+} from "lucide-react"
 import { toast } from "sonner"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
@@ -73,7 +94,7 @@ export default function EstheticianPage() {
       const [clinicRes, clientsRes, referredRes] = await Promise.all([
         fetch("/api/user/clinic"),
         fetch(`/api/esthetician/clients?${params}`),
-        fetch("/api/esthetician/referred"),
+        fetch("/api/esthetician/referred")
       ])
       const clinicData = await clinicRes.json()
       const clientsData = await clientsRes.json()
@@ -92,17 +113,23 @@ export default function EstheticianPage() {
     }
   }, [page, search])
 
-  useEffect(() => { if (session) fetchData() }, [fetchData, session])
+  useEffect(() => {
+    if (session) fetchData()
+  }, [fetchData, session])
 
   const handleAddClient = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newClient.name.trim()) { toast.error("El nombre es obligatorio"); return }
+    if (!newClient.name.trim()) {
+      toast.error("El nombre es obligatorio")
+      return
+    }
     setAdding(true)
     try {
       const res = await apiFetch("/api/esthetician/clients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newClient) })
+        body: JSON.stringify(newClient)
+      })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error || "Error al crear cliente")
       toast.success("Cliente añadido")
@@ -120,7 +147,8 @@ export default function EstheticianPage() {
     if (!confirm(`¿Eliminar a "${name}"? Esta acción no se puede deshacer.`)) return
     try {
       const res = await apiFetch(`/api/esthetician/clients/${id}`, {
-        method: "DELETE" })
+        method: "DELETE"
+      })
       if (!res.ok) throw new Error()
       toast.success("Cliente eliminado")
       fetchData()
@@ -154,12 +182,12 @@ export default function EstheticianPage() {
               <Plus className="w-4 h-4 mr-1.5" />
               {locale === "en" ? "Add Client" : "Añadir Cliente"}
             </Button>
-            <Link href="/dashboard/report">
-              <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" asChild>
+              <Link href="/dashboard/report">
                 <FileText className="w-4 h-4 mr-1.5" />
                 {t("esthetician.newReport", locale)}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
 
@@ -167,9 +195,19 @@ export default function EstheticianPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: locale === "en" ? "Patients" : "Pacientes", value: clients.length, icon: Users, color: "#88B078" },
-            { label: locale === "en" ? "Total Analyses" : "Total Análisis", value: totalAnalyses, icon: Activity, color: "#88B078" },
+            {
+              label: locale === "en" ? "Total Analyses" : "Total Análisis",
+              value: totalAnalyses,
+              icon: Activity,
+              color: "#88B078"
+            },
             { label: locale === "en" ? "Appointments" : "Citas", value: "—", icon: Calendar, color: "#D4A843" },
-            { label: locale === "en" ? "Growth" : "Crecimiento", value: clients.length > 0 ? "+" + clients.length : "—", icon: TrendingUp, color: "#D4A843" },
+            {
+              label: locale === "en" ? "Growth" : "Crecimiento",
+              value: clients.length > 0 ? "+" + clients.length : "—",
+              icon: TrendingUp,
+              color: "#D4A843"
+            }
           ].map((stat) => (
             <Card key={stat.label} className="p-4 border border-[#E8E8E8]/60">
               <CardContent className="p-0">
@@ -205,19 +243,29 @@ export default function EstheticianPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[#1A1A1A]">{clinic?.name || "—"}</p>
-                  <p className="text-xs text-[#666666]">{clinic?.licenseNumber ? `Lic. ${clinic.licenseNumber}` : "Sin licencia"}</p>
+                  <p className="text-xs text-[#666666]">
+                    {clinic?.licenseNumber ? `Lic. ${clinic.licenseNumber}` : "Sin licencia"}
+                  </p>
                 </div>
               </div>
               <div className="space-y-1.5 text-xs">
-                {clinic?.address && <p className="text-[#666666]"><MapPin className="w-4 h-4 inline" /> {clinic.address}</p>}
-                {clinic?.phone && <p className="text-[#666666]"><Phone className="w-4 h-4 inline" /> {clinic.phone}</p>}
+                {clinic?.address && (
+                  <p className="text-[#666666]">
+                    <MapPin className="w-4 h-4 inline" /> {clinic.address}
+                  </p>
+                )}
+                {clinic?.phone && (
+                  <p className="text-[#666666]">
+                    <Phone className="w-4 h-4 inline" /> {clinic.phone}
+                  </p>
+                )}
               </div>
-              <Link href="/dashboard/clinic-settings">
-                <Button variant="ghost" size="sm" className="text-xs mt-4 w-full justify-between">
+              <Button variant="ghost" size="sm" className="text-xs mt-4 w-full justify-between" asChild>
+                <Link href="/dashboard/clinic-settings">
                   <Edit2 className="w-3 h-3 mr-1.5" />
                   {locale === "en" ? "Edit Profile" : "Editar Perfil"} <ChevronRight className="w-3 h-3" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
 
@@ -227,7 +275,9 @@ export default function EstheticianPage() {
                 <h2 className="font-semibold text-sm text-[#1A1A1A] flex items-center gap-2">
                   <Users className="w-4 h-4 text-[#8A6A1F]" />
                   {locale === "en" ? "My Patients" : "Mis Pacientes"}
-                  <Badge variant="secondary" className="text-[10px] ml-1">{clients.length}/200</Badge>
+                  <Badge variant="secondary" className="text-[10px] ml-1">
+                    {clients.length}/200
+                  </Badge>
                 </h2>
                 <div className="relative w-48">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#666666]" />
@@ -235,14 +285,19 @@ export default function EstheticianPage() {
                     type="text"
                     placeholder={locale === "en" ? "Search..." : "Buscar..."}
                     value={search}
-                    onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+                    onChange={(e) => {
+                      setSearch(e.target.value)
+                      setPage(1)
+                    }}
                     className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E8E8E8] bg-white text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#88B078]"
                   />
                 </div>
               </div>
 
               {loading ? (
-                <div className="text-center py-8"><Loader2 className="w-6 h-6 animate-spin mx-auto text-[#4F7A3A]" /></div>
+                <div className="text-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#4F7A3A]" />
+                </div>
               ) : clients.length === 0 ? (
                 <div className="text-center py-8">
                   <Users className="w-10 h-10 mx-auto mb-3 text-[#666666]" />
@@ -257,7 +312,10 @@ export default function EstheticianPage() {
               ) : (
                 <div className="space-y-1">
                   {clients.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#FFF9E6] transition-colors group">
+                    <div
+                      key={c.id}
+                      className="flex items-center justify-between p-3 rounded-xl hover:bg-[#FFF9E6] transition-colors group"
+                    >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="w-8 h-8 rounded-full bg-[#E2ECE0] flex items-center justify-center text-sm font-medium text-[#4F7A3A] shrink-0">
                           {c.name.charAt(0).toUpperCase()}
@@ -265,9 +323,21 @@ export default function EstheticianPage() {
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-[#1A1A1A] truncate">{c.name}</p>
                           <div className="flex items-center gap-2 text-xs text-[#666666]">
-                            {c.email && <span className="flex items-center gap-0.5 min-w-0"><Mail className="w-3 h-3 shrink-0" /><span className="break-all">{c.email}</span></span>}
-                            {c.phone && <span className="flex items-center gap-0.5"><Phone className="w-3 h-3" />{c.phone}</span>}
-                            <span>· {c._count.analyses} {locale === "en" ? "analyses" : "análisis"}</span>
+                            {c.email && (
+                              <span className="flex items-center gap-0.5 min-w-0">
+                                <Mail className="w-3 h-3 shrink-0" />
+                                <span className="break-all">{c.email}</span>
+                              </span>
+                            )}
+                            {c.phone && (
+                              <span className="flex items-center gap-0.5">
+                                <Phone className="w-3 h-3" />
+                                {c.phone}
+                              </span>
+                            )}
+                            <span>
+                              · {c._count.analyses} {locale === "en" ? "analyses" : "análisis"}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -288,13 +358,23 @@ export default function EstheticianPage() {
 
               {totalPages > 1 && (
                 <div className="flex justify-center gap-2 mt-4 pt-4 border-t border-[#E8E8E8]">
-                  <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
                     className="px-3 py-1 text-xs rounded-lg border border-[#E8E8E8] text-[#666666] hover:bg-[#E2ECE0] disabled:opacity-40 transition-colors"
-                  >Anterior</button>
-                  <span className="text-xs text-[#666666] self-center">{page}/{totalPages}</span>
-                  <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                  >
+                    Anterior
+                  </button>
+                  <span className="text-xs text-[#666666] self-center">
+                    {page}/{totalPages}
+                  </span>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
                     className="px-3 py-1 text-xs rounded-lg border border-[#E8E8E8] text-[#666666] hover:bg-[#E2ECE0] disabled:opacity-40 transition-colors"
-                  >Siguiente</button>
+                  >
+                    Siguiente
+                  </button>
                 </div>
               )}
             </CardContent>
@@ -325,7 +405,11 @@ export default function EstheticianPage() {
                         }}
                         className="p-1.5 rounded-lg hover:bg-white transition-colors"
                       >
-                        {copied ? <Check className="w-4 h-4 text-[#4F7A3A]" /> : <Copy className="w-4 h-4 text-[#666666]" />}
+                        {copied ? (
+                          <Check className="w-4 h-4 text-[#4F7A3A]" />
+                        ) : (
+                          <Copy className="w-4 h-4 text-[#666666]" />
+                        )}
                       </button>
                     </div>
                     <p className="text-xs text-[#666666] mt-0.5">
@@ -336,12 +420,12 @@ export default function EstheticianPage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Link href="/dashboard/esthetician/marketing">
-                    <Button variant="primary" size="sm">
+                  <Button variant="primary" size="sm" asChild>
+                    <Link href="/dashboard/esthetician/marketing">
                       <Gift className="w-3.5 h-3.5 mr-1.5" />
                       {locale === "en" ? "Marketing Kit" : "Kit Marketing"}
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -353,11 +437,36 @@ export default function EstheticianPage() {
           <h2 className="font-semibold text-base text-[#1A1A1A] mb-4">{t("esthetician.tools", locale)}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: t("esthetician.toolPDF", locale), icon: FileText, href: "/dashboard/report", desc: t("esthetician.toolPDFDesc", locale) },
-              { label: t("esthetician.toolHistory", locale), icon: Clock, href: "/dashboard/history", desc: t("esthetician.toolHistoryDesc", locale) },
-              { label: locale === "en" ? "Marketing Kit" : "Kit Marketing", icon: Gift, href: "/dashboard/esthetician/marketing", desc: locale === "en" ? "Grow your practice" : "Haz crecer tu práctica" },
-              { label: t("esthetician.toolAnalysis", locale), icon: Activity, href: "/analysis", desc: t("esthetician.toolAnalysisDesc", locale) },
-              { label: locale === "en" ? "Clinic Panel" : "Panel de Clínica", icon: Building2, href: "/dashboard/b2b", desc: locale === "en" ? "Your clinic at a glance" : "Tu clínica de un vistazo" },
+              {
+                label: t("esthetician.toolPDF", locale),
+                icon: FileText,
+                href: "/dashboard/report",
+                desc: t("esthetician.toolPDFDesc", locale)
+              },
+              {
+                label: t("esthetician.toolHistory", locale),
+                icon: Clock,
+                href: "/dashboard/history",
+                desc: t("esthetician.toolHistoryDesc", locale)
+              },
+              {
+                label: locale === "en" ? "Marketing Kit" : "Kit Marketing",
+                icon: Gift,
+                href: "/dashboard/esthetician/marketing",
+                desc: locale === "en" ? "Grow your practice" : "Haz crecer tu práctica"
+              },
+              {
+                label: t("esthetician.toolAnalysis", locale),
+                icon: Activity,
+                href: "/analysis",
+                desc: t("esthetician.toolAnalysisDesc", locale)
+              },
+              {
+                label: locale === "en" ? "Clinic Panel" : "Panel de Clínica",
+                icon: Building2,
+                href: "/dashboard/b2b",
+                desc: locale === "en" ? "Your clinic at a glance" : "Tu clínica de un vistazo"
+              }
             ].map((tool) => (
               <Link key={tool.href} href={tool.href}>
                 <Card className="p-4 hover:-translate-y-0.5 transition-all duration-200 border border-[#E8E8E8]/60 cursor-pointer h-full">
@@ -384,7 +493,9 @@ export default function EstheticianPage() {
                 <h3 className="font-serif text-lg font-semibold text-[#1A1A1A]">
                   {locale === "en" ? "Add New Patient" : "Añadir Nuevo Paciente"}
                 </h3>
-                <button onClick={() => setShowAddModal(false)} className="p-1 rounded-lg hover:bg-[#F0F0F0] transition-colors"
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="p-1 rounded-lg hover:bg-[#F0F0F0] transition-colors"
                   aria-label={locale === "en" ? "Close" : "Cerrar"}
                 >
                   <X className="w-5 h-5 text-[#666666]" />
@@ -395,36 +506,69 @@ export default function EstheticianPage() {
                   <label htmlFor="modal-client-name" className="block text-xs font-medium text-[#1A1A1A] mb-1">
                     {locale === "en" ? "Name" : "Nombre"} <span className="text-[#E07070]">*</span>
                   </label>
-                  <input id="modal-client-name" type="text" value={newClient.name} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
+                  <input
+                    id="modal-client-name"
+                    type="text"
+                    value={newClient.name}
+                    onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#88B078] text-[#1A1A1A]"
-                    placeholder={locale === "en" ? "Patient name" : "Nombre del paciente"} required />
+                    placeholder={locale === "en" ? "Patient name" : "Nombre del paciente"}
+                    required
+                  />
                 </div>
                 <div>
-                  <label htmlFor="modal-client-email" className="block text-xs font-medium text-[#1A1A1A] mb-1">Email</label>
-                  <input id="modal-client-email" type="email" value={newClient.email} onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
+                  <label htmlFor="modal-client-email" className="block text-xs font-medium text-[#1A1A1A] mb-1">
+                    Email
+                  </label>
+                  <input
+                    id="modal-client-email"
+                    type="email"
+                    value={newClient.email}
+                    onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#88B078] text-[#1A1A1A]"
-                    placeholder="paciente@email.com" />
+                    placeholder="paciente@email.com"
+                  />
                 </div>
                 <div>
-                  <label htmlFor="modal-client-phone" className="block text-xs font-medium text-[#1A1A1A] mb-1">Teléfono</label>
-                  <input id="modal-client-phone" type="text" value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
+                  <label htmlFor="modal-client-phone" className="block text-xs font-medium text-[#1A1A1A] mb-1">
+                    Teléfono
+                  </label>
+                  <input
+                    id="modal-client-phone"
+                    type="text"
+                    value={newClient.phone}
+                    onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#88B078] text-[#1A1A1A]"
-                    placeholder="+53 5 1234567" />
+                    placeholder="+53 5 1234567"
+                  />
                 </div>
                 <div>
                   <label htmlFor="modal-client-notes" className="block text-xs font-medium text-[#1A1A1A] mb-1">
                     {locale === "en" ? "Notes" : "Notas"}
                   </label>
-                  <textarea id="modal-client-notes" value={newClient.notes} onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })} rows={3}
+                  <textarea
+                    id="modal-client-notes"
+                    value={newClient.notes}
+                    onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })}
+                    rows={3}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#88B078] text-[#1A1A1A] resize-none"
-                    placeholder={locale === "en" ? "Skin type, concerns, treatments..." : "Tipo de piel, preocupaciones, tratamientos..."} />
+                    placeholder={
+                      locale === "en"
+                        ? "Skin type, concerns, treatments..."
+                        : "Tipo de piel, preocupaciones, tratamientos..."
+                    }
+                  />
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="secondary" size="sm" onClick={() => setShowAddModal(false)}>
                     {locale === "en" ? "Cancel" : "Cancelar"}
                   </Button>
                   <Button type="submit" variant="primary" size="sm" disabled={adding}>
-                    {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Plus className="w-3.5 h-3.5 mr-1.5" />}
+                    {adding ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                    ) : (
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                    )}
                     {locale === "en" ? "Add" : "Añadir"}
                   </Button>
                 </div>

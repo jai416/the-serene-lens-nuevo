@@ -8,10 +8,20 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import {
-  CheckCircle2, CreditCard, Lock, Zap,
-  DollarSign, Coins, WalletCards, Loader2, AlertCircle,
-  ShoppingBag, Repeat, X } from "lucide-react"
-import { PLANS, PACKS, CUP_RATE } from "@/lib/pricing"
+  CheckCircle2,
+  CreditCard,
+  Lock,
+  Zap,
+  DollarSign,
+  Coins,
+  WalletCards,
+  Loader2,
+  AlertCircle,
+  ShoppingBag,
+  Repeat
+} from "lucide-react"
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter } from "@/components/ui/dialog"
+import { PLANS, PACKS, CUP_RATE, annualSavingsPercent } from "@/lib/pricing"
 import { getPlan, getPack } from "@/lib/pricing"
 import { toast } from "sonner"
 import { apiFetch } from "@/lib/csrf-client"
@@ -42,7 +52,11 @@ export default function PricingPage() {
   const [error, setError] = useState("")
   const [selectedTransfer, setSelectedTransfer] = useState<TransferData | null>(null)
   const [giftModal, setGiftModal] = useState<{ packId: string; email: string; sending: boolean } | null>(null)
-  const [confirmPurchase, setConfirmPurchase] = useState<{ id: string; type: "plan" | "pack"; provider: PayProvider } | null>(null)
+  const [confirmPurchase, setConfirmPurchase] = useState<{
+    id: string
+    type: "plan" | "pack"
+    provider: PayProvider
+  } | null>(null)
   const loadingStartRef = useRef(0)
 
   useEffect(() => {
@@ -59,7 +73,8 @@ export default function PricingPage() {
 
   function getPaymentLoadingText(): string {
     if (loadingElapsed < 8000) return "Conectando con la pasarela de pago..."
-    if (loadingElapsed < 20000) return "Conectando de forma segura con la pasarela... (esto puede tomar hasta 20 segundos)"
+    if (loadingElapsed < 20000)
+      return "Conectando de forma segura con la pasarela... (esto puede tomar hasta 20 segundos)"
     return "Aún conectando... por favor no recargues ni cierres esta página"
   }
 
@@ -82,7 +97,8 @@ export default function PricingPage() {
       const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(provider === "qvapay" ? { plan: planId } : { plan: planId, provider: "paypal" }) })
+        body: JSON.stringify(provider === "qvapay" ? { plan: planId } : { plan: planId, provider: "paypal" })
+      })
 
       const data = await res.json()
       const payload = data?.data || data
@@ -124,7 +140,8 @@ export default function PricingPage() {
       const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(provider === "qvapay" ? { plan: packId } : { packType: packId, provider: "paypal" }) })
+        body: JSON.stringify(provider === "qvapay" ? { plan: packId } : { packType: packId, provider: "paypal" })
+      })
 
       const data = await res.json()
       const payload = data?.data || data
@@ -160,7 +177,8 @@ export default function PricingPage() {
       const res = await apiFetch("/api/payments/create-transfer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: id, amount }) })
+        body: JSON.stringify({ plan: id, amount })
+      })
 
       const data = await res.json()
       const payload = data?.data || data
@@ -183,7 +201,10 @@ export default function PricingPage() {
     loading === `${id}-paypal` || loading === `${id}-qvapay` || loading === `${id}-transfer`
 
   const handleGiftPack = (packId: string) => {
-    if (!session) { router.push("/login?callbackUrl=/pricing"); return }
+    if (!session) {
+      router.push("/login?callbackUrl=/pricing")
+      return
+    }
     setGiftModal({ packId, email: "", sending: false })
   }
 
@@ -195,7 +216,8 @@ export default function PricingPage() {
       const res = await apiFetch("/api/payments/gift", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packType: giftModal.packId, recipientEmail: giftModal.email }) })
+        body: JSON.stringify({ packType: giftModal.packId, recipientEmail: giftModal.email })
+      })
       const data = await res.json()
       const payload = data?.data || data
       if (!res.ok) throw new Error(errMessage(payload, "Error al enviar regalo"))
@@ -220,127 +242,141 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen pt-24 pb-16 px-4 bg-[#F8F9FA]">
       {/* Confirm Purchase Modal */}
-      {confirmPurchase && (() => {
-        const planDef = confirmPurchase.type === "plan" ? getPlan(confirmPurchase.id) : null
-        const packDef = confirmPurchase.type === "pack" ? getPack(confirmPurchase.id) : null
-        const item = planDef || packDef
-        return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setConfirmPurchase(null)}>
-            <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl relative" onClick={(e) => e.stopPropagation()}>
-              <button onClick={() => setConfirmPurchase(null)} className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#E8E8E8] transition-colors text-[#666666]" aria-label="Cerrar">
-                <X className="w-4 h-4" />
-              </button>
-              <div className="text-center mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[#88B078]/10 flex items-center justify-center mx-auto mb-3">
-                  <ShoppingBag className="w-6 h-6 text-[#4F7A3A]" />
-                </div>
-                <h3 className="text-lg font-semibold text-[#1A1A1A]">Confirmar compra</h3>
-              </div>
-              <div className="space-y-3 text-sm mb-6">
-                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                  <span className="text-[#666666]">Producto</span>
-                  <span className="font-medium text-[#1A1A1A]">{item?.name}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                  <span className="text-[#666666]">Precio</span>
-                  <span className="font-semibold text-[#1A1A1A]">${item?.priceUSD.toFixed(2)} USD</span>
-                </div>
-                {planDef && (
-                  <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                    <span className="text-[#666666]">Ciclo</span>
-                    <span className="font-medium text-[#1A1A1A]">{planDef.period}</span>
+      {confirmPurchase &&
+        (() => {
+          const planDef = confirmPurchase.type === "plan" ? getPlan(confirmPurchase.id) : null
+          const packDef = confirmPurchase.type === "pack" ? getPack(confirmPurchase.id) : null
+          const item = planDef || packDef
+          return (
+            <Dialog
+              open={Boolean(confirmPurchase)}
+              onOpenChange={(open) => {
+                if (!open) setConfirmPurchase(null)
+              }}
+            >
+              <DialogContent className="max-w-sm">
+                <DialogHeader className="text-center sm:text-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#88B078]/10 flex items-center justify-center mx-auto mb-3">
+                    <ShoppingBag className="w-6 h-6 text-[#4F7A3A]" />
                   </div>
-                )}
-                {packDef && (
+                  <DialogTitle className="text-lg font-semibold text-[#1A1A1A]">Confirmar compra</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-3 text-sm mb-6">
                   <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                    <span className="text-[#666666]">Análisis</span>
-                    <span className="font-medium text-[#1A1A1A]">{packDef.analyses} análisis</span>
+                    <span className="text-[#666666]">Producto</span>
+                    <span className="font-medium text-[#1A1A1A]">{item?.name}</span>
                   </div>
-                )}
-              </div>
-              <div className="flex flex-col gap-2">
-                <Button
-                  onClick={() => {
-                    if (confirmPurchase.type === "plan") executeSubscribe(confirmPurchase.id, confirmPurchase.provider)
-                    else executeBuyPack(confirmPurchase.id, confirmPurchase.provider)
-                  }}
-                  variant="primary"
-                  className="w-full py-4"
-                >
-                  <Lock className="w-4 h-4 mr-2" />
-                  Confirmar y pagar
-                </Button>
-                <Button onClick={() => setConfirmPurchase(null)} variant="outline" className="w-full py-3">
-                  Cancelar
-                </Button>
-              </div>
-              <p className="text-xs text-center text-[#666666] mt-4">
-                {confirmPurchase.provider === "qvapay"
-                  ? "Pago procesado de forma segura por QvaPay. No almacenamos información de pago."
-                  : "Pago procesado de forma segura por PayPal. No almacenamos información de pago."}
-              </p>
-            </div>
-          </div>
-        )
-      })()}
+                  <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                    <span className="text-[#666666]">Precio</span>
+                    <span className="font-semibold text-[#1A1A1A]">${item?.priceUSD.toFixed(2)} USD</span>
+                  </div>
+                  {planDef && (
+                    <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                      <span className="text-[#666666]">Ciclo</span>
+                      <span className="font-medium text-[#1A1A1A]">{planDef.period}</span>
+                    </div>
+                  )}
+                  {packDef && (
+                    <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                      <span className="text-[#666666]">Análisis</span>
+                      <span className="font-medium text-[#1A1A1A]">{packDef.analyses} análisis</span>
+                    </div>
+                  )}
+                </div>
+                <DialogFooter className="mt-0 flex-col sm:flex-col gap-2">
+                  <Button
+                    onClick={() => {
+                      if (confirmPurchase.type === "plan")
+                        executeSubscribe(confirmPurchase.id, confirmPurchase.provider)
+                      else executeBuyPack(confirmPurchase.id, confirmPurchase.provider)
+                    }}
+                    variant="primary"
+                    className="w-full py-4"
+                  >
+                    <Lock className="w-4 h-4 mr-2" />
+                    Confirmar y pagar
+                  </Button>
+                  <Button onClick={() => setConfirmPurchase(null)} variant="outline" className="w-full py-3">
+                    Cancelar
+                  </Button>
+                </DialogFooter>
+                <p className="text-xs text-center text-[#666666] mt-4">
+                  {confirmPurchase.provider === "qvapay"
+                    ? "Pago procesado de forma segura por QvaPay. No almacenamos información de pago."
+                    : "Pago procesado de forma segura por PayPal. No almacenamos información de pago."}
+                </p>
+              </DialogContent>
+            </Dialog>
+          )
+        })()}
 
       {/* Transfer Modal */}
       {selectedTransfer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setSelectedTransfer(null)}>
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setSelectedTransfer(null)}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#E8E8E8] transition-colors text-[#666666]"
-              aria-label="Cerrar"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">
-              Transferencia por Transfermóvil
-            </h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                  <span className="text-[#666666]">Código de referencia</span>
-                  <span className="font-mono font-medium text-[#1A1A1A]">{selectedTransfer.referenceCode || selectedTransfer.reference}</span>
-                </div>
-                {(selectedTransfer.account || selectedTransfer.accountNumber) && (
-                  <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                    <span className="text-[#666666]">Número de cuenta</span>
-                    <span className="font-medium text-[#1A1A1A]">{selectedTransfer.account || selectedTransfer.accountNumber}</span>
-                  </div>
-                )}
-                {selectedTransfer.holder && (
-                  <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                    <span className="text-[#666666]">Titular</span>
-                    <span className="font-medium text-[#1A1A1A]">{selectedTransfer.holder}</span>
-                  </div>
-                )}
-                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
-                  <span className="text-[#666666]">Monto a enviar</span>
-                  <span className="font-medium text-[#1A1A1A]">${selectedTransfer.amount?.toFixed(2)}</span>
-                </div>
+        <Dialog
+          open={Boolean(selectedTransfer)}
+          onOpenChange={(open) => {
+            if (!open) setSelectedTransfer(null)
+          }}
+        >
+          <DialogContent className="max-w-sm">
+            <DialogHeader className="text-left">
+              <DialogTitle className="text-lg font-semibold text-[#1A1A1A]">
+                Transferencia por Transfermóvil
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                <span className="text-[#666666]">Código de referencia</span>
+                <span className="font-mono font-medium text-[#1A1A1A]">
+                  {selectedTransfer.referenceCode || selectedTransfer.reference}
+                </span>
               </div>
+              {(selectedTransfer.account || selectedTransfer.accountNumber) && (
+                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                  <span className="text-[#666666]">Número de cuenta</span>
+                  <span className="font-medium text-[#1A1A1A]">
+                    {selectedTransfer.account || selectedTransfer.accountNumber}
+                  </span>
+                </div>
+              )}
+              {selectedTransfer.holder && (
+                <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                  <span className="text-[#666666]">Titular</span>
+                  <span className="font-medium text-[#1A1A1A]">{selectedTransfer.holder}</span>
+                </div>
+              )}
+              <div className="flex justify-between py-2 border-b border-[#E8E8E8]">
+                <span className="text-[#666666]">Monto a enviar</span>
+                <span className="font-medium text-[#1A1A1A]">${selectedTransfer.amount?.toFixed(2)}</span>
+              </div>
+            </div>
             <p className="text-xs text-[#6B6B6B] mt-4 text-center">
               Realiza la transferencia y tu plan se activará manualmente.
             </p>
-            <Button
-              onClick={() => setSelectedTransfer(null)}
-              variant="primary"
-              className="w-full mt-4 py-3"
-            >
-              Entendido
-            </Button>
-          </div>
-        </div>
+            <DialogFooter className="mt-4">
+              <Button onClick={() => setSelectedTransfer(null)} variant="primary" className="w-full py-3">
+                Entendido
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Gift Modal */}
       {giftModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setGiftModal(null)}>
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl relative" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setGiftModal(null)} className="absolute top-3 right-3 text-[#666666] hover:text-[#1A1A1A] text-xl leading-none cursor-pointer">&times;</button>
-            <h3 className="font-semibold text-lg text-[#1A1A1A] mb-3">Regalar análisis</h3>
-            <p className="text-xs text-[#666666] mb-4">Ingresa el email de la persona que recibirá este pack de análisis.</p>
+        <Dialog
+          open={Boolean(giftModal)}
+          onOpenChange={(open) => {
+            if (!open) setGiftModal(null)
+          }}
+        >
+          <DialogContent className="max-w-sm">
+            <DialogHeader className="text-left mb-3">
+              <DialogTitle className="font-semibold text-lg text-[#1A1A1A]">Regalar análisis</DialogTitle>
+            </DialogHeader>
+            <p className="text-xs text-[#666666] mb-4">
+              Ingresa el email de la persona que recibirá este pack de análisis.
+            </p>
             <input
               type="email"
               value={giftModal.email}
@@ -348,21 +384,35 @@ export default function PricingPage() {
               placeholder="email@ejemplo.com"
               className="w-full rounded-xl border border-[#E8E8E8] bg-white px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-1 focus:ring-[#88B078] text-[#1A1A1A]"
             />
-            <Button onClick={submitGift} disabled={giftModal.sending || !giftModal.email} variant="primary" className="w-full">
-              {giftModal.sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {giftModal.sending ? "Enviando..." : "Enviar regalo"}
-            </Button>
-          </div>
-        </div>
+            <DialogFooter className="mt-0">
+              <Button
+                onClick={submitGift}
+                disabled={giftModal.sending || !giftModal.email}
+                variant="primary"
+                className="w-full"
+              >
+                {giftModal.sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                {giftModal.sending ? "Enviando..." : "Enviar regalo"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Trial banner */}
       {session?.user?.trialEndsAt && (
         <div className="max-w-6xl mx-auto mb-8 p-4 rounded-2xl bg-gradient-to-r from-[#FFF9E6] to-[#FFF3CC] border border-[#FCEAA6]">
           <p className="text-sm text-[#1A1A1A] font-medium text-center">
-            Estas disfrutando de tu prueba PREMIUM de 7 días. 
-            Tu plan volvera a Essential el {new Date(session.user.trialEndsAt).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.
-            {new Date(session.user.trialEndsAt) < new Date() ? " Tu prueba ya expiró. Suscríbete para seguir disfrutando." : ""}
+            Estas disfrutando de tu prueba PREMIUM de 7 días. Tu plan volvera a Essential el{" "}
+            {new Date(session.user.trialEndsAt).toLocaleDateString("es-ES", {
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            })}
+            .
+            {new Date(session.user.trialEndsAt) < new Date()
+              ? " Tu prueba ya expiró. Suscríbete para seguir disfrutando."
+              : ""}
           </p>
         </div>
       )}
@@ -380,8 +430,12 @@ export default function PricingPage() {
             Desde análisis individuales hasta suscripciones ilimitadas. Tu eliges.
           </p>
           <div className="flex items-center justify-center gap-4 mt-4 text-xs text-[#666666]">
-            <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-[#4F7A3A]" /> Pago seguro</span>
-            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-[#4F7A3A]" /> Sin compromiso</span>
+            <span className="flex items-center gap-1">
+              <Lock className="w-3 h-3 text-[#4F7A3A]" /> Pago seguro
+            </span>
+            <span className="flex items-center gap-1">
+              <Zap className="w-3 h-3 text-[#4F7A3A]" /> Sin compromiso
+            </span>
           </div>
         </div>
 
@@ -457,9 +511,9 @@ export default function PricingPage() {
 
                 <div className="text-center mb-6">
                   <p className="text-lg font-semibold mb-1 text-[#1A1A1A]">{plan.name}</p>
-                  {plan.annual && (
+                  {plan.annual && annualSavingsPercent(plan) > 0 && (
                     <div className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#88B078] text-[#1A1A1A] mb-2">
-                      AHORRA 16%
+                      AHORRA {annualSavingsPercent(plan)}%
                     </div>
                   )}
                   {plan.priceUSD > 0 ? (
@@ -475,9 +529,7 @@ export default function PricingPage() {
                           ${plan.monthlyPrice.toFixed(2)}/mes al pagar anual
                         </p>
                       )}
-                      <p className="text-xs text-[#6B6B6B] mt-1">
-                        ≈ {plan.priceCUP.toLocaleString("es-CU")} CUP
-                      </p>
+                      <p className="text-xs text-[#6B6B6B] mt-1">≈ {plan.priceCUP.toLocaleString("es-CU")} CUP</p>
                     </>
                   ) : (
                     <div className="flex items-baseline justify-center gap-1">
@@ -489,7 +541,9 @@ export default function PricingPage() {
                 <ul className="space-y-2.5 mb-6 flex-1">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-[#666666]">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${plan.popular ? "text-[#4F7A3A]" : ""}`} />
+                      <CheckCircle2
+                        className={`w-4 h-4 flex-shrink-0 mt-0.5 ${plan.popular ? "text-[#4F7A3A]" : ""}`}
+                      />
                       {f}
                     </li>
                   ))}
@@ -597,9 +651,7 @@ export default function PricingPage() {
                     </span>
                     <span className="text-sm text-[#666666]">USD</span>
                   </div>
-                  <p className="text-xs text-[#6B6B6B] mt-1">
-                    ≈ {pack.priceCUP.toLocaleString("es-CU")} CUP
-                  </p>
+                  <p className="text-xs text-[#6B6B6B] mt-1">≈ {pack.priceCUP.toLocaleString("es-CU")} CUP</p>
                   <p className="text-xs text-[#666666] mt-2">
                     <span className="text-[#1A1A1A] font-medium">{pack.analyses}</span> análisis · Válido por 30 días
                   </p>
@@ -608,7 +660,9 @@ export default function PricingPage() {
                 <ul className="space-y-2.5 mb-6 flex-1">
                   {pack.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-[#666666]">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 mt-0.5 ${pack.popular ? "text-[#4F7A3A]" : ""}`} />
+                      <CheckCircle2
+                        className={`w-4 h-4 flex-shrink-0 mt-0.5 ${pack.popular ? "text-[#4F7A3A]" : ""}`}
+                      />
                       {f}
                     </li>
                   ))}
@@ -660,18 +714,18 @@ export default function PricingPage() {
                       <CreditCard className="w-4 h-4 mr-2" />
                     )}
                     {loading === `${pack.id}-transfer` ? getPaymentLoadingText() : "Pagar con Transfermóvil"}
+                  </Button>
+                  {paypalEnabled && (
+                    <Button
+                      onClick={() => handleGiftPack(pack.id)}
+                      disabled={isLoadingPlan(pack.id)}
+                      variant="outline"
+                      className="w-full py-2.5 text-xs border-[#88B078] text-[#4F7A3A] hover:bg-[#E2ECE0]"
+                    >
+                      <CreditCard className="w-3.5 h-3.5 mr-1.5" />
+                      Regalar
                     </Button>
-                    {paypalEnabled && (
-                      <Button
-                        onClick={() => handleGiftPack(pack.id)}
-                        disabled={isLoadingPlan(pack.id)}
-                        variant="outline"
-                        className="w-full py-2.5 text-xs border-[#88B078] text-[#4F7A3A] hover:bg-[#E2ECE0]"
-                      >
-                        <CreditCard className="w-3.5 h-3.5 mr-1.5" />
-                        Regalar
-                      </Button>
-                    )}
+                  )}
                 </div>
               </Card>
             ))}
@@ -693,11 +747,12 @@ export default function PricingPage() {
         </div>
 
         <p className="text-xs text-[#6B6B6B] text-center max-w-md mx-auto mt-6">
-          Pagos procesados de forma segura a través de PayPal y Transfermóvil.
-          No almacenamos información de pago.
+          Pagos procesados de forma segura a través de PayPal y Transfermóvil. No almacenamos información de pago.
         </p>
         <p className="text-xs text-[#6B6B6B] text-center mt-2">
-          <Link href="/refunds" className="underline hover:text-[#4F7A3A]">Política de reembolsos</Link>
+          <Link href="/refunds" className="underline hover:text-[#4F7A3A]">
+            Política de reembolsos
+          </Link>
         </p>
       </div>
     </div>

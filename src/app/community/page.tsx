@@ -9,8 +9,19 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
-  Users, MessageSquare, Heart, Send, Plus, ChevronRight,
-  Sparkles, Loader2, ThumbsUp, MessageCircle, LogIn, Star } from "lucide-react"
+  Users,
+  MessageSquare,
+  Heart,
+  Send,
+  Plus,
+  ChevronRight,
+  Sparkles,
+  Loader2,
+  ThumbsUp,
+  MessageCircle,
+  LogIn,
+  Star
+} from "lucide-react"
 import { formatDate } from "@/lib/utils"
 import { ListSkeleton } from "@/components/ui/skeleton"
 import { apiFetch } from "@/lib/csrf-client"
@@ -49,7 +60,7 @@ const SKIN_TYPE_GROUPS = [
   { name: "Piel Mixta", slug: "mixta", description: "El equilibrio perfecto entre zona T grasa y mejillas secas" },
   { name: "Piel Sensible", slug: "sensible", description: "Cuidado suave para pieles que reaccionan fácilmente" },
   { name: "Piel Normal", slug: "normal", description: "Mantenimiento y prevención para piel equilibrada" },
-  { name: "General", slug: "general", description: "Conversaciones generales sobre cuidado facial" },
+  { name: "General", slug: "general", description: "Conversaciones generales sobre cuidado facial" }
 ]
 
 export default function CommunityPage() {
@@ -76,7 +87,10 @@ export default function CommunityPage() {
   }, [])
 
   useEffect(() => {
-    if (!session) { setLoading(false); return }
+    if (!session) {
+      setLoading(false)
+      return
+    }
     const fetchData = async () => {
       try {
         const res = await fetch("/api/community/groups")
@@ -100,7 +114,7 @@ export default function CommunityPage() {
   useEffect(() => {
     if (!selectedGroup) return
     fetch(`/api/community/posts?groupId=${selectedGroup}`)
-      .then((res) => res.ok ? res.json() : { data: { posts: [] } })
+      .then((res) => (res.ok ? res.json() : { data: { posts: [] } }))
       .then((data) => {
         const raw = data?.data?.posts || data?.posts || []
         setPosts(Array.isArray(raw) ? raw : [])
@@ -120,7 +134,9 @@ export default function CommunityPage() {
           title: postTitle,
           content: postContent,
           groupId: selectedGroup,
-          category: "general" }) })
+          category: "general"
+        })
+      })
       if (res.ok) {
         setNewPostOpen(false)
         setPostTitle("")
@@ -138,9 +154,7 @@ export default function CommunityPage() {
     const res = await apiFetch(`/api/community/groups/${groupId}`, { method: "POST" })
     if (res.ok) {
       setGroups((prev) =>
-        prev.map((g) =>
-          g.id === groupId ? { ...g, _count: { ...g._count, members: g._count.members + 1 } } : g
-        )
+        prev.map((g) => (g.id === groupId ? { ...g, _count: { ...g._count, members: g._count.members + 1 } } : g))
       )
     }
   }
@@ -154,9 +168,11 @@ export default function CommunityPage() {
           </div>
           <h1 className="font-serif text-3xl font-semibold text-[#1A1A1A] mb-3">Comunidad</h1>
           <p className="text-[#666666] mb-6">Inicia sesión para conectar con otros usuarios.</p>
-          <Link href="/login">
-            <Button><LogIn className="w-4 h-4 mr-2" /> Iniciar sesión</Button>
-          </Link>
+          <Button asChild>
+            <Link href="/login">
+              <LogIn className="w-4 h-4 mr-2" /> Iniciar sesión
+            </Link>
+          </Button>
         </div>
       </div>
     )
@@ -170,9 +186,7 @@ export default function CommunityPage() {
             <Users className="w-3.5 h-3.5 mr-2" />
             Comunidad
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            Comunidad
-          </h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">Comunidad</h1>
           <p className="text-sm text-[#666666] mt-2">
             Conecta con personas de tu mismo tipo de piel, comparte experiencias y aprende juntos.
           </p>
@@ -201,12 +215,17 @@ export default function CommunityPage() {
                     isSelected
                       ? "bg-[#88B078] text-[#1A1A1A] border-[#88B078]"
                       : isRecommended
-                      ? "bg-[#FFF9E6] text-[#1A1A1A] border-[#FCEAA6]"
-                      : "bg-white text-[#666666] border-[#E8E8E8] hover:bg-[#F8F9FA]"
+                        ? "bg-[#FFF9E6] text-[#1A1A1A] border-[#FCEAA6]"
+                        : "bg-white text-[#666666] border-[#E8E8E8] hover:bg-[#F8F9FA]"
                   }`}
                 >
                   {g.name}
-                  {isRecommended && !isSelected && <> <Star className="w-4 h-4 inline" /></>}
+                  {isRecommended && !isSelected && (
+                    <>
+                      {" "}
+                      <Star className="w-4 h-4 inline" />
+                    </>
+                  )}
                 </button>
               )
             })}
@@ -216,33 +235,42 @@ export default function CommunityPage() {
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Sidebar: group info */}
           <div className="lg:col-span-1 space-y-4">
-            {selectedGroup && (() => {
-              const dbGroup = groups.find((g) => g.id === selectedGroup)
-              const skinGroup = SKIN_TYPE_GROUPS.find((g) => dbGroup?.slug === g.slug)
-              return (
-                <Card className="p-4">
-                  <CardContent className="p-0">
-                    <h3 className="font-semibold text-[#1A1A1A] mb-2">{dbGroup?.name || skinGroup?.name || "Grupo"}</h3>
-                    <p className="text-xs text-[#666666] mb-4">{dbGroup?.description || skinGroup?.description || ""}</p>
-                    <div className="flex items-center gap-4 text-xs text-[#666666]">
-                      <span><Users className="w-4 h-4 inline" /> {dbGroup?._count?.members || 0} miembros</span>
-                      <span><MessageSquare className="w-4 h-4 inline" /> {dbGroup?._count?.posts || 0} posts</span>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full mt-4"
-                      onClick={() => {
-                        const group = groups.find((g) => g.id === selectedGroup)
-                        if (group) joinGroup(group.id)
-                      }}
-                    >
-                      Unirse al grupo
-                    </Button>
-                  </CardContent>
-                </Card>
-              )
-            })()}
+            {selectedGroup &&
+              (() => {
+                const dbGroup = groups.find((g) => g.id === selectedGroup)
+                const skinGroup = SKIN_TYPE_GROUPS.find((g) => dbGroup?.slug === g.slug)
+                return (
+                  <Card className="p-4">
+                    <CardContent className="p-0">
+                      <h3 className="font-semibold text-[#1A1A1A] mb-2">
+                        {dbGroup?.name || skinGroup?.name || "Grupo"}
+                      </h3>
+                      <p className="text-xs text-[#666666] mb-4">
+                        {dbGroup?.description || skinGroup?.description || ""}
+                      </p>
+                      <div className="flex items-center gap-4 text-xs text-[#666666]">
+                        <span>
+                          <Users className="w-4 h-4 inline" /> {dbGroup?._count?.members || 0} miembros
+                        </span>
+                        <span>
+                          <MessageSquare className="w-4 h-4 inline" /> {dbGroup?._count?.posts || 0} posts
+                        </span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full mt-4"
+                        onClick={() => {
+                          const group = groups.find((g) => g.id === selectedGroup)
+                          if (group) joinGroup(group.id)
+                        }}
+                      >
+                        Unirse al grupo
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )
+              })()}
           </div>
 
           {/* Posts */}
@@ -315,7 +343,9 @@ export default function CommunityPage() {
                       const isExpanded = expandedPosts.has(post.id)
                       return (
                         <>
-                          <p className={`text-sm text-[#666666] whitespace-pre-line ${!isExpanded && isLong ? "line-clamp-3" : ""}`}>
+                          <p
+                            className={`text-sm text-[#666666] whitespace-pre-line ${!isExpanded && isLong ? "line-clamp-3" : ""}`}
+                          >
                             {post.content}
                           </p>
                           {isLong && (

@@ -23,18 +23,13 @@ const AI_SEARCH_CRAWLERS = [
   "PerplexityBot",
   "Applebot-Extended",
   "Amazonbot",
-  "meta-externalagent",
+  "meta-externalagent"
 ]
 
-const AI_TRAINING_CRAWLERS = [
-  "Google-Extended",
-  "CCBot",
-  "anthropic-ai",
-  "Bytespider",
-  "Diffbot",
-]
+const AI_TRAINING_CRAWLERS = ["Google-Extended", "CCBot", "anthropic-ai", "Bytespider", "Diffbot"]
 
-const PRIVATE_PATHS = ["/dashboard/", "/admin/", "/api/"]
+// "/analysis/" incluye los resultados (datos personales del usuario).
+const PRIVATE_PATHS = ["/dashboard/", "/admin/", "/api/", "/analysis/"]
 
 export default function robots(): MetadataRoute.Robots {
   const base = {
@@ -42,20 +37,20 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: PRIVATE_PATHS,
+        disallow: PRIVATE_PATHS
       },
       {
         userAgent: AI_SEARCH_CRAWLERS,
         allow: "/",
-        disallow: PRIVATE_PATHS,
+        disallow: PRIVATE_PATHS
       },
       {
         userAgent: AI_TRAINING_CRAWLERS,
-        disallow: "/",
-      },
+        disallow: "/"
+      }
     ],
     sitemap: `${APP_URL}/sitemap.xml`,
-    ...(APP_URL ? { host: APP_URL } : {}),
+    ...(APP_URL ? { host: APP_URL } : {})
   }
 
   return base

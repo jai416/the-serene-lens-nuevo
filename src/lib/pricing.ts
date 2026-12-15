@@ -57,6 +57,23 @@ export interface PackDef {
   popular: boolean
 }
 
+/**
+ * Ítem 5 (publicidad engañosa): el ahorro de un plan anual se CALCULA frente a
+ * su equivalente mensual. Antes el badge decía "AHORRA 16%" a todos los
+ * anuales, pero en Pro+ Anual el año sale MÁS CARO que el mes ($199.99 vs
+ * $14.99 x 12 = $179.88) ⇒ se mostraba un ahorro inexistente.
+ * Devuelve 0 cuando no hay ahorro (el badge no se pinta).
+ */
+export function annualSavingsPercent(annualPlan: PlanDef): number {
+  const baseId = annualPlan.id.replace(/_ANNUAL$/, "")
+  const monthly = PLANS.find((p) => p.id === baseId)
+  if (!monthly || monthly.priceUSD <= 0 || annualPlan.priceUSD <= 0) return 0
+  const yearlyAtMonthlyPrice = monthly.priceUSD * 12
+  if (yearlyAtMonthlyPrice <= 0) return 0
+  const pct = Math.round(((yearlyAtMonthlyPrice - annualPlan.priceUSD) / yearlyAtMonthlyPrice) * 100)
+  return pct > 0 ? pct : 0
+}
+
 export const PLANS: PlanDef[] = [
   {
     id: "FREE",
@@ -65,12 +82,8 @@ export const PLANS: PlanDef[] = [
     priceCUP: 0,
     period: "para siempre",
     analysesPerMonth: 3,
-    features: [
-      "3 análisis de piel con IA",
-      "Rutina personalizada",
-      "Blog y guías educativas",
-    ],
-    popular: false,
+    features: ["3 análisis de piel con IA", "Rutina personalizada", "Blog y guías educativas"],
+    popular: false
   },
   {
     id: "PREMIUM",
@@ -84,9 +97,9 @@ export const PLANS: PlanDef[] = [
       "Historial completo",
       "Comparación de evolución",
       "Seguimiento avanzado",
-      "Escaneos adicionales",
+      "Escaneos adicionales"
     ],
-    popular: true,
+    popular: true
   },
   {
     id: "PREMIUM_ANNUAL",
@@ -101,11 +114,11 @@ export const PLANS: PlanDef[] = [
       "Comparación de evolución",
       "Seguimiento avanzado",
       "Escaneos adicionales",
-      "Ahorras $15.89 vs. mensual",
+      "Ahorras $15.89 vs. mensual"
     ],
     popular: false,
     annual: true,
-    monthlyPrice: 6.67,
+    monthlyPrice: 6.67
   },
   {
     id: "PRO",
@@ -119,9 +132,9 @@ export const PLANS: PlanDef[] = [
       "Procesamiento prioritario",
       "Acceso temprano a nuevas funciones",
       "Herramientas avanzadas",
-      "Soporte prioritario",
+      "Soporte prioritario"
     ],
-    popular: false,
+    popular: false
   },
   {
     id: "PRO_ANNUAL",
@@ -136,11 +149,11 @@ export const PLANS: PlanDef[] = [
       "Acceso temprano a nuevas funciones",
       "Herramientas avanzadas",
       "Soporte prioritario",
-      "Ahorras $19.89 vs. mensual",
+      "Ahorras $19.89 vs. mensual"
     ],
     popular: false,
     annual: true,
-    monthlyPrice: 8.33,
+    monthlyPrice: 8.33
   },
   {
     id: "PRO_PLUS",
@@ -154,9 +167,9 @@ export const PLANS: PlanDef[] = [
       "Comparativa mensual automática",
       "Rutina dinámica semanal",
       "Informe PDF descargable",
-      "Soporte prioritario (1 hora)",
+      "Soporte prioritario (1 hora)"
     ],
-    popular: false,
+    popular: false
   },
   {
     id: "ESTHETICIAN",
@@ -173,9 +186,9 @@ export const PLANS: PlanDef[] = [
       "Comparativas entre clientes",
       "Exportar datos (CSV)",
       "Soporte dedicado (24h)",
-      "Capacitación para tu equipo",
+      "Capacitación para tu equipo"
     ],
-    popular: false,
+    popular: false
   },
   {
     id: "PRO_PLUS_ANNUAL",
@@ -190,11 +203,11 @@ export const PLANS: PlanDef[] = [
       "Rutina dinámica semanal",
       "Informe PDF descargable",
       "Soporte prioritario (1 hora)",
-      "Ahorras vs. mensual",
+      "Ahorras vs. mensual"
     ],
     popular: false,
     annual: true,
-    monthlyPrice: 16.67,
+    monthlyPrice: 16.67
   },
   {
     id: "ESTHETICIAN_ANNUAL",
@@ -212,12 +225,12 @@ export const PLANS: PlanDef[] = [
       "Exportar datos (CSV)",
       "Soporte dedicado (24h)",
       "Capacitación para tu equipo",
-      "Ahorras vs. mensual",
+      "Ahorras vs. mensual"
     ],
     popular: false,
     annual: true,
-    monthlyPrice: 41.67,
-  },
+    monthlyPrice: 41.67
+  }
 ]
 
 export const PACKS: PackDef[] = [
@@ -227,12 +240,8 @@ export const PACKS: PackDef[] = [
     priceUSD: 1.99,
     priceCUP: toCUP(1.99),
     analyses: 3,
-    features: [
-      "3 análisis de piel",
-      "Historial desbloqueado",
-      "Válido por 30 días",
-    ],
-    popular: false,
+    features: ["3 análisis de piel", "Historial desbloqueado", "Válido por 30 días"],
+    popular: false
   },
   {
     id: "POPULAR",
@@ -240,13 +249,8 @@ export const PACKS: PackDef[] = [
     priceUSD: 4.99,
     priceCUP: toCUP(4.99),
     analyses: 5,
-    features: [
-      "5 análisis de piel",
-      "Historial desbloqueado",
-      "Comparación de resultados",
-      "Válido por 30 días",
-    ],
-    popular: false,
+    features: ["5 análisis de piel", "Historial desbloqueado", "Comparación de resultados", "Válido por 30 días"],
+    popular: false
   },
   {
     id: "PACK_10",
@@ -254,13 +258,8 @@ export const PACKS: PackDef[] = [
     priceUSD: 4.99,
     priceCUP: toCUP(4.99),
     analyses: 10,
-    features: [
-      "10 análisis de piel",
-      "Historial desbloqueado",
-      "Comparación avanzada",
-      "Válido por 30 días",
-    ],
-    popular: true,
+    features: ["10 análisis de piel", "Historial desbloqueado", "Comparación avanzada", "Válido por 30 días"],
+    popular: true
   },
   {
     id: "ADVANCED",
@@ -273,9 +272,9 @@ export const PACKS: PackDef[] = [
       "Historial desbloqueado",
       "Comparación avanzada",
       "Acceso prioritario",
-      "Válido por 30 días",
+      "Válido por 30 días"
     ],
-    popular: false,
+    popular: false
   },
   {
     id: "PACK_25",
@@ -289,10 +288,10 @@ export const PACKS: PackDef[] = [
       "Comparación avanzada",
       "Acceso prioritario",
       "Válido por 30 días",
-      "Mayor ahorro",
+      "Mayor ahorro"
     ],
-    popular: false,
-  },
+    popular: false
+  }
 ]
 
 export function getPlan(id: string): PlanDef | undefined {
@@ -308,7 +307,7 @@ export const PACK_ANALYSES: Record<string, number> = {
   POPULAR: 5,
   PACK_10: 10,
   ADVANCED: 15,
-  PACK_25: 25,
+  PACK_25: 25
 }
 
 export { FALLBACK_CUP_RATE as CUP_RATE }

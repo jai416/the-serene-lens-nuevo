@@ -25,7 +25,8 @@ export default function ForgotPasswordPage() {
       const res = await apiFetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }) })
+        body: JSON.stringify({ email })
+      })
       const data = await res.json()
 
       if (!res.ok) {
@@ -52,11 +53,10 @@ export default function ForgotPasswordPage() {
             <KeyRound className="w-3.5 h-3.5 mr-2" />
             Recuperar Contraseña
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            ¿Olvidaste tu Contraseña?
-          </h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">¿Olvidaste tu Contraseña?</h1>
           <p className="text-[#666666] mt-2 text-sm">
-            El restablecimiento automático está deshabilitado mientras no existe un canal seguro de entrega de correos. Si no puedes acceder a tu cuenta, contacta con el soporte.
+            El restablecimiento automático está deshabilitado mientras no existe un canal seguro de entrega de correos.
+            Si no puedes acceder a tu cuenta, contacta con el soporte.
           </p>
         </div>
 
@@ -70,18 +70,17 @@ export default function ForgotPasswordPage() {
             )}
 
             {success ? (
-                  <div className="text-center">
-                    <div className="w-14 h-14 rounded-2xl bg-[#88B078] flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle2 className="w-6 h-6 text-[#1A1A1A]" />
-                    </div>
-                    <p className="text-sm text-[#666666] mb-4">
-                      La recuperación de contraseñas en línea está deshabilitada temporalmente. Si no puedes acceder a tu cuenta, contacta con el soporte de The Serene Lens.
-                    </p>
-                  <Link href="/login">
-                    <Button variant="primary" className="w-full py-5 h-auto">
-                      Volver a iniciar sesión
-                    </Button>
-                  </Link>
+              <div className="text-center">
+                <div className="w-14 h-14 rounded-2xl bg-[#88B078] flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle2 className="w-6 h-6 text-[#1A1A1A]" />
+                </div>
+                <p className="text-sm text-[#666666] mb-4">
+                  La recuperación de contraseñas en línea está deshabilitada temporalmente. Si no puedes acceder a tu
+                  cuenta, contacta con el soporte de The Serene Lens.
+                </p>
+                <Button variant="primary" className="w-full py-5 h-auto" asChild>
+                  <Link href="/login">Volver a iniciar sesión</Link>
+                </Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -121,7 +120,10 @@ export default function ForgotPasswordPage() {
         </Card>
 
         <div className="text-center mt-6">
-          <Link href="/login" className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5">
+          <Link
+            href="/login"
+            className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5"
+          >
             <ArrowLeft className="w-3.5 h-3.5" />
             Volver a iniciar sesión
           </Link>

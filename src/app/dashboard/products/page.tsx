@@ -42,7 +42,7 @@ export default function MyProductsPage() {
 
   const fetchSaved = () => {
     fetch("/api/user/saved-products")
-      .then((res) => res.ok ? res.json() : { data: { savedProducts: [] } })
+      .then((res) => (res.ok ? res.json() : { data: { savedProducts: [] } }))
       .then(async (data) => {
         const items = data?.data?.savedProducts || data?.savedProducts || []
         setSaved(Array.isArray(items) ? items : [])
@@ -59,7 +59,8 @@ export default function MyProductsPage() {
                   const res = await apiFetch("/api/ingredients/check-conflicts", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ ingredients: p1.ingredients, savedProductIngredients: [p2.ingredients] }) })
+                    body: JSON.stringify({ ingredients: p1.ingredients, savedProductIngredients: [p2.ingredients] })
+                  })
                   const result = await res.json()
                   const conflictsData = result?.data?.conflicts || result?.conflicts || []
                   allConflicts.push(...conflictsData)
@@ -69,12 +70,14 @@ export default function MyProductsPage() {
           }
           // Deduplicate
           const seen = new Set()
-          setConflicts(allConflicts.filter((c) => {
-            const key = `${c.ingredients.sort().join("-")}`
-            if (seen.has(key)) return false
-            seen.add(key)
-            return true
-          }))
+          setConflicts(
+            allConflicts.filter((c) => {
+              const key = `${c.ingredients.sort().join("-")}`
+              if (seen.has(key)) return false
+              seen.add(key)
+              return true
+            })
+          )
         }
       })
       .catch(() => {})
@@ -101,7 +104,8 @@ export default function MyProductsPage() {
     await apiFetch("/api/user/saved-products", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId }) })
+      body: JSON.stringify({ productId })
+    })
     fetchSaved()
   }
 
@@ -113,9 +117,7 @@ export default function MyProductsPage() {
             <BookmarkCheck className="w-3.5 h-3.5 mr-2" />
             Mis Productos
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            Mis Productos
-          </h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">Mis Productos</h1>
           <p className="text-sm text-[#666666] mt-2">
             Guarda tus productos favoritos y descubre si hay conflictos entre sus ingredientes.
           </p>
@@ -128,10 +130,15 @@ export default function MyProductsPage() {
               Posibles conflictos detectados
             </h2>
             {conflicts.map((c, i) => (
-              <Card key={i} className={`border-l-4 ${c.type === "warning" ? "border-l-[#DC2626]" : "border-l-[#D4A574]"}`}>
+              <Card
+                key={i}
+                className={`border-l-4 ${c.type === "warning" ? "border-l-[#DC2626]" : "border-l-[#D4A574]"}`}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className={`w-5 h-5 mt-0.5 ${c.type === "warning" ? "text-[#B91C1C]" : "text-[#D4A574]"}`} />
+                    <AlertTriangle
+                      className={`w-5 h-5 mt-0.5 ${c.type === "warning" ? "text-[#B91C1C]" : "text-[#D4A574]"}`}
+                    />
                     <div>
                       <p className="text-sm font-medium text-[#1A1A1A]">
                         {c.ingredients[0]} + {c.ingredients[1]}
@@ -155,9 +162,9 @@ export default function MyProductsPage() {
                 <BookmarkCheck className="w-6 h-6 text-[#1A1A1A]" />
               </div>
               <p className="text-[#666666] mb-4">Aún no has guardado productos.</p>
-              <Link href="/products">
-                <Button variant="outline">Explorar productos</Button>
-              </Link>
+              <Button variant="outline" asChild>
+                <Link href="/products">Explorar productos</Link>
+              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -167,31 +174,35 @@ export default function MyProductsPage() {
                 <CardContent className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#E2ECE0] flex items-center justify-center flex-shrink-0">
-                      <span className="text-lg">{s.product.category === "serum" ? <Droplets className="w-5 h-5" /> : s.product.category === "cleanser" ? <Sparkles className="w-5 h-5" /> : <TestTube className="w-5 h-5" />}</span>
+                      <span className="text-lg">
+                        {s.product.category === "serum" ? (
+                          <Droplets className="w-5 h-5" />
+                        ) : s.product.category === "cleanser" ? (
+                          <Sparkles className="w-5 h-5" />
+                        ) : (
+                          <TestTube className="w-5 h-5" />
+                        )}
+                      </span>
                     </div>
                     <div className="min-w-0">
                       <Link href={`/products/${s.product.slug}`}>
-                        <p className="text-sm font-medium text-[#1A1A1A] hover:underline truncate">
-                          {s.product.name}
-                        </p>
+                        <p className="text-sm font-medium text-[#1A1A1A] hover:underline truncate">{s.product.name}</p>
                       </Link>
                       <p className="text-xs text-[#666666] truncate">{s.product.description}</p>
                       {s.product.ingredients && (
                         <div className="flex items-center gap-1 mt-1">
                           <Info className="w-3 h-3 text-[#6B6B6B]" />
-                          <span className="text-[10px] text-[#6B6B6B]">
-                            {s.product.ingredients.slice(0, 80)}...
-                          </span>
+                          <span className="text-[10px] text-[#6B6B6B]">{s.product.ingredients.slice(0, 80)}...</span>
                         </div>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 ml-2">
-                    <Link href={`/products/${s.product.slug}`}>
-                      <Button variant="ghost" size="icon" className="w-8 h-8">
+                    <Button variant="ghost" size="icon" className="w-8 h-8" asChild>
+                      <Link href={`/products/${s.product.slug}`}>
                         <ExternalLink className="w-4 h-4" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -208,12 +219,12 @@ export default function MyProductsPage() {
         )}
 
         <div className="mt-8 text-center">
-          <Link href="/products">
-            <Button variant="outline" className="gap-2">
+          <Button variant="outline" className="gap-2" asChild>
+            <Link href="/products">
               <ExternalLink className="w-4 h-4" />
               Explorar más productos
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

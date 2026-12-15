@@ -43,7 +43,7 @@ export default function ProductsPage() {
     mascarillas: `${CDN}/4760317/pexels-photo-4760317.jpeg?auto=compress&cs=tinysrgb&w=600`,
     aceites: `${CDN}/7321507/pexels-photo-7321507.jpeg?auto=compress&cs=tinysrgb&w=600`,
     contornos: `${CDN}/8076225/pexels-photo-8076225.jpeg?auto=compress&cs=tinysrgb&w=600`,
-    kits: `${CDN}/4465130/pexels-photo-4465130.jpeg?auto=compress&cs=tinysrgb&w=600`,
+    kits: `${CDN}/4465130/pexels-photo-4465130.jpeg?auto=compress&cs=tinysrgb&w=600`
   }
 
   useEffect(() => {
@@ -94,9 +94,15 @@ export default function ProductsPage() {
     <div className="min-h-screen px-4 py-8">
       <Head>
         <title>Escáner de Productos y Catálogo | The Serene Lens</title>
-        <meta name="description" content="Escanea la lista de ingredientes de cualquier producto cosmético y descubre su función cosmética. Catálogo de 50+ productos analizados." />
+        <meta
+          name="description"
+          content="Escanea la lista de ingredientes de cualquier producto cosmético y descubre su función cosmética. Catálogo de 50+ productos analizados."
+        />
         <meta property="og:title" content="Escáner de Productos | The Serene Lens" />
-        <meta property="og:description" content="Escanea ingredientes y descubre la función de cada componente de tu producto cosmético." />
+        <meta
+          property="og:description"
+          content="Escanea ingredientes y descubre la función de cada componente de tu producto cosmético."
+        />
       </Head>
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-10">
@@ -104,12 +110,8 @@ export default function ProductsPage() {
             <Package className="w-3.5 h-3.5 mr-2" />
             Productos
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2 text-[#1A1A1A]">
-            Catálogo de Productos
-          </h1>
-          <p className="text-[#666666] max-w-lg mx-auto">
-            Explora nuestra selección de productos de skincare.
-          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2 text-[#1A1A1A]">Catálogo de Productos</h1>
+          <p className="text-[#666666] max-w-lg mx-auto">Explora nuestra selección de productos de skincare.</p>
         </div>
 
         {/* Link to ingredients analyzer */}
@@ -125,12 +127,12 @@ export default function ProductsPage() {
                   <p className="text-xs text-[#666666]">Analiza sus ingredientes con IA</p>
                 </div>
               </div>
-              <Link href="/ingredients-analyzer">
-                <Button variant="primary" size="sm">
+              <Button variant="primary" size="sm" asChild>
+                <Link href="/ingredients-analyzer">
                   Analizar
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -142,9 +144,7 @@ export default function ProductsPage() {
               <button
                 onClick={() => setSelectedCategory("")}
                 className={`px-4 py-2 text-sm rounded-full whitespace-nowrap transition-colors font-medium ${
-                  !selectedCategory
-                    ? "bg-[#88B078] text-[#1A1A1A]"
-                    : "bg-[#E2ECE0] hover:bg-[#E8F0E0] text-[#666666]"
+                  !selectedCategory ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E2ECE0] hover:bg-[#E8F0E0] text-[#666666]"
                 }`}
               >
                 Todos
@@ -171,7 +171,11 @@ export default function ProductsPage() {
           <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-6">Catálogo de Productos</h2>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+            </div>
           ) : products.length === 0 ? (
             <p className="text-center text-[#666666] py-10">No hay productos disponibles.</p>
           ) : (
@@ -181,7 +185,7 @@ export default function ProductsPage() {
                   <Card className="hover:ring-1 hover:ring-[#88B078] transition-all h-full group overflow-hidden">
                     <div className="relative aspect-square bg-[#F8F9FA] overflow-hidden">
                       <Image
-                        src={failedImages.has(product.id) ? FALLBACK_IMAGE : (product.image || "/images/placeholder.svg")}
+                        src={failedImages.has(product.id) ? FALLBACK_IMAGE : product.image || "/images/placeholder.svg"}
                         alt={product.name}
                         fill
                         loading="lazy"
@@ -191,7 +195,9 @@ export default function ProductsPage() {
                       />
                     </div>
                     <CardContent className="p-4">
-                      <Badge variant="secondary" className="text-[10px] mb-2">{product.category}</Badge>
+                      <Badge variant="secondary" className="text-[10px] mb-2">
+                        {product.category}
+                      </Badge>
                       <h3 className="font-medium text-sm mb-1 line-clamp-2 text-[#1A1A1A]">{product.name}</h3>
                       <p className="text-xs text-[#666666] line-clamp-2">{product.shortDesc}</p>
                     </CardContent>

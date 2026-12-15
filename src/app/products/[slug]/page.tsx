@@ -90,12 +90,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <div className="min-h-screen px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="max-w-4xl mx-auto">
-        <Link href="/products">
-          <Button variant="ghost" size="sm" className="mb-6">
+        <Button variant="ghost" size="sm" className="mb-6" asChild>
+          <Link href="/products">
             <ArrowLeft className="w-4 h-4 mr-1.5" />
             Volver a productos
-          </Button>
-        </Link>
+          </Link>
+        </Button>
 
         <div className="grid sm:grid-cols-2 gap-8">
           <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F8F9FA] border border-[#E8E8E8]">

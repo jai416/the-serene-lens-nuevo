@@ -58,19 +58,26 @@ export default function JoinPage() {
     try {
       const res = await apiFetch(`/api/referral/${code}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" } })
+        headers: { "Content-Type": "application/json" }
+      })
       const data = await res.json()
       const result = data?.data || data
 
       if (result.success) {
-        toast.success(result.completed
-          ? "¡Grupo completado! Has ganado un análisis gratis para tu amigo."
-          : "Te has unido al grupo correctamente."
+        toast.success(
+          result.completed
+            ? "¡Grupo completado! Has ganado un análisis gratis para tu amigo."
+            : "Te has unido al grupo correctamente."
         )
-        setGroup((prev) => prev ? {
-          ...prev,
-          completedCount: result.count,
-          slotsRemaining: Math.max(0, 3 - result.count) } : prev)
+        setGroup((prev) =>
+          prev
+            ? {
+                ...prev,
+                completedCount: result.count,
+                slotsRemaining: Math.max(0, 3 - result.count)
+              }
+            : prev
+        )
       } else {
         toast.error(errMessage(result, "Error al unirse al grupo"))
       }
@@ -95,15 +102,11 @@ export default function JoinPage() {
         <Card className="max-w-md w-full">
           <CardContent className="p-8 text-center">
             <Clock className="w-12 h-12 text-[#E07070] mx-auto mb-4" />
-            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-2">
-              Grupo no disponible
-            </h1>
-            <p className="text-[#666666] mb-4">
-              Este grupo ha expirado o no existe.
-            </p>
-            <Link href="/">
-              <Button variant="primary">Ir al inicio</Button>
-            </Link>
+            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-2">Grupo no disponible</h1>
+            <p className="text-[#666666] mb-4">Este grupo ha expirado o no existe.</p>
+            <Button variant="primary" asChild>
+              <Link href="/">Ir al inicio</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -124,30 +127,20 @@ export default function JoinPage() {
             <Badge variant="mint" className="mb-3 rounded-full px-4 py-1.5 border-0">
               Invitación de grupo
             </Badge>
-            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A]">
-              {group.referrerName} te ha invitado
-            </h1>
-            <p className="text-[#666666] mt-2">
-              Descubre cómo está tu piel y ayuda a completar el grupo.
-            </p>
+            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A]">{group.referrerName} te ha invitado</h1>
+            <p className="text-[#666666] mt-2">Descubre cómo está tu piel y ayuda a completar el grupo.</p>
           </div>
 
           <div className="bg-[#F8F9FA] rounded-xl p-4 mb-6">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm text-[#666666]">Progreso del grupo</span>
-              <span className="text-sm font-medium text-[#1A1A1A]">
-                {group.completedCount}/3 amigos
-              </span>
+              <span className="text-sm font-medium text-[#1A1A1A]">{group.completedCount}/3 amigos</span>
             </div>
             <div className="flex gap-2">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className={`flex-1 h-3 rounded-full ${
-                    i < group.completedCount
-                      ? "bg-[#88B078]"
-                      : "bg-[#E8E8E8]"
-                  }`}
+                  className={`flex-1 h-3 rounded-full ${i < group.completedCount ? "bg-[#88B078]" : "bg-[#E8E8E8]"}`}
                 />
               ))}
             </div>
@@ -175,12 +168,7 @@ export default function JoinPage() {
               <p className="text-sm text-[#666666]">Ya se han unido 3 amigos.</p>
             </div>
           ) : (
-            <Button
-              variant="primary"
-              className="w-full"
-              onClick={handleJoin}
-              disabled={joining || isFull}
-            >
+            <Button variant="primary" className="w-full" onClick={handleJoin} disabled={joining || isFull}>
               {joining ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-pulse" />
@@ -194,9 +182,7 @@ export default function JoinPage() {
             </Button>
           )}
 
-          <p className="text-xs text-center text-[#6B6B6B] mt-4">
-            Código: {code}
-          </p>
+          <p className="text-xs text-center text-[#6B6B6B] mt-4">Código: {code}</p>
         </CardContent>
       </Card>
     </div>

@@ -60,12 +60,8 @@ export default function DashboardGuidesPage() {
     <div className="min-h-screen px-4 py-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            {t("guides.title", locale)}
-          </h1>
-          <p className="text-[#666666] mt-1 text-sm">
-            {t("guides.subtitle", locale)}
-          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">{t("guides.title", locale)}</h1>
+          <p className="text-[#666666] mt-1 text-sm">{t("guides.subtitle", locale)}</p>
         </div>
 
         {loading ? (
@@ -76,17 +72,11 @@ export default function DashboardGuidesPage() {
           <Card className="p-8 text-center">
             <CardContent className="p-0">
               <BookOpen className="w-12 h-12 text-[#E8E8E8] mx-auto mb-4" />
-              <h3 className="font-medium text-[#1A1A1A] mb-2">
-                {t("guides.empty", locale)}
-              </h3>
-              <p className="text-sm text-[#666666] mb-4">
-                {t("guides.browse", locale)}.
-              </p>
-              <Link href="/guides">
-                <Button variant="primary">
-                  {t("guides.browse", locale)}
-                </Button>
-              </Link>
+              <h3 className="font-medium text-[#1A1A1A] mb-2">{t("guides.empty", locale)}</h3>
+              <p className="text-sm text-[#666666] mb-4">{t("guides.browse", locale)}.</p>
+              <Button variant="primary" asChild>
+                <Link href="/guides">{t("guides.browse", locale)}</Link>
+              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -98,14 +88,11 @@ export default function DashboardGuidesPage() {
                     <BookOpen className="w-6 h-6 text-[#4F7A3A]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm text-[#1A1A1A] truncate">
-                      {guide.title}
-                    </h3>
-                    <p className="text-xs text-[#666666] truncate">
-                      {guide.description}
-                    </p>
+                    <h3 className="font-medium text-sm text-[#1A1A1A] truncate">{guide.title}</h3>
+                    <p className="text-xs text-[#666666] truncate">{guide.description}</p>
                     <p className="text-xs text-[#6B6B6B] mt-1">
-                      {t("common.date", locale)}: {new Date(guide.purchaseDate).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
+                      {t("common.date", locale)}:{" "}
+                      {new Date(guide.purchaseDate).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">
@@ -117,12 +104,12 @@ export default function DashboardGuidesPage() {
                         </Button>
                       </a>
                     ) : (
-                      <Link href={`/guides`}>
-                        <Button variant="secondary" size="sm">
+                      <Button variant="secondary" size="sm" asChild>
+                        <Link href={`/guides`}>
                           <ExternalLink className="w-3.5 h-3.5 mr-1" />
                           {t("common.see", locale)}
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     )}
                   </div>
                 </CardContent>
