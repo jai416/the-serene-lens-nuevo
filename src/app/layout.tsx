@@ -116,7 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <LocaleProvider>
                 <FeatureFlagProvider>
                   <Sidebar />
-                  <main id="main-content" className="md:ml-[280px] min-h-screen pb-20 md:pb-0 bg-[var(--background)]">
+                  <main id="main-content" className="lg:ml-[280px] min-h-screen pb-20 lg:pb-0 bg-[var(--background)]">
                     <TopHeader />
                     {children}
                   </main>

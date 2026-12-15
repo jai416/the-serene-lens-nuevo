@@ -262,7 +262,7 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="hidden md:flex fixed left-0 top-0 h-screen w-[280px] z-40 flex-col border-r border-[#E8E8E8] bg-white">
+      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[280px] z-40 flex-col border-r border-[#E8E8E8] bg-white">
         {sidebarContent}
       </aside>
 
@@ -270,7 +270,7 @@ export function Sidebar() {
 
       <aside
         className={cn(
-          "md:hidden fixed top-0 left-0 h-screen w-[280px] z-50 bg-white flex-col transition-transform duration-300 border-r border-[#E8E8E8]",
+          "lg:hidden fixed top-0 left-0 h-screen w-[280px] z-50 bg-white flex-col transition-transform duration-300 border-r border-[#E8E8E8]",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >

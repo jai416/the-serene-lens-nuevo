@@ -34,9 +34,20 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
   const [totalPages, setTotalPages] = useState(initialTotalPages)
   const POSTS_PER_PAGE = 9
   const [searchQuery, setSearchQuery] = useState("")
+  // Las categorías las da el servidor (todo el catálogo): si se derivaran de
+  // los posts de la página actual, el filtro cambiaría al paginar.
+  const [categories, setCategories] = useState<string[]>([])
+
+  // El buscador público llega como /blog?q=... : se lee en el cliente para no
+  // usar useSearchParams (que exigiría un límite de Suspense en una página
+  // estática con revalidate).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q")
+    if (q) setSearchQuery(q)
+  }, [])
 
   useEffect(() => {
-    if (initialPosts.length > 0 && page === 1 && !category) return
+    if (initialPosts.length > 0 && page === 1 && !category && !searchQuery.trim()) return
 
     const controller = new AbortController()
     const fetchPosts = async () => {
@@ -44,11 +55,17 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
       try {
         const params = new URLSearchParams({ page: page.toString(), limit: POSTS_PER_PAGE.toString() })
         if (category) params.set("category", category)
+        if (searchQuery.trim()) params.set("search", searchQuery.trim())
         const res = await fetch(`/api/blog?${params}`, { signal: controller.signal })
         if (res.ok) {
           const data = await res.json()
           setPosts(data?.data?.posts || data.posts || [])
-          setTotalPages(data?.data?.totalPages || Math.ceil((data?.data?.total || data.total || 0) / POSTS_PER_PAGE) || 1)
+          setTotalPages(
+            data?.data?.totalPages || Math.ceil((data?.data?.total || data.total || 0) / POSTS_PER_PAGE) || 1
+          )
+          if (Array.isArray(data?.data?.categories) && data.data.categories.length > 0) {
+            setCategories(data.data.categories as string[])
+          }
         }
       } catch {
         if (!controller.signal.aborted) toast.error("Error al cargar artículos")
@@ -58,20 +75,18 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
     }
     fetchPosts()
     return () => controller.abort()
-  }, [category, page, initialPosts.length])
+  }, [category, page, searchQuery, initialPosts.length])
 
-  const categories = posts.reduce<string[]>((acc, p) => {
+  const localCategories = posts.reduce<string[]>((acc, p) => {
     if (!acc.includes(p.category)) acc.push(p.category)
     return acc
   }, [])
+  const visibleCategories = categories.length > 0 ? categories : localCategories
 
   const filteredPosts = posts.filter((post) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
-    return (
-      post.title.toLowerCase().includes(q) ||
-      post.excerpt.toLowerCase().includes(q)
-    )
+    return post.title.toLowerCase().includes(q) || post.excerpt.toLowerCase().includes(q)
   })
 
   return (
@@ -85,25 +100,29 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2">
             Últimos <span className="gradient-text">Artículos</span>
           </h1>
-          <p className="text-[#666666]">
-            Tips, ciencia y tendencias en cuidado de la piel.
-          </p>
+          <p className="text-[#666666]">Tips, ciencia y tendencias en cuidado de la piel.</p>
         </div>
 
-        {categories.length > 0 && (
+        {visibleCategories.length > 0 && (
           <div className="flex gap-2 justify-center mb-8 overflow-x-auto scrollbar-hide">
             <button
-              onClick={() => setCategory("")}
+              onClick={() => {
+                setCategory("")
+                setPage(1)
+              }}
               className={`px-3 py-1.5 text-xs rounded-full whitespace-nowrap transition-colors ${
                 !category ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E2ECE0] hover:bg-[#D4E6D0]"
               }`}
             >
               Todos
             </button>
-            {categories.map((cat) => (
+            {visibleCategories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setCategory(cat)}
+                onClick={() => {
+                  setCategory(cat)
+                  setPage(1)
+                }}
                 className={`px-3 py-1.5 text-xs rounded-full whitespace-nowrap transition-colors ${
                   category === cat ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E2ECE0] hover:bg-[#D4E6D0]"
                 }`}
@@ -121,7 +140,10 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
             aria-label="Buscar artículos"
             placeholder="Buscar artículos..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setPage(1)
+            }}
             className="w-full pl-10 pr-4 py-2 text-sm rounded-full border border-[#E8E8E8] bg-white text-[#1A1A1A] placeholder:text-[#666666] focus:outline-none focus:ring-2 focus:ring-[#88B078] transition-colors"
           />
         </div>
