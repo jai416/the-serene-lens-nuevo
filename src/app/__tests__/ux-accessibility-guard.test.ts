@@ -100,7 +100,10 @@ describe("UX — guardas de accesibilidad", () => {
   it("7) Button soporta asChild y existe ui/dialog.tsx", () => {
     const button = readFileSync(join(ROOT, "components", "ui", "button.tsx"), "utf8")
     expect(button).toContain("asChild")
-    expect(button).toContain("@radix-ui/react-slot")
+    expect(button).toContain("cloneElement")
+    // El Slot de Radix llama a React.createContext en el ámbito del módulo y
+    // rompe el build de servidor (RSC): no debe volver a entrar aquí.
+    expect(button).not.toContain("@radix-ui/react-slot")
 
     const dialog = join(ROOT, "components", "ui", "dialog.tsx")
     expect(existsSync(dialog)).toBe(true)

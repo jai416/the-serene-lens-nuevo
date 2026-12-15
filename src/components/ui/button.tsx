@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils"
 import { cva, type VariantProps } from "class-variance-authority"
-import { forwardRef } from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { cloneElement, forwardRef, isValidElement } from "react"
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
@@ -41,15 +40,35 @@ export interface ButtonProps
    * Ítem 2 (HTML válido): con `asChild` el Button NO pinta un <button> sino que
    * delega sus estilos y props en el hijo. Sirve para envolver un <Link> sin
    * anidar <a><button> (HTML inválido + doble foco/teclado).
+   *
+   * Se implementa con `cloneElement` y NO con el Slot de Radix a propósito: el
+   * Slot llama a `React.createContext` en el ámbito del módulo y el runtime de
+   * servidor de React (RSC) no expone esa API ⇒ importarlo desde un
+   * componente de servidor rompía el `next build` con
+   * "e.createContext is not a function". Este fichero además lo consumen
+   * páginas de servidor por `buttonVariants`, así que no puede ser "use client".
    */
   asChild?: boolean
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, "aria-label": ariaLabel, ...props }, ref) => {
-    const Comp = asChild ? (Slot as unknown as React.ElementType) : "button"
+  ({ className, variant, size, asChild = false, "aria-label": ariaLabel, children, ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant, size }), className)
+
+    if (asChild && isValidElement(children)) {
+      const child = children as React.ReactElement<Record<string, unknown>>
+      return cloneElement(child, {
+        ...(props as Record<string, unknown>),
+        "aria-label": ariaLabel,
+        className: cn(classes, child.props.className as string | undefined),
+        ref: ref as React.Ref<unknown>
+      })
+    }
+
     return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} aria-label={ariaLabel} {...props} />
+      <button className={classes} ref={ref} aria-label={ariaLabel} {...props}>
+        {children}
+      </button>
     )
   }
 )
