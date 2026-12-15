@@ -246,7 +246,7 @@ export default function AnalysisResultsPage() {
 
         <div className="space-y-5">
           {/* ─── 0. Executive Summary ─── */}
-          {(result.resumenGeneral || result.summary) && (
+          {result.summary && (
             <Card className="p-5 border-0 bg-gradient-to-br from-[#E2ECE0] to-[#F0F7EE]">
               <CardContent className="p-0">
                 <div className="flex items-start gap-3">
@@ -254,9 +254,7 @@ export default function AnalysisResultsPage() {
                     <Sparkles className="w-4 h-4 text-[#4F7A3A]" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-[#1A1A1A] mb-1">
-                      {result.summary || result.resumenGeneral}
-                    </p>
+                    <p className="text-sm font-semibold text-[#1A1A1A] mb-1">{result.summary}</p>
                     <p className="text-xs text-[#666666]">
                       Piel: <strong>{result.skinType || "No determinada"}</strong> · {result.recommendations.length}{" "}
                       recomendaciones
@@ -604,7 +602,7 @@ export default function AnalysisResultsPage() {
                     if (navigator.share) {
                       navigator
                         .share({
-                          title: "The Serene Lens - Analisis de Piel",
+                          title: "The Serene Lens - Análisis de Piel",
                           text: `Descubrí que mi tipo de piel es ${result.skinType || "único"}. Haz tu análisis gratis con IA en The Serene Lens.`,
                           url: process.env.NEXT_PUBLIC_APP_URL || ""
                         })
@@ -621,7 +619,7 @@ export default function AnalysisResultsPage() {
                 </button>
                 <button
                   onClick={() => {
-                    const text = `Descubrí que mi tipo de piel es ${result.skinType || "únic"}. Haz tu análisis gratis con IA en The Serene Lens.`
+                    const text = `Descubrí que mi tipo de piel es ${result.skinType || "único"}. Haz tu análisis gratis con IA en The Serene Lens.`
                     const shareUrl = process.env.NEXT_PUBLIC_APP_URL || ""
                     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + " " + shareUrl)}`
                     window.open(url, "_blank", "noopener,noreferrer")

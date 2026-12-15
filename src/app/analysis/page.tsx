@@ -154,13 +154,16 @@ export default function AnalysisPage() {
         const reasons: string[] = []
         if (!quality.blur.pass) reasons.push(quality.blur.message || "Foto muy borrosa")
         if (!quality.brightness.pass)
-          reasons.push(quality.brightness.message || (quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta"))
+          reasons.push(
+            quality.brightness.message || (quality.brightness.value < 40 ? "Foto muy oscura" : "Foto muy sobreexpuesta")
+          )
         setError(
           reasons.length > 0
             ? reasons.join(". ") + ". Toma una foto con mejor iluminación y enfoca bien."
             : "No pudimos verificar la calidad de la foto. Inténtalo de nuevo."
         )
-        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false); return
+        trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, false)
+        return
       }
       trackAnalysisPhotoUploaded(photoSteps.findIndex((s) => s.id === slotId) + 1, true)
       const compressed = await compressImage(file)
@@ -402,11 +405,15 @@ export default function AnalysisPage() {
         try {
           localStorage.setItem("tsl_guest_analysis_done", "1")
         } catch {}
-        try { localStorage.setItem("tsl_guest_analysis_done", "1") } catch {}
+        try {
+          localStorage.setItem("tsl_guest_analysis_done", "1")
+        } catch {}
         // B4b — el resultado invitado se guarda en ESTE dispositivo: así la
         // promesa del paywall ("no pierdas este resultado") es cierta y el
         // registro no lo descarta.
-        try { localStorage.setItem("tsl_guest_result", JSON.stringify(data.result ?? null)) } catch {}
+        try {
+          localStorage.setItem("tsl_guest_result", JSON.stringify(data.result ?? null))
+        } catch {}
         return
       }
       if (data.jobId) {
@@ -505,9 +512,9 @@ export default function AnalysisPage() {
         </div>
 
         {/* Progress bar */}
-        <div className="flex items-center justify-center gap-2 mb-8">
+        <ol className="flex items-center justify-center gap-2 mb-8" aria-label="Pasos del analisis">
           {STEPS.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-2">
+            <li key={s.id} className="flex items-center gap-2" aria-current={stepIndex === i ? "step" : undefined}>
               <div
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                   stepIndex >= i ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E8E8E8] text-[#666666]"
@@ -524,9 +531,9 @@ export default function AnalysisPage() {
               {i < STEPS.length - 1 && (
                 <div className={`w-6 h-0.5 ${stepIndex > i ? "bg-[#88B078]" : "bg-[#E8E8E8]"}`} />
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {error && !isAnalyzing && (
           <div
@@ -603,8 +610,12 @@ export default function AnalysisPage() {
                     style={{ accentColor: "#88B078", borderColor: "#E8E8E8" }}
                   />
                   <span className="text-sm" style={{ color: "#666666" }}>
-                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis fotos por IA (Google Gemini) según la{" "}
-                    <Link href="/privacy" className="underline hover:text-[#4F7A3A]">Política de Privacidad</Link>.
+                    He leído y acepto. Entiendo que esto no es un diagnóstico médico y acepto el tratamiento de mis
+                    fotos por IA (NVIDIA, con Gemini como respaldo) según la{" "}
+                    <Link href="/privacy" className="underline hover:text-[#4F7A3A]">
+                      Política de Privacidad
+                    </Link>
+                    .
                   </span>
                 </label>
 
@@ -631,7 +642,7 @@ export default function AnalysisPage() {
                       Fotos
                     </h2>
                     <p className="text-xs" style={{ color: "#666666" }}>
-                      {photosCount}/{photoSteps.length} fotos
+                      {photosCount}/{photoSteps.filter((s) => s.required).length} fotos obligatorias
                     </p>
                   </div>
                 </div>
@@ -750,10 +761,15 @@ export default function AnalysisPage() {
 
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                    <label
+                      className="text-sm font-medium mb-1.5 block"
+                      style={{ color: "#1A1A1A" }}
+                      htmlFor="analysis-edad"
+                    >
                       Edad
                     </label>
                     <select
+                      id="analysis-edad"
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
@@ -768,10 +784,15 @@ export default function AnalysisPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                    <label
+                      className="text-sm font-medium mb-1.5 block"
+                      style={{ color: "#1A1A1A" }}
+                      htmlFor="analysis-sexo"
+                    >
                       Sexo
                     </label>
                     <select
+                      id="analysis-sexo"
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
@@ -784,10 +805,15 @@ export default function AnalysisPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block" style={{ color: "#1A1A1A" }}>
+                    <label
+                      className="text-sm font-medium mb-1.5 block"
+                      style={{ color: "#1A1A1A" }}
+                      htmlFor="analysis-clima"
+                    >
                       Clima
                     </label>
                     <select
+                      id="analysis-clima"
                       value={climate}
                       onChange={(e) => setClimate(e.target.value)}
                       className="w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#88B078] appearance-none"
@@ -808,11 +834,13 @@ export default function AnalysisPage() {
                     <label
                       className="text-sm font-medium mb-1.5 block flex items-center gap-2"
                       style={{ color: "#1A1A1A" }}
+                      htmlFor="analysis-preocupaciones"
                     >
                       <Droplets className="w-4 h-4" style={{ color: "#666666" }} />
                       Principales preocupaciones
                     </label>
                     <textarea
+                      id="analysis-preocupaciones"
                       value={concerns}
                       onChange={(e) => setConcerns(e.target.value)}
                       placeholder="Ej: manchas, arrugas, ojeras, piel opaca, poros abiertos..."
@@ -824,11 +852,13 @@ export default function AnalysisPage() {
                     <label
                       className="text-sm font-medium mb-1.5 block flex items-center gap-2"
                       style={{ color: "#1A1A1A" }}
+                      htmlFor="analysis-rutina"
                     >
                       <ClipboardList className="w-4 h-4" style={{ color: "#666666" }} />
                       Rutina actual
                     </label>
                     <textarea
+                      id="analysis-rutina"
                       value={routine}
                       onChange={(e) => setRoutine(e.target.value)}
                       placeholder="Ej: lavo mi cara con jabón neutro y uso crema hidratante..."

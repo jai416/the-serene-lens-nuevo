@@ -19,6 +19,7 @@ import { Package, ArrowLeft } from "lucide-react"
 import Image from "next/image"
 import { SaveProductButton } from "@/components/save-product-button"
 import type { Metadata } from "next"
+import { jsonLdString } from "@/lib/json-ld"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -88,7 +89,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-screen px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <div className="max-w-4xl mx-auto">
         <Button variant="ghost" size="sm" className="mb-6" asChild>
           <Link href="/products">

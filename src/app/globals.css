@@ -6,7 +6,7 @@
   --color-background: #F8F9FA;
   --color-foreground: #1A1A1A;
   --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: Georgia, "Times New Roman", Times, serif;
+  --font-serif: var(--font-noto-serif), Georgia, "Times New Roman", Times, serif;
 
   --color-surface: #FFFFFF;
   --color-surface-container: #F8F9FA;

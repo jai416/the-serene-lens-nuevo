@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Flower2, Eye, ShieldCheck, Heart, Sparkles, ArrowRight } from "lucide-react"
+import { jsonLdString } from "@/lib/json-ld"
 
 export const metadata: Metadata = {
   title: "Sobre nosotros",
@@ -60,7 +61,7 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
           <Badge variant="secondary" className="mb-4 rounded-full px-4 py-1.5">

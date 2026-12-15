@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Newspaper, ArrowLeft, Clock, Eye, Calendar } from "lucide-react"
 import type { Metadata } from "next"
 import { assignClusterByKeywords, clusterHubPath, getCluster, resolveClusterPosts } from "@/lib/blog-clusters"
+import { jsonLdString } from "@/lib/json-ld"
 
 /**
  * El artículo se renderiza EN RUNTIME (SSR), nunca en el build.
@@ -142,7 +143,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <article className="max-w-3xl mx-auto">
         <nav className="flex items-center gap-2 text-xs text-[#666666] mb-4" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-[#1A1A1A]">

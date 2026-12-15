@@ -25,6 +25,7 @@ import {
 import { SeasonalHero } from "@/components/seasonal-hero"
 import { PLANS } from "@/lib/pricing"
 import { CardSkeleton } from "@/components/ui/skeleton"
+import { jsonLdString } from "@/lib/json-ld"
 
 const FAQSection = dynamic(() => import("@/components/faq-section").then((m) => ({ default: m.FAQSection })), {
   loading: () => <CardSkeleton />
@@ -133,7 +134,7 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdString({
             "@context": "https://schema.org",
             "@graph": [
               {

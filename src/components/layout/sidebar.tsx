@@ -29,6 +29,8 @@ import {
   Users,
   Bell,
   MessagesSquare,
+  Newspaper,
+  CreditCard
 } from "lucide-react"
 import { useState } from "react"
 import { useLocale } from "@/lib/locale/locale-context"
@@ -53,8 +55,11 @@ const guestLinks: NavSection[] = [
       { href: "/", labelKey: "nav.home", icon: Home },
       { href: "/products", labelKey: "nav.products", icon: Package },
       { href: "/ingredients-analyzer", labelKey: "nav.ingredients", icon: Beaker },
-    ],
-  },
+      { href: "/guides", labelKey: "nav.guides", icon: BookOpen },
+      { href: "/blog", labelKey: "nav.blog", icon: Newspaper },
+      { href: "/pricing", labelKey: "nav.pricing", icon: CreditCard }
+    ]
+  }
 ]
 
 export function Sidebar() {
@@ -68,8 +73,8 @@ export function Sidebar() {
       items: [
         { href: "/", labelKey: "nav.home", icon: Home },
         { href: "/analysis", labelKey: "nav.analysis", icon: Scan },
-        { href: "/dashboard/history", labelKey: "nav.history", icon: History },
-      ],
+        { href: "/dashboard/history", labelKey: "nav.history", icon: History }
+      ]
     },
     {
       title: t("sidebar.sectionResources", locale),
@@ -77,16 +82,16 @@ export function Sidebar() {
         { href: "/dashboard/diary", labelKey: "nav.diary", icon: BookOpenCheck },
         { href: "/dashboard/challenges", labelKey: "nav.challenges", icon: Trophy },
         { href: "/community", labelKey: "nav.community", icon: Users },
-        { href: "/guides", labelKey: "nav.guides", icon: BookOpen },
-      ],
+        { href: "/guides", labelKey: "nav.guides", icon: BookOpen }
+      ]
     },
     {
       title: t("sidebar.sectionStore", locale),
       items: [
         { href: "/products", labelKey: "nav.products", icon: Package },
         { href: "/ingredients-analyzer", labelKey: "nav.ingredients", icon: Beaker },
-        { href: "/dashboard/products", labelKey: "nav.myProducts", icon: BookmarkCheck },
-      ],
+        { href: "/dashboard/products", labelKey: "nav.myProducts", icon: BookmarkCheck }
+      ]
     },
     {
       title: t("sidebar.sectionAccount", locale),
@@ -98,9 +103,9 @@ export function Sidebar() {
         // Un solo canal de soporte para usuarios logueados: el chat en vivo.
         // /dashboard/support se redirige aquí (escribían en la misma tabla
         // ContactMessage que /contact y solo confundían)
-        { href: "/dashboard/chat", labelKey: "nav.chat", icon: MessagesSquare },
-      ],
-    },
+        { href: "/dashboard/chat", labelKey: "nav.chat", icon: MessagesSquare }
+      ]
+    }
   ]
 
   const sections = session ? authSections : guestLinks
@@ -115,7 +120,13 @@ export function Sidebar() {
       <div className="p-6 pb-4">
         <Link href="/" className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#88B078] flex items-center justify-center shadow-sm overflow-hidden">
-            <Image src="/logo.webp" alt="The Serene Lens" width={40} height={40} className="w-full h-full object-cover" />
+            <Image
+              src="/logo.webp"
+              alt="The Serene Lens"
+              width={40}
+              height={40}
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <span className="block text-lg font-semibold leading-tight text-[#1A1A1A]">{t("app.name", locale)}</span>
@@ -142,9 +153,7 @@ export function Sidebar() {
                     onClick={() => setMobileOpen(false)}
                     className={cn(
                       "flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
-                      active
-                        ? "bg-[#E2ECE0] text-[#1A1A1A]"
-                        : "text-[#666666] hover:bg-[#F8F9FA] hover:text-[#1A1A1A]"
+                      active ? "bg-[#E2ECE0] text-[#1A1A1A]" : "text-[#666666] hover:bg-[#F8F9FA] hover:text-[#1A1A1A]"
                     )}
                   >
                     <link.icon className={cn("w-4.5 h-4.5 shrink-0", active ? "text-[#4F7A3A]" : "text-[#6B6B6B]")} />
@@ -202,12 +211,8 @@ export function Sidebar() {
           <div className="pt-2 px-1">
             <div className="p-5 rounded-2xl bg-[#FFF9E6] border border-[#FCEAA6]/50">
               <Crown className="w-5 h-5 text-[#8A6A1F] mb-2" />
-              <p className="text-sm font-semibold text-[#1A1A1A] mb-1">
-                {t("sidebar.premiumVersion", locale)}
-              </p>
-              <p className="text-xs text-[#666666] leading-relaxed mb-3">
-                {t("sidebar.premiumDesc", locale)}
-              </p>
+              <p className="text-sm font-semibold text-[#1A1A1A] mb-1">{t("sidebar.premiumVersion", locale)}</p>
+              <p className="text-xs text-[#666666] leading-relaxed mb-3">{t("sidebar.premiumDesc", locale)}</p>
               <Link
                 href="/pricing"
                 onClick={() => setMobileOpen(false)}
@@ -250,9 +255,7 @@ export function Sidebar() {
             {t("sidebar.login", locale)}
           </Link>
         )}
-        <p className="text-[10px] text-[#6B6B6B] text-center mt-2">
-          &copy; {new Date().getFullYear()} The Serene Lens
-        </p>
+        <p className="text-[10px] text-[#6B6B6B] text-center mt-2">&copy; {new Date().getFullYear()} The Serene Lens</p>
       </div>
     </div>
   )
@@ -263,12 +266,7 @@ export function Sidebar() {
         {sidebarContent}
       </aside>
 
-      {mobileOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-40 bg-black/20"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+      {mobileOpen && <div className="md:hidden fixed inset-0 z-40 bg-black/20" onClick={() => setMobileOpen(false)} />}
 
       <aside
         className={cn(

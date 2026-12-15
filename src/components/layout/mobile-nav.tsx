@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { Home, Scan, History, Leaf, User, Users, BookOpen, MessagesSquare } from "lucide-react"
+import { Home, Scan, History, Leaf, User, Users, BookOpen, MessagesSquare, Newspaper, CreditCard } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
@@ -12,6 +12,9 @@ import type { TranslationKey } from "@/lib/locale/translations"
 const guestItems: Array<{ href: string; labelKey: TranslationKey; icon: any }> = [
   { href: "/", labelKey: "nav.home", icon: Home },
   { href: "/products", labelKey: "nav.products", icon: Leaf },
+  { href: "/guides", labelKey: "nav.guides", icon: BookOpen },
+  { href: "/blog", labelKey: "nav.blog", icon: Newspaper },
+  { href: "/pricing", labelKey: "nav.pricing", icon: CreditCard }
 ]
 
 const authItems: Array<{ href: string; labelKey: TranslationKey; icon: any }> = [
@@ -21,7 +24,7 @@ const authItems: Array<{ href: string; labelKey: TranslationKey; icon: any }> = 
   { href: "/community", labelKey: "nav.community", icon: Users },
   { href: "/guides", labelKey: "nav.guides", icon: BookOpen },
   { href: "/dashboard/chat", labelKey: "nav.chat", icon: MessagesSquare },
-  { href: "/dashboard/profile", labelKey: "nav.profile", icon: User },
+  { href: "/dashboard/profile", labelKey: "nav.profile", icon: User }
 ]
 
 export function MobileNav() {
@@ -41,16 +44,16 @@ export function MobileNav() {
               href={item.href}
               className={cn(
                 "flex flex-col items-center gap-0.5 px-2 sm:px-4 py-1.5 rounded-xl transition-all duration-200 relative shrink-0",
-                active
-                  ? "text-[#4F7A3A]"
-                  : "text-[#6B6B6B] hover:text-[#4F7A3A]"
+                active ? "text-[#4F7A3A]" : "text-[#6B6B6B] hover:text-[#4F7A3A]"
               )}
             >
               {active && (
                 <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#88B078]" />
               )}
               <item.icon className="w-5 h-5" />
-              <span className={cn("text-[10px] font-medium whitespace-nowrap", active ? "text-[#4F7A3A]" : "")}>{t(item.labelKey, locale)}</span>
+              <span className={cn("text-[10px] font-medium whitespace-nowrap", active ? "text-[#4F7A3A]" : "")}>
+                {t(item.labelKey, locale)}
+              </span>
             </Link>
           )
         })}
