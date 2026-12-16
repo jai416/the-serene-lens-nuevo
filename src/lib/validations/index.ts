@@ -38,9 +38,16 @@ export const profileSchema = z
 
 export const registerSchema = z
   .object({
-    email: z.string().email(),
-    password: z.string().min(6).max(128),
-    name: z.string().min(1).max(100),
+    email: z
+      .string()
+      .min(1, "Introduce tu correo electrónico")
+      .email("Introduce un correo electrónico válido")
+      .max(200, "El correo es demasiado largo"),
+    password: z
+      .string()
+      .min(6, "La contraseña debe tener al menos 6 caracteres")
+      .max(128, "La contraseña es demasiado larga"),
+    name: z.string().min(1, "Escribe tu nombre").max(100, "El nombre es demasiado largo"),
     username: z
       .string()
       .min(3)

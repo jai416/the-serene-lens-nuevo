@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Newspaper, ArrowLeft, Clock, Eye, Calendar } from "lucide-react"
 import type { Metadata } from "next"
 import { assignClusterByKeywords, clusterHubPath, getCluster, resolveClusterPosts } from "@/lib/blog-clusters"
+import { jsonLdString } from "@/lib/json-ld"
 
 /**
  * El artículo se renderiza EN RUNTIME (SSR), nunca en el build.
@@ -142,7 +143,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <article className="max-w-3xl mx-auto">
         <nav className="flex items-center gap-2 text-xs text-[#666666] mb-4" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-[#1A1A1A]">
@@ -156,12 +157,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <span className="text-[#1A1A1A] truncate max-w-[200px]">{post.title}</span>
         </nav>
 
-        <Link href="/blog">
-          <Button variant="ghost" size="sm" className="mb-6">
+        <Button variant="ghost" size="sm" className="mb-6" asChild>
+          <Link href="/blog">
             <ArrowLeft className="w-4 h-4 mr-1.5" />
             Volver al blog
-          </Button>
-        </Link>
+          </Link>
+        </Button>
 
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <Badge variant="secondary" className="rounded-full px-4 py-1.5">

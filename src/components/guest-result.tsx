@@ -4,9 +4,7 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Sparkles, Sun, Moon, CheckCircle2, ArrowRight, Lock, History, TrendingUp,
-} from "lucide-react"
+import { Sparkles, Sun, Moon, CheckCircle2, ArrowRight, Lock, History, TrendingUp } from "lucide-react"
 
 interface GuestResultData {
   skinType?: string | null
@@ -36,15 +34,11 @@ export function GuestResult({ result }: { result: GuestResultData }) {
 
           {result.skinType && (
             <div className="mb-4">
-              <Badge className="rounded-full px-3 py-1 border-0 bg-[#88B078] text-[#1A1A1A]">
-                {result.skinType}
-              </Badge>
+              <Badge className="rounded-full px-3 py-1 border-0 bg-[#88B078] text-[#1A1A1A]">{result.skinType}</Badge>
             </div>
           )}
 
-          {summary && (
-            <p className="text-sm text-[#1A1A1A] leading-relaxed mb-5">{summary}</p>
-          )}
+          {summary && <p className="text-sm text-[#1A1A1A] leading-relaxed mb-5">{summary}</p>}
 
           {observations.length > 0 && (
             <div className="mb-5">
@@ -84,7 +78,9 @@ export function GuestResult({ result }: { result: GuestResultData }) {
                   </div>
                   <ol className="space-y-1">
                     {morning.map((step, i) => (
-                      <li key={i} className="text-xs text-[#666666]">{i + 1}. {step}</li>
+                      <li key={i} className="text-xs text-[#666666]">
+                        {i + 1}. {step}
+                      </li>
                     ))}
                   </ol>
                 </div>
@@ -97,7 +93,9 @@ export function GuestResult({ result }: { result: GuestResultData }) {
                   </div>
                   <ol className="space-y-1">
                     {evening.map((step, i) => (
-                      <li key={i} className="text-xs text-[#666666]">{i + 1}. {step}</li>
+                      <li key={i} className="text-xs text-[#666666]">
+                        {i + 1}. {step}
+                      </li>
                     ))}
                   </ol>
                 </div>
@@ -117,22 +115,20 @@ export function GuestResult({ result }: { result: GuestResultData }) {
             Crea tu cuenta para no perder este resultado
           </h3>
           <p className="text-sm text-[#666666] mb-5 max-w-md mx-auto">
-            Tu resultado queda guardado en este dispositivo. Con tu cuenta gratis tienes 3 análisis al mes,
-            historial completo en la nube y rutinas guardadas.
+            Tu resultado queda guardado en este dispositivo. Con tu cuenta gratis tienes 3 análisis al mes, historial
+            completo en la nube y rutinas guardadas.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-5">
-            <Link href="/register?callbackUrl=/analysis">
-              <Button variant="primary" className="px-8 w-full sm:w-auto">
+            <Button variant="primary" className="px-8 w-full sm:w-auto" asChild>
+              <Link href="/register?callbackUrl=/analysis">
                 Crear cuenta gratis
                 <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/login?callbackUrl=/analysis">
-              <Button variant="secondary" className="px-8 w-full sm:w-auto">
-                Ya tengo cuenta
-              </Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button variant="secondary" className="px-8 w-full sm:w-auto" asChild>
+              <Link href="/login?callbackUrl=/analysis">Ya tengo cuenta</Link>
+            </Button>
           </div>
 
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-[#666666]">
@@ -145,8 +141,7 @@ export function GuestResult({ result }: { result: GuestResultData }) {
               Gráfico de evolución
             </span>
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#4F7A3A]" />
-              3 análisis al mes
+              <Sparkles className="w-3.5 h-3.5 text-[#4F7A3A]" />3 análisis al mes
             </span>
           </div>
         </CardContent>

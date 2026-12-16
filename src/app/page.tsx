@@ -20,34 +20,47 @@ import {
   Package,
   Timer,
   Lock,
-  Star,
+  Star
 } from "lucide-react"
 import { SeasonalHero } from "@/components/seasonal-hero"
 import { PLANS } from "@/lib/pricing"
 import { CardSkeleton } from "@/components/ui/skeleton"
+import { jsonLdString } from "@/lib/json-ld"
 
 const FAQSection = dynamic(() => import("@/components/faq-section").then((m) => ({ default: m.FAQSection })), {
-  loading: () => <CardSkeleton />,
+  loading: () => <CardSkeleton />
 })
 
 const steps = [
-  { icon: Eye, title: "Sube tus fotos", description: "Captura tu rostro desde varios ángulos. Sin filtros, sin maquillaje." },
-  { icon: Beaker, title: "Observamos tu piel", description: "Analizamos textura, poros, brillo y más. Sin porcentajes, solo observaciones reales." },
-  { icon: Trophy, title: "Recibe tu rutina", description: "Obtén una rutina personalizada de mañana y de noche con recomendaciones honestas." },
+  {
+    icon: Eye,
+    title: "Sube tus fotos",
+    description: "Captura tu rostro desde varios ángulos. Sin filtros, sin maquillaje."
+  },
+  {
+    icon: Beaker,
+    title: "Observamos tu piel",
+    description: "Analizamos textura, poros, brillo y más. Sin porcentajes, solo observaciones reales."
+  },
+  {
+    icon: Trophy,
+    title: "Recibe tu rutina",
+    description: "Obtén una rutina personalizada de mañana y de noche con recomendaciones honestas."
+  }
 ]
 
-const HOME_PLAN_IDS = ["FREE", "PREMIUM", "PRO_PLUS", "ESTHETICIAN"] as const;
+const HOME_PLAN_IDS = ["FREE", "PREMIUM", "PRO_PLUS", "ESTHETICIAN"] as const
 const HOME_PLAN_BADGES: Record<string, string> = {
   FREE: "Para empezar",
   PREMIUM: "Popular",
   PRO_PLUS: "Recomendado",
-  ESTHETICIAN: "Profesional",
-};
+  ESTHETICIAN: "Profesional"
+}
 // La landing usa la MISMA definición de planes que /pricing (antes duplicaba los
 // precios a mano y anunciaba "Pro $14.99" cuando Pro cuesta $9.99).
 const homePlans = HOME_PLAN_IDS.map((id) => {
-  const plan = PLANS.find((p) => p.id === id);
-  if (!plan) return null;
+  const plan = PLANS.find((p) => p.id === id)
+  if (!plan) return null
   return {
     id: plan.id,
     name: plan.name,
@@ -55,30 +68,64 @@ const homePlans = HOME_PLAN_IDS.map((id) => {
     period: plan.priceUSD === 0 ? "" : "/mes",
     badge: HOME_PLAN_BADGES[plan.id],
     popular: plan.popular,
-    features: plan.features,
-  };
-}).filter((p): p is NonNullable<typeof p> => p !== null);
+    features: plan.features
+  }
+}).filter((p): p is NonNullable<typeof p> => p !== null)
 
-const annualPlans = PLANS.filter((p) => p.id.endsWith("_ANNUAL") && ["PREMIUM_ANNUAL", "ESTHETICIAN_ANNUAL"].includes(p.id));
+const annualPlans = PLANS.filter(
+  (p) => p.id.endsWith("_ANNUAL") && ["PREMIUM_ANNUAL", "ESTHETICIAN_ANNUAL"].includes(p.id)
+)
 
 const features = [
-  { icon: Scan, title: "Análisis Visual Descriptivo", description: "Categorías como 'textura uniforme' o 'grasa aparente baja'. Nunca porcentajes inventados." },
-  { icon: Leaf, title: "Recomendaciones Reales", description: "Basadas en tu tipo de piel, preocupaciones y rutina actual." },
-  { icon: Shield, title: "Sin Diagnósticos Médicos", description: "Somos una herramienta informativa. Consulta siempre a un profesional." },
+  {
+    icon: Scan,
+    title: "Análisis Visual Descriptivo",
+    description: "Categorías como 'textura uniforme' o 'grasa aparente baja'. Nunca porcentajes inventados."
+  },
+  {
+    icon: Leaf,
+    title: "Recomendaciones Reales",
+    description: "Basadas en tu tipo de piel, preocupaciones y rutina actual."
+  },
+  {
+    icon: Shield,
+    title: "Sin Diagnósticos Médicos",
+    description: "Somos una herramienta informativa. Consulta siempre a un profesional."
+  }
 ]
 
 const actionCards = [
-  { icon: Scan, title: "Análisis de piel", description: "Observaciones cosméticas personalizadas con fotografías.", href: "/analysis" },
-  { icon: History, title: "Historial", description: "Revisa tus análisis anteriores y sigue tu evolución.", href: "/dashboard/history" },
-  { icon: Leaf, title: "Rutinas", description: "Rutinas mañana y noche adaptadas a tu piel.", href: "/dashboard/history" },
-  { icon: Beaker, title: "Ingredientes", description: "Escanea y conoce los ingredientes de tus productos.", href: "/products" },
+  {
+    icon: Scan,
+    title: "Análisis de piel",
+    description: "Observaciones cosméticas personalizadas con fotografías.",
+    href: "/analysis"
+  },
+  {
+    icon: History,
+    title: "Historial",
+    description: "Revisa tus análisis anteriores y sigue tu evolución.",
+    href: "/dashboard/history"
+  },
+  {
+    icon: Leaf,
+    title: "Rutinas",
+    description: "Rutinas mañana y noche adaptadas a tu piel.",
+    href: "/dashboard/history"
+  },
+  {
+    icon: Beaker,
+    title: "Ingredientes",
+    description: "Escanea y conoce los ingredientes de tus productos.",
+    href: "/products"
+  }
 ]
 
 const trustStats = [
   { icon: Timer, value: "<30s", label: "para recibir tu análisis con IA" },
   { icon: Leaf, value: "50+", label: "guías de skincare con PDF" },
   { icon: Star, value: "6", label: "comunidades por tipo de piel" },
-  { icon: Trophy, value: "8", label: "insignias por tu progreso" },
+  { icon: Trophy, value: "8", label: "insignias por tu progreso" }
 ]
 
 export default function HomePage() {
@@ -87,7 +134,7 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdString({
             "@context": "https://schema.org",
             "@graph": [
               {
@@ -98,20 +145,20 @@ export default function HomePage() {
                   "@type": "SearchAction",
                   target: {
                     "@type": "EntryPoint",
-                    urlTemplate: `${process.env.NEXT_PUBLIC_APP_URL || ""}/blog?q={search_term_string}`,
+                    urlTemplate: `${process.env.NEXT_PUBLIC_APP_URL || ""}/blog?q={search_term_string}`
                   },
-                  "query-input": "required name=search_term_string",
-                },
+                  "query-input": "required name=search_term_string"
+                }
               },
               {
                 "@type": "Organization",
                 name: "The Serene Lens",
                 url: process.env.NEXT_PUBLIC_APP_URL || "",
                 logo: `${process.env.NEXT_PUBLIC_APP_URL || ""}/logo.webp`,
-                description: "Observación cosmética de tu piel con inteligencia artificial.",
-              },
-            ],
-          }),
+                description: "Observación cosmética de tu piel con inteligencia artificial."
+              }
+            ]
+          })
         }}
       />
       {/* ─── Hero ─── */}
@@ -132,7 +179,8 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#666666] leading-relaxed mb-6 max-w-lg">
-                Sube una selfie y recibe un análisis personalizado con IA en menos de un minuto. Gratis y sin tarjeta de crédito.
+                Sube una selfie y recibe un análisis personalizado con IA en menos de un minuto. Gratis y sin tarjeta de
+                crédito.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -248,7 +296,8 @@ export default function HomePage() {
             ))}
           </div>
           <p className="text-center text-xs text-[#6B6B6B] mt-10 max-w-lg mx-auto">
-            Datos reales del producto. Sin métricas inventadas: cuando tengamos testimonios de usuarios reales, aparecerán aquí.
+            Datos reales del producto. Sin métricas inventadas: cuando tengamos testimonios de usuarios reales,
+            aparecerán aquí.
           </p>
         </div>
       </section>
@@ -322,7 +371,7 @@ export default function HomePage() {
               <Card
                 key={p.id}
                 className={`p-8 flex flex-col transition-all duration-300 animate-fade-in-up ${
-                   p.popular ? "sm:scale-[1.04] z-10 ring-2 ring-[#1A1A1A]" : ""
+                  p.popular ? "sm:scale-[1.04] z-10 ring-2 ring-[#1A1A1A]" : ""
                 }`}
                 style={{ animationDelay: `${i * 100}ms` }}
               >
@@ -345,7 +394,9 @@ export default function HomePage() {
                   <div className="text-center mb-6">
                     <p className="text-lg font-semibold mb-1 text-[#1A1A1A]">{p.name}</p>
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className={`font-bold text-[#1A1A1A] ${p.popular ? "text-3xl" : "text-2xl"}`}>{p.price}</span>
+                      <span className={`font-bold text-[#1A1A1A] ${p.popular ? "text-3xl" : "text-2xl"}`}>
+                        {p.price}
+                      </span>
                       {p.period && <span className="text-sm text-[#666666]">{p.period}</span>}
                     </div>
                   </div>
@@ -359,19 +410,17 @@ export default function HomePage() {
                     ))}
                   </ul>
 
-                  <Link href="/pricing" className="w-full mt-auto">
-                    <Button
-                      variant={p.popular ? "primary" : "secondary"}
-                      className="w-full py-5 h-auto"
-                    >
+                  <Button variant={p.popular ? "primary" : "secondary"} className="w-full py-5 h-auto" asChild>
+                    <Link href="/pricing" className="w-full mt-auto">
                       {p.popular ? `Empezar con ${p.name}` : p.id === "FREE" ? "Comenzar Gratis" : `Elegir ${p.name}`}
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             ))}
             <p className="col-span-full text-center text-xs text-[#666666] mt-4">
-              También disponibles los planes anuales de {annualPlans.map((p) => `${p.name} $${p.priceUSD.toFixed(2)}/año`).join(" y ")}.
+              También disponibles los planes anuales de{" "}
+              {annualPlans.map((p) => `${p.name} $${p.priceUSD.toFixed(2)}/año`).join(" y ")}.
             </p>
           </div>
         </div>
@@ -391,7 +440,7 @@ export default function HomePage() {
               { href: "/analisis-de-piel-con-ia", label: "Análisis con IA" },
               { href: "/test-tipo-de-piel", label: "Test de tipo de piel" },
               { href: "/como-saber-mi-tipo-de-piel", label: "¿Cuál es mi tipo de piel?" },
-              { href: "/rutina-skincare-personalizada", label: "Rutina personalizada" },
+              { href: "/rutina-skincare-personalizada", label: "Rutina personalizada" }
             ].map((r) => (
               <Link
                 key={r.href}
@@ -408,7 +457,8 @@ export default function HomePage() {
       {/* ─── Disclaimer ─── */}
       <section className="pb-20 text-center px-4">
         <p className="text-xs text-[#6B6B6B] max-w-lg mx-auto leading-relaxed">
-          Esta herramienta ofrece observaciones cosméticas orientativas basadas únicamente en fotografías proporcionadas por el usuario. No constituye diagnóstico médico ni reemplaza la evaluación de un dermatólogo.
+          Esta herramienta ofrece observaciones cosméticas orientativas basadas únicamente en fotografías proporcionadas
+          por el usuario. No constituye diagnóstico médico ni reemplaza la evaluación de un dermatólogo.
         </p>
       </section>
 

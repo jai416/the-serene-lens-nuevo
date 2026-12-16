@@ -35,7 +35,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   pores: "Poros",
   uniformity: "Uniformidad",
   apparentSensitivity: "Sensibilidad",
-  apparentOil: "Grasa",
+  apparentOil: "Grasa"
 }
 
 function parseCategoryValue(obs: string, key: string): string {
@@ -53,7 +53,7 @@ function getSeverityScore(value: string): number {
     bajo: 1,
     moderado: 2,
     visible: 3,
-    alto: 4,
+    alto: 4
   }
   return map[value.toLowerCase()] || 0
 }
@@ -65,12 +65,24 @@ function TrendIndicator({ current, previous }: { current: string; previous: stri
   if (currScore === 0 || prevScore === 0) return null
 
   if (currScore < prevScore) {
-    return <span title="Mejoró"><TrendingUp className="w-4 h-4 text-[#4F7A3A]" /></span>
+    return (
+      <span title="Mejoró">
+        <TrendingUp className="w-4 h-4 text-[#4F7A3A]" />
+      </span>
+    )
   }
   if (currScore > prevScore) {
-    return <span title="Empeoró"><TrendingDown className="w-4 h-4 text-[#E8A0A0]" /></span>
+    return (
+      <span title="Empeoró">
+        <TrendingDown className="w-4 h-4 text-[#E8A0A0]" />
+      </span>
+    )
   }
-  return <span title="Estable"><Minus className="w-4 h-4 text-[#666666]" /></span>
+  return (
+    <span title="Estable">
+      <Minus className="w-4 h-4 text-[#666666]" />
+    </span>
+  )
 }
 
 interface Props {
@@ -91,7 +103,8 @@ export function PreviousAnalysesComparison({ currentId, userId, currentResult }:
         const data = await res.json()
         const analyses = data?.data?.analyses || data?.analyses || []
         const sorted = [...analyses].sort(
-          (a: PreviousAnalysis, b: PreviousAnalysis) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          (a: PreviousAnalysis, b: PreviousAnalysis) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         )
         const idx = sorted.findIndex((a: PreviousAnalysis) => a.id === currentId)
         if (idx >= 0 && sorted[idx + 1]) {
@@ -118,10 +131,7 @@ export function PreviousAnalysesComparison({ currentId, userId, currentResult }:
 
   const prevObs = previous.observations || "{}"
   const currentObs = current
-  const daysDiff = Math.round(
-    (new Date().getTime() - new Date(previous.createdAt).getTime())
-    / (1000 * 60 * 60 * 24)
-  )
+  const daysDiff = Math.round((new Date().getTime() - new Date(previous.createdAt).getTime()) / (1000 * 60 * 60 * 24))
 
   const categories = ["texture", "shine", "pores", "uniformity", "apparentSensitivity", "apparentOil"]
 
@@ -157,12 +167,12 @@ export function PreviousAnalysesComparison({ currentId, userId, currentResult }:
           })}
         </div>
         <div className="mt-4">
-          <Link href="/dashboard/history">
-            <Button variant="outline" size="sm" className="w-full">
+          <Button variant="outline" size="sm" className="w-full" asChild>
+            <Link href="/dashboard/history">
               <History className="w-4 h-4 mr-2" />
               Ver evolución completa
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </CardContent>
     </Card>

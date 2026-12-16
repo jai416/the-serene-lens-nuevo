@@ -526,9 +526,9 @@ export default function SubscriptionPage() {
                 <CreditCard className="w-6 h-6 text-[#666666]" />
               </div>
               <p className="text-[#666666] mb-4">{t("subscription.noPayments", locale)}</p>
-              <Link href="/pricing">
-                <Button variant="primary">Ver planes y precios</Button>
-              </Link>
+              <Button variant="primary" asChild>
+                <Link href="/pricing">Ver planes y precios</Link>
+              </Button>
             </CardContent>
           </Card>
         )}

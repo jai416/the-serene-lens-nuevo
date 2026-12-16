@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Inter, Noto_Serif } from "next/font/google"
 import "./globals.css"
 import { Toaster } from "sonner"
 import Script from "next/script"
@@ -7,7 +7,15 @@ import Script from "next/script"
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-inter"
+})
+
+// Serif editorial real (antes `--font-serif` caia a Georgia/Times porque la
+// variable no existia: los titulos de marca no usaban la tipografia del sistema).
+const notoSerif = Noto_Serif({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-noto-serif"
 })
 import { AuthProvider } from "@/components/auth-provider"
 import { QueryProvider } from "@/components/query-provider"
@@ -28,17 +36,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
     template: "%s | The Serene Lens",
-    default: "The Serene Lens | Observación Cosmética de tu Piel",
+    default: "The Serene Lens | Observación Cosmética de tu Piel"
   },
   icons: {
-    icon: [{ url: "/logo.webp", type: "image/webp" }, { url: "/favicon.ico", sizes: "32x32" }],
-    apple: "/icons/icon-152.png",
+    icon: [
+      { url: "/logo.webp", type: "image/webp" },
+      { url: "/favicon.ico", sizes: "32x32" }
+    ],
+    apple: "/icons/icon-152.png"
   },
   manifest: "/manifest.json",
   description:
     "Descubre las características visibles de tu piel con observaciones cosméticas personalizadas y recomendaciones educativas.",
   alternates: {
-    canonical: APP_URL,
+    canonical: APP_URL
   },
   openGraph: {
     title: "The Serene Lens | Observación Cosmética de tu Piel",
@@ -52,25 +63,25 @@ export const metadata: Metadata = {
         url: "/images/banner-social.jpg",
         width: 1344,
         height: 768,
-        alt: "The Serene Lens — Observación Cosmética de tu Piel",
-      },
-    ],
+        alt: "The Serene Lens — Observación Cosmética de tu Piel"
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
     title: "The Serene Lens | Observación Cosmética",
     description: "Descubre las características visibles de tu piel con observaciones personalizadas.",
-    images: ["/images/banner-social.jpg"],
+    images: ["/images/banner-social.jpg"]
   },
   robots: {
     index: true,
-    follow: true,
-  },
+    follow: true
+  }
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning className={inter.variable}>
+    <html lang="es" suppressHydrationWarning className={`${inter.variable} ${notoSerif.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="google-site-verification" content="FyNhwOqJ_JWdfoU_RZPYAqSNuHeuCXUgjmwDqT1cGXw" />
@@ -93,7 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     navigator.serviceWorker.register("/sw.js")
                   })
                 }
-              `,
+              `
             }}
           />
         )}
@@ -103,29 +114,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <QueryProvider>
             <AuthProvider>
               <LocaleProvider>
-              <FeatureFlagProvider>
-                <Sidebar />
-                <main id="main-content" className="md:ml-[280px] min-h-screen pb-20 md:pb-0 bg-[var(--background)]">
-                  <TopHeader />
-                  {children}
-                </main>
-                <MobileNav />
-                <Toaster
-                  position="top-center"
-                  toastOptions={{
-                    className:
-                      "!bg-white !border-[#E8E8E8] !rounded-2xl !shadow-[0_4px_12px_rgba(0,0,0,0.08)] !text-[#1A1A1A]",
-                    duration: 4000,
-                    style: {
-                      borderLeft: "4px solid #88B078",
-                    },
-                  }}
-                />
-                <ClientInit />
-                <GoogleAnalytics />
-                <ClarityAnalytics />
-                <FeedbackButton />
-              </FeatureFlagProvider>
+                <FeatureFlagProvider>
+                  <Sidebar />
+                  <main id="main-content" className="lg:ml-[280px] min-h-screen pb-20 lg:pb-0 bg-[var(--background)]">
+                    <TopHeader />
+                    {children}
+                  </main>
+                  <MobileNav />
+                  <Toaster
+                    position="top-center"
+                    toastOptions={{
+                      className:
+                        "!bg-white !border-[#E8E8E8] !rounded-2xl !shadow-[0_4px_12px_rgba(0,0,0,0.08)] !text-[#1A1A1A]",
+                      duration: 4000,
+                      style: {
+                        borderLeft: "4px solid #88B078"
+                      }
+                    }}
+                  />
+                  <ClientInit />
+                  <GoogleAnalytics />
+                  <ClarityAnalytics />
+                  <FeedbackButton />
+                </FeatureFlagProvider>
               </LocaleProvider>
             </AuthProvider>
           </QueryProvider>

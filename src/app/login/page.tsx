@@ -176,7 +176,10 @@ function LoginForm() {
                     Nombre
                   </label>
                   <div className="relative">
-                    <UserPlus aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]" />
+                    <UserPlus
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]"
+                    />
                     <input
                       id="name"
                       name="name"
@@ -196,21 +199,24 @@ function LoginForm() {
                 <label htmlFor="email" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
                   Email
                 </label>
-                  <div className="relative">
-                    <Mail aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]" />
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete={isRegister ? "email" : "username"}
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
-                      placeholder="tu@email.com"
-                      aria-label="Email"
-                      aria-describedby={error ? "login-error" : undefined}
-                      required
-                    />
+                <div className="relative">
+                  <Mail
+                    aria-hidden="true"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]"
+                  />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete={isRegister ? "email" : "username"}
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
+                    placeholder="tu@email.com"
+                    aria-label="Email"
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
                 </div>
               </div>
 
@@ -218,26 +224,31 @@ function LoginForm() {
                 <label htmlFor="password" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
                   Contraseña
                 </label>
-                  <div className="relative">
-                    <Lock aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]" />
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete={isRegister ? "new-password" : "current-password"}
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
-                      placeholder="••••••••"
-                      aria-label="Contraseña"
-                      aria-describedby={error ? "login-error" : undefined}
-                      required
-                    />
+                <div className="relative">
+                  <Lock
+                    aria-hidden="true"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]"
+                  />
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={isRegister ? "new-password" : "current-password"}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
+                    placeholder="••••••••"
+                    aria-label="Contraseña"
+                    aria-describedby={error ? "login-error" : undefined}
+                    required
+                  />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-[#1A1A1A] transition-colors"
                     aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    aria-pressed={showPassword}
+                    aria-controls="login-password"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -250,7 +261,10 @@ function LoginForm() {
                     Código de Esteticista <span className="text-[#6B6B6B]">(opcional)</span>
                   </label>
                   <div className="relative">
-                    <UserPlus aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]" />
+                    <UserPlus
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6B6B]"
+                    />
                     <input
                       id="estheticianCode"
                       name="estheticianCode"
@@ -329,7 +343,7 @@ function LoginForm() {
               </div>
             </div>
 
-            <SocialLoginButtons />
+            <SocialLoginButtons onError={setError} />
 
             <div className="text-center mt-6">
               <p className="text-sm text-[#666666]">

@@ -20,26 +20,22 @@ export default function PricingCancelPage() {
               <RefreshCw className="w-3.5 h-3.5 mr-2" />
               Pago Cancelado
             </Badge>
-            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-2">
-              Pago cancelado
-            </h1>
+            <h1 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-2">Pago cancelado</h1>
             <p className="text-sm text-[#666666]">
               No se ha procesado ningún cargo. Puedes intentar de nuevo cuando quieras.
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <Link href="/pricing">
-              <Button variant="primary" className="w-full">
+            <Button variant="primary" className="w-full" asChild>
+              <Link href="/pricing">
                 Ver planes
                 <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button variant="secondary" className="w-full">
-                Volver al dashboard
-              </Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button variant="secondary" className="w-full" asChild>
+              <Link href="/dashboard">Volver al dashboard</Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

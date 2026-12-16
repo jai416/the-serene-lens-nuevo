@@ -11,7 +11,7 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType>({
   locale: "es",
-  setLocale: () => {},
+  setLocale: () => {}
 })
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
@@ -19,11 +19,12 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const stored = localStorage.getItem("locale") as Locale | null
-    if (stored === "en" || stored === "es") {
-      setLocaleState(stored)
-    } else {
-      setLocaleState(getBrowserLocale())
-    }
+    const next: Locale = stored === "en" || stored === "es" ? stored : getBrowserLocale()
+    setLocaleState(next)
+    // El <html> arranca con lang="es" en el servidor: si el visitante ya tenia
+    // "en" guardado, el atributo se queda desincronizado hasta que cambie el
+    // idioma a mano. Se alinea al montar (y elasi el SEO de la pagina).
+    document.documentElement.lang = next
   }, [])
 
   const setLocale = useCallback((l: Locale) => {
@@ -32,11 +33,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = l
   }, [])
 
-  return (
-    <LocaleContext.Provider value={{ locale, setLocale }}>
-      {children}
-    </LocaleContext.Provider>
-  )
+  return <LocaleContext.Provider value={{ locale, setLocale }}>{children}</LocaleContext.Provider>
 }
 
 export function useLocale(): LocaleContextType {

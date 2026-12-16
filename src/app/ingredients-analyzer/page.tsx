@@ -79,7 +79,8 @@ export default function IngredientsAnalyzerPage() {
     try {
       const res = await apiFetch("/api/product-scan", {
         method: "POST",
-        body: formData })
+        body: formData
+      })
       if (!res.ok) {
         const d = await res.json()
         throw new Error(errMessage(d, "Error al escanear"))
@@ -97,11 +98,13 @@ export default function IngredientsAnalyzerPage() {
   const categoryColors: Record<string, string> = {
     benefits: "bg-green-100 text-green-800",
     caution: "bg-yellow-100 text-yellow-800",
-    avoid: "bg-red-100 text-red-800" }
+    avoid: "bg-red-100 text-red-800"
+  }
   const categoryLabels: Record<string, string> = {
     benefits: "Beneficioso",
     caution: "Precaución",
-    avoid: "Evitar" }
+    avoid: "Evitar"
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] p-6">
@@ -123,13 +126,7 @@ export default function IngredientsAnalyzerPage() {
         {!result && (
           <Card className="p-6 mb-8">
             <CardContent className="p-0">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
 
               {preview ? (
                 <div className="space-y-4">
@@ -137,12 +134,7 @@ export default function IngredientsAnalyzerPage() {
                     <img src={preview} alt="Vista previa" className="w-full max-h-80 object-contain bg-[#F8F9FA]" />
                   </div>
                   <div className="flex gap-3">
-                    <Button
-                      variant="primary"
-                      onClick={handleScan}
-                      disabled={scanning}
-                      className="flex-1"
-                    >
+                    <Button variant="primary" onClick={handleScan} disabled={scanning} className="flex-1">
                       {scanning ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-pulse" />
@@ -157,7 +149,12 @@ export default function IngredientsAnalyzerPage() {
                     </Button>
                     <Button
                       variant="secondary"
-                      onClick={() => { setFile(null); setPreview(null); setResult(null); setShowCamera(false) }}
+                      onClick={() => {
+                        setFile(null)
+                        setPreview(null)
+                        setResult(null)
+                        setShowCamera(false)
+                      }}
                     >
                       Cambiar foto
                     </Button>
@@ -172,12 +169,8 @@ export default function IngredientsAnalyzerPage() {
                     className="w-full border-2 border-dashed border-[#E8E8E8] rounded-xl p-12 text-center hover:border-[#88B078] hover:bg-[#F8F9FA] transition-colors"
                   >
                     <Upload className="w-10 h-10 text-[#4F7A3A] mx-auto mb-3" />
-                    <p className="font-medium text-[#1A1A1A] mb-1">
-                      Sube una foto de los ingredientes
-                    </p>
-                    <p className="text-sm text-[#6B6B6B]">
-                      JPG, PNG — máximo 10MB
-                    </p>
+                    <p className="font-medium text-[#1A1A1A] mb-1">Sube una foto de los ingredientes</p>
+                    <p className="text-sm text-[#6B6B6B]">JPG, PNG — máximo 10MB</p>
                   </button>
                   <div className="relative">
                     <div className="absolute inset-0 flex items-center">
@@ -187,11 +180,7 @@ export default function IngredientsAnalyzerPage() {
                       <span className="bg-white px-2">o</span>
                     </div>
                   </div>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setShowCamera(true)}
-                    className="w-full"
-                  >
+                  <Button variant="secondary" onClick={() => setShowCamera(true)} className="w-full">
                     <Camera className="w-4 h-4 mr-2" />
                     Escanear con cámara
                   </Button>
@@ -215,50 +204,39 @@ export default function IngredientsAnalyzerPage() {
               <Card className="p-5">
                 <CardContent className="p-0">
                   <p className="text-sm text-[#6B6B6B] mb-1">Producto detectado</p>
-                  <h2 className="font-serif text-xl font-semibold text-[#1A1A1A]">
-                    {result.productName}
-                  </h2>
+                  <h2 className="font-serif text-xl font-semibold text-[#1A1A1A]">{result.productName}</h2>
                 </CardContent>
               </Card>
             )}
 
             <Card className="p-5">
               <CardContent className="p-0">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">
-                  Resumen
-                </h3>
-                <p className="text-sm text-[#666666] leading-relaxed">
-                  {result.summary}
-                </p>
+                <h3 className="font-medium text-[#1A1A1A] mb-3">Resumen</h3>
+                <p className="text-sm text-[#666666] leading-relaxed">{result.summary}</p>
               </CardContent>
             </Card>
 
             <Card className="p-5">
               <CardContent className="p-0">
-                <h3 className="font-medium text-[#1A1A1A] mb-4">
-                  Ingredientes {(result.ingredients?.length || 0)}
-                </h3>
+                <h3 className="font-medium text-[#1A1A1A] mb-4">Ingredientes {result.ingredients?.length || 0}</h3>
                 <div className="space-y-3">
                   {(result.ingredients || []).map((ing, i) => (
-                    <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F9FA] border border-[#E8E8E8]/50">
+                    <div
+                      key={i}
+                      className="flex items-start gap-3 p-3 rounded-xl bg-[#F8F9FA] border border-[#E8E8E8]/50"
+                    >
                       <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-[#4F7A3A]" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-sm text-[#1A1A1A]">
-                            {ing.name}
-                          </span>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${categoryColors[ing.category]}`}>
+                          <span className="font-medium text-sm text-[#1A1A1A]">{ing.name}</span>
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${categoryColors[ing.category]}`}
+                          >
                             {categoryLabels[ing.category]}
                           </span>
                         </div>
-                        <p className="text-xs text-[#666666] mt-0.5">
-                          {ing.function}
-                        </p>
-                        {ing.explanation && (
-                          <p className="text-xs text-[#6B6B6B] mt-0.5 italic">
-                            {ing.explanation}
-                          </p>
-                        )}
+                        <p className="text-xs text-[#666666] mt-0.5">{ing.function}</p>
+                        {ing.explanation && <p className="text-xs text-[#6B6B6B] mt-0.5 italic">{ing.explanation}</p>}
                       </div>
                     </div>
                   ))}
@@ -269,17 +247,21 @@ export default function IngredientsAnalyzerPage() {
             <div className="flex gap-3">
               <Button
                 variant="secondary"
-                onClick={() => { setFile(null); setPreview(null); setResult(null) }}
+                onClick={() => {
+                  setFile(null)
+                  setPreview(null)
+                  setResult(null)
+                }}
                 className="flex-1"
               >
                 Analizar otro producto
               </Button>
-              <Link href="/products" className="flex-1">
-                <Button variant="primary" className="w-full">
+              <Button variant="primary" className="w-full" asChild>
+                <Link href="/products" className="flex-1">
                   Ver catálogo de productos
                   <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         )}
@@ -293,15 +275,21 @@ export default function IngredientsAnalyzerPage() {
                 <div className="space-y-3 text-sm text-[#666666]">
                   <div className="flex items-start gap-3">
                     <span className="w-2 h-2 bg-green-400 rounded-full mt-2 shrink-0" />
-                    <div><strong>Ingredientes beneficiosos</strong> — Componentes que aportan valor a tu piel</div>
+                    <div>
+                      <strong>Ingredientes beneficiosos</strong> — Componentes que aportan valor a tu piel
+                    </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="w-2 h-2 bg-yellow-400 rounded-full mt-2 shrink-0" />
-                    <div><strong>Ingredientes con precaución</strong> — Pueden causar reacciones en ciertos tipos de piel</div>
+                    <div>
+                      <strong>Ingredientes con precaución</strong> — Pueden causar reacciones en ciertos tipos de piel
+                    </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="w-2 h-2 bg-red-400 rounded-full mt-2 shrink-0" />
-                    <div><strong>Ingredientes a evitar</strong> — Comúnmente evitados en cosmética</div>
+                    <div>
+                      <strong>Ingredientes a evitar</strong> — Comúnmente evitados en cosmética
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -312,12 +300,12 @@ export default function IngredientsAnalyzerPage() {
               <p className="text-sm text-[#666666] mb-4">
                 Usa The Serene Lens para obtener un análisis cosmético completo de tu piel.
               </p>
-              <Link href="/analysis">
-                <Button variant="primary">
+              <Button variant="primary" asChild>
+                <Link href="/analysis">
                   Analizar mi piel gratis
                   <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
 
             <p className="text-xs text-[#6B6B6B] mt-6 text-center">

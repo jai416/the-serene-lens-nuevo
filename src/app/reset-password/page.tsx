@@ -34,11 +34,9 @@ function ResetPasswordForm() {
             </div>
             <h2 className="font-serif text-xl font-semibold mb-2 text-[#1A1A1A]">Enlace inválido</h2>
             <p className="text-sm text-[#666666] mb-6">Este enlace de recuperación no es válido o ha expirado.</p>
-            <Link href="/forgot-password">
-              <Button variant="primary" className="w-full py-5 h-auto">
-                Solicitar nuevo enlace
-              </Button>
-            </Link>
+            <Button variant="primary" className="w-full py-5 h-auto" asChild>
+              <Link href="/forgot-password">Solicitar nuevo enlace</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -66,7 +64,8 @@ function ResetPasswordForm() {
       const res = await apiFetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, token, password }) })
+        body: JSON.stringify({ email, token, password })
+      })
       const data = await res.json()
 
       if (!res.ok) {
@@ -92,11 +91,9 @@ function ResetPasswordForm() {
             </div>
             <h2 className="font-serif text-xl font-semibold mb-2 text-[#1A1A1A]">Contraseña actualizada</h2>
             <p className="text-sm text-[#666666] mb-6">Tu contraseña se ha restablecido correctamente.</p>
-            <Link href="/login">
-              <Button variant="primary" className="w-full py-5 h-auto">
-                Iniciar sesión
-              </Button>
-            </Link>
+            <Button variant="primary" className="w-full py-5 h-auto" asChild>
+              <Link href="/login">Iniciar sesión</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -114,9 +111,7 @@ function ResetPasswordForm() {
             <KeyRound className="w-3.5 h-3.5 mr-2" />
             Nueva Contraseña
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            Restablece tu Contraseña
-          </h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">Restablece tu Contraseña</h1>
           <p className="text-[#666666] mt-2 text-sm">Ingresa tu nueva contraseña.</p>
         </div>
 
@@ -193,7 +188,10 @@ function ResetPasswordForm() {
         </Card>
 
         <div className="text-center mt-6">
-          <Link href="/login" className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5">
+          <Link
+            href="/login"
+            className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5"
+          >
             <ArrowLeft className="w-3.5 h-3.5" />
             Volver a iniciar sesión
           </Link>

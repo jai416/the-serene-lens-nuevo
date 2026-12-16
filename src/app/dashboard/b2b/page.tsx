@@ -39,7 +39,7 @@ export default function B2bDashboard() {
     const controller = new AbortController()
     if (session?.user) {
       fetch("/api/user/clinic", { signal: controller.signal })
-        .then((res) => res.ok ? res.json() : { clinic: null, analyses: [] })
+        .then((res) => (res.ok ? res.json() : { clinic: null, analyses: [] }))
         .then((data) => {
           const body = data?.data || data
           setClinic(body?.clinic || null)
@@ -119,12 +119,12 @@ export default function B2bDashboard() {
                   <Building2 className="w-5 h-5" />
                   {t("b2b.customization", locale)}
                 </span>
-                <Link href="/dashboard/clinic-settings">
-                  <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/dashboard/clinic-settings">
                     <Upload className="w-4 h-4 mr-1.5" />
                     Editar datos
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-4">
@@ -168,24 +168,30 @@ export default function B2bDashboard() {
                   <div key={a.id} className="flex items-center justify-between p-3 rounded-2xl bg-[#F8F9FA]">
                     <div>
                       <p className="text-sm capitalize text-[#1A1A1A]">{a.skinType || "Sin clasificar"}</p>
-                      <p className="text-xs text-[#666666]">{new Date(a.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}</p>
+                      <p className="text-xs text-[#666666]">
+                        {new Date(a.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES")}
+                      </p>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" onClick={async () => {
-                        try {
-                          const res = await fetch(`/api/reports/generate?analysisId=${a.id}`)
-                          if (!res.ok) throw new Error()
-                          const blob = await res.blob()
-                          const url = URL.createObjectURL(blob)
-                          const aEl = document.createElement("a")
-                          aEl.href = url
-                          aEl.download = `reporte-${a.id}.pdf`
-                          aEl.click()
-                          URL.revokeObjectURL(url)
-                        } catch {
-                          toast.error("Error al generar PDF")
-                        }
-                      }}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={async () => {
+                          try {
+                            const res = await fetch(`/api/reports/generate?analysisId=${a.id}`)
+                            if (!res.ok) throw new Error()
+                            const blob = await res.blob()
+                            const url = URL.createObjectURL(blob)
+                            const aEl = document.createElement("a")
+                            aEl.href = url
+                            aEl.download = `reporte-${a.id}.pdf`
+                            aEl.click()
+                            URL.revokeObjectURL(url)
+                          } catch {
+                            toast.error("Error al generar PDF")
+                          }
+                        }}
+                      >
                         <Download className="w-4 h-4 mr-1.5" />
                         PDF
                       </Button>

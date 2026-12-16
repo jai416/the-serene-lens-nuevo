@@ -16,6 +16,9 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const capturedUrlRef = useRef<string | null>(null)
+  // Panel del modal (trampa de foco) y referencia estable del callback de cierre
+  const panelRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
   const [state, setState] = useState<"loading" | "ready" | "captured">("loading")
   const [error, setError] = useState("")
   // Flujo selfie ⇒ cámara FRONTAL por defecto.
@@ -31,7 +34,9 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
     try {
       // Detección de contexto seguro: en HTTP (no localhost) mediaDevices no existe
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError("Tu navegador no permite acceder a la cámara. Asegúrate de estar en una conexión segura (HTTPS) y de usar un navegador moderno.")
+        setError(
+          "Tu navegador no permite acceder a la cámara. Asegúrate de estar en una conexión segura (HTTPS) y de usar un navegador moderno."
+        )
         setState("ready")
         return
       }
@@ -43,7 +48,7 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
       const attempts: MediaStreamConstraints[] = [
         { video: { facingMode: { exact: want }, width: { ideal: 1280 }, height: { ideal: 720 } } },
         { video: { facingMode: want, width: { ideal: 1280 }, height: { ideal: 720 } } },
-        { video: { width: { ideal: 1280 }, height: { ideal: 720 } } },
+        { video: { width: { ideal: 1280 }, height: { ideal: 720 } } }
       ]
       let stream: MediaStream | null = null
       let lastErr: unknown = null
@@ -74,7 +79,9 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
     } catch (e) {
       const name = e instanceof Error ? e.name : ""
       if (name === "NotAllowedError" || name === "SecurityError") {
-        setError("Permiso de cámara denegado. Haz clic en el ícono de cámara o candado en la barra de direcciones para permitir el acceso y vuelve a intentar.")
+        setError(
+          "Permiso de cámara denegado. Haz clic en el ícono de cámara o candado en la barra de direcciones para permitir el acceso y vuelve a intentar."
+        )
       } else if (name === "NotFoundError" || name === "OverconstrainedError") {
         setError("No se detectó ninguna cámara en este dispositivo.")
       } else if (name === "NotReadableError") {
@@ -97,6 +104,68 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
     }
   }, [startCamera])
 
+  // El callback de cierre cambia de identidad en el padre (flecha inline),
+  // así que se guarda en una ref para no re-registrar el listener de teclado.
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  // Escape cierra el modal + el foco no puede salirse del panel (aria-modal).
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      if (event.key !== "Tab") return
+
+      const panel = panelRef.current
+      if (!panel) return
+
+      const focusables = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null)
+      if (focusables.length === 0) return
+
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const active = document.activeElement as HTMLElement | null
+      const inside = active ? panel.contains(active) : false
+
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [])
+
+  // Al abrir el modal el foco va al vídeo (no está oculto con display:none
+  // hasta que la cámara está lista, por eso se enfoca al pasar a "ready").
+  useEffect(() => {
+    if (state !== "ready" || error) return
+    videoRef.current?.focus()
+  }, [state, error])
+
+  // Bloquea el scroll del fondo mientras el modal está abierto.
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
   const flip = () => {
     startCamera(facing === "environment" ? "user" : "environment")
   }
@@ -110,14 +179,18 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     ctx.drawImage(video, 0, 0)
-    canvas.toBlob((blob) => {
-      if (!blob) return
-      const url = URL.createObjectURL(blob)
-      setCapturedBlob(blob)
-      setCapturedUrl(url)
-      capturedUrlRef.current = url
-      setState("captured")
-    }, "image/jpeg", 0.85)
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return
+        const url = URL.createObjectURL(blob)
+        setCapturedBlob(blob)
+        setCapturedUrl(url)
+        capturedUrlRef.current = url
+        setState("captured")
+      },
+      "image/jpeg",
+      0.85
+    )
   }
 
   const retake = () => {
@@ -137,77 +210,98 @@ export default function WebcamCapture({ onCapture, onClose }: Props) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="relative rounded-xl overflow-hidden border border-[#E8E8E8] bg-black aspect-[4/3] flex items-center justify-center">
-        {state === "loading" && (
-          <div className="flex items-center gap-2 text-white">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">Iniciando cámara...</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="text-red-400 text-sm p-4 text-center">{error}</div>
-        )}
-
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className={`w-full h-full object-contain ${state === "ready" && !error ? "block" : "hidden"}`}
-        />
-
-        {state === "captured" && capturedUrl && (
-          <img src={capturedUrl} alt="Captura" className="w-full h-full object-contain" />
-        )}
-
-        <canvas ref={canvasRef} className="hidden" />
-      </div>
-
-      <div className="flex gap-2">
-        {error && (
-          <Button variant="primary" onClick={() => startCamera()} className="flex-1">
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Reintentar cámara
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Cámara"
+        className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl max-h-[92vh] overflow-y-auto"
+      >
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h2 className="font-serif text-lg font-semibold text-[#1A1A1A]">Cámara</h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onCloseRef.current()}
+            aria-label="Cerrar cámara"
+            className="h-11 w-11 shrink-0 p-0"
+          >
+            <X className="w-4 h-4" />
           </Button>
-        )}
+        </div>
 
-        {state === "ready" && !error && (
-          <>
-            <Button variant="primary" onClick={capture} className="flex-1">
-              <Camera className="w-4 h-4 mr-2" />
-              Tomar foto
-            </Button>
-            {canFlip && (
-              <Button
-                variant="secondary"
-                onClick={flip}
-                title={facing === "environment" ? "Cambiar a cámara frontal" : "Cambiar a cámara trasera"}
-              >
-                <SwitchCamera className="w-4 h-4 mr-2" />
-                Girar
-              </Button>
-            )}
-          </>
-        )}
+        <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-[#E8E8E8] bg-black">
+          {state === "loading" && (
+            <div className="flex items-center gap-2 text-white" role="status" aria-live="polite">
+              <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+              <span className="text-sm">Iniciando cámara...</span>
+            </div>
+          )}
 
-        {state === "captured" && (
-          <>
-            <Button variant="secondary" onClick={retake} className="flex-1">
+          {error && (
+            <div className="p-4 text-center text-sm text-red-400" role="alert">
+              {error}
+            </div>
+          )}
+
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            tabIndex={-1}
+            aria-label="Vista en vivo de la cámara"
+            className={`w-full h-full object-contain ${state === "ready" && !error ? "block" : "hidden"}`}
+          />
+
+          {state === "captured" && capturedUrl && (
+            <img src={capturedUrl} alt="Captura" className="w-full h-full object-contain" />
+          )}
+
+          <canvas ref={canvasRef} className="hidden" />
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          {error && (
+            <Button variant="primary" onClick={() => startCamera()} className="flex-1">
               <RotateCcw className="w-4 h-4 mr-2" />
-              Repetir
+              Reintentar cámara
             </Button>
-            <Button variant="primary" onClick={confirm} className="flex-1">
-              <Check className="w-4 h-4 mr-2" />
-              Usar esta foto
-            </Button>
-          </>
-        )}
+          )}
 
-        <Button variant="ghost" onClick={onClose} size="icon">
-          <X className="w-4 h-4" />
-        </Button>
+          {state === "ready" && !error && (
+            <>
+              <Button variant="primary" onClick={capture} className="flex-1">
+                <Camera className="w-4 h-4 mr-2" />
+                Tomar foto
+              </Button>
+              {canFlip && (
+                <Button
+                  variant="secondary"
+                  onClick={flip}
+                  title={facing === "environment" ? "Cambiar a cámara frontal" : "Cambiar a cámara trasera"}
+                >
+                  <SwitchCamera className="w-4 h-4 mr-2" />
+                  Girar
+                </Button>
+              )}
+            </>
+          )}
+
+          {state === "captured" && (
+            <>
+              <Button variant="secondary" onClick={retake} className="flex-1">
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Repetir
+              </Button>
+              <Button variant="primary" onClick={confirm} className="flex-1">
+                <Check className="w-4 h-4 mr-2" />
+                Usar esta foto
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

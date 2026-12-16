@@ -28,11 +28,30 @@ import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
 import { WhatsNewBanner } from "@/components/whats-new-banner"
 import { SubscriptionExpiringBanner } from "@/components/subscription-expiring-banner"
+import { EvolutionChart } from "@/components/evolution-chart"
 
 interface Analysis {
   id: string
   skinType: string | null
   createdAt: string
+}
+
+interface EvolutionPoint {
+  date: string
+  texture?: string
+  shine?: string
+  pores?: string
+  uniformity?: string
+  apparentSensitivity?: string
+  apparentOil?: string
+}
+
+// Misma forma que devuelve GET /api/user/evolution y que consume
+// EvolutionChart (ver src/app/dashboard/history/page.tsx).
+interface EvolutionResult {
+  points: EvolutionPoint[]
+  trends: Record<string, string>
+  totalAnalyses: number
 }
 
 interface Usage {
@@ -50,6 +69,12 @@ export default function DashboardPage() {
   const { locale } = useLocale()
   const [analyses, setAnalyses] = useState<Analysis[]>([])
   const [usage, setUsage] = useState<Usage | null>(null)
+  // Evolución real del usuario (GET /api/user/evolution). Antes este bloque
+  // pintaba datos inventados; ahora se dibuja lo que devuelve la API.
+  const [evolution, setEvolution] = useState<EvolutionResult | null>(null)
+  const [evolutionLoading, setEvolutionLoading] = useState(true)
+  const [evolutionError, setEvolutionError] = useState(false)
+  const [evolutionRetry, setEvolutionRetry] = useState(0)
 
   useEffect(() => {
     if (session) {
@@ -67,6 +92,36 @@ export default function DashboardPage() {
         .catch(() => {})
     }
   }, [session])
+
+  // Datos del gráfico de evolución (mismo endpoint que /dashboard/history).
+  // Si la API falla se marca el error para poder mostrar un estado vacío
+  // honesto en lugar de inventar cifras.
+  useEffect(() => {
+    if (!session) return
+    const controller = new AbortController()
+    setEvolutionLoading(true)
+    fetch("/api/user/evolution", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("evolution_error"))))
+      .then((d) => {
+        const ev = d?.data || d
+        if (ev && typeof ev === "object" && Array.isArray(ev.points)) {
+          setEvolution(ev as EvolutionResult)
+          setEvolutionError(false)
+        } else {
+          setEvolution(null)
+          setEvolutionError(false)
+        }
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setEvolution(null)
+        setEvolutionError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setEvolutionLoading(false)
+      })
+    return () => controller.abort()
+  }, [session, evolutionRetry])
 
   if (status === "loading") {
     return (
@@ -121,13 +176,13 @@ export default function DashboardPage() {
                     : "Actualiza a Premium y obtén análisis ilimitados, historial completo y rutinas personalizadas."}
                 </p>
               </div>
-              <Link href="/pricing">
-                <Button variant="primary" size="sm" className="shrink-0 gap-1.5 whitespace-nowrap">
+              <Button variant="primary" size="sm" className="shrink-0 gap-1.5 whitespace-nowrap" asChild>
+                <Link href="/pricing">
                   <Crown className="w-3.5 h-3.5" />
                   {locale === "en" ? "Upgrade Now" : "Mejorar ahora"}
                   <ArrowRight className="w-3 h-3" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         )}
@@ -158,31 +213,31 @@ export default function DashboardPage() {
                     : t("dashboard.heroDesc", locale)}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/analysis">
-                    <Button className="gap-2">
+                  <Button className="gap-2" asChild>
+                    <Link href="/analysis">
                       <Scan className="w-4 h-4" />
                       {hasAnalyses
                         ? t("dashboard.startAnalysis", locale)
                         : locale === "en"
                           ? "Start Your First Analysis"
                           : "Comienza tu primer análisis"}
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                   {!hasAnalyses && (
-                    <Link href="/products?category=principiantes">
-                      <Button variant="secondary" className="gap-2">
+                    <Button variant="secondary" className="gap-2" asChild>
+                      <Link href="/products?category=principiantes">
                         <Sparkles className="w-4 h-4" />
                         {locale === "en" ? "Beginner's Guide" : "Guía para principiantes"}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   )}
                   {hasAnalyses && (
-                    <Link href="/dashboard/diary">
-                      <Button variant="secondary" className="gap-2">
+                    <Button variant="secondary" className="gap-2" asChild>
+                      <Link href="/dashboard/diary">
                         <Droplets className="w-4 h-4" />
                         {t("dashboard.seeHow", locale)}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -240,61 +295,73 @@ export default function DashboardPage() {
           {/* Left: Progress Module */}
           <Card className="lg:col-span-2 p-6 border border-[#E8E8E8]/60">
             <CardContent className="p-0">
-              <h3 className="font-semibold text-sm text-[#1A1A1A] mb-1 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#4F7A3A]" />
-                {t("dashboard.yourProgress", locale)}
-              </h3>
-              <p className="text-xs text-[#666666] mb-6">{t("dashboard.progressDesc", locale)}</p>
-
-              {hasAnalyses ? (
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-[#E2ECE0] flex items-center justify-center shrink-0">
-                      <Scan className="w-5 h-5 text-[#4F7A3A]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1A1A1A] truncate">
-                        {latestAnalysis?.skinType
-                          ? locale === "en"
-                            ? `Latest analysis: ${latestAnalysis.skinType}`
-                            : `Último análisis: ${latestAnalysis.skinType}`
-                          : locale === "en"
-                            ? `${analyses.length} analyses completed`
-                            : `${analyses.length} análisis completados`}
-                      </p>
-                      <p className="text-xs text-[#666666]">
-                        {latestAnalysis ? formatDate(latestAnalysis.createdAt) : ""}
-                      </p>
-                    </div>
-                  </div>
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div>
+                  <h3 className="font-semibold text-sm text-[#1A1A1A] mb-1 flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-[#4F7A3A]" />
+                    {t("dashboard.yourProgress", locale)}
+                  </h3>
+                  <p className="text-xs text-[#666666]">{t("dashboard.progressDesc", locale)}</p>
+                </div>
+                {hasAnalyses && (
                   <div className="flex items-center gap-2 shrink-0">
-                    <Link href="/dashboard/history" className="inline-flex">
-                      <Button variant="outline" size="sm" className="gap-1">
+                    <Button variant="outline" size="sm" className="gap-1" asChild>
+                      <Link href="/dashboard/history" className="inline-flex">
                         {locale === "en" ? "See full evolution" : "Ver evolución completa"}
                         <ChevronRight className="w-3 h-3" />
-                      </Button>
-                    </Link>
-                    <Link href="/analysis" className="inline-flex">
-                      <Button size="sm" className="gap-1">
+                      </Link>
+                    </Button>
+                    <Button size="sm" className="gap-1" asChild>
+                      <Link href="/analysis" className="inline-flex">
                         {locale === "en" ? "New analysis" : "Nuevo análisis"}
                         <ArrowRight className="w-3 h-3" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
-                </div>
+                )}
+              </div>
+
+              {/* Gráfico de evolución REAL: mismo componente y mismo endpoint
+                  (GET /api/user/evolution) que usa /dashboard/history.
+                  Sin datos suficientes o si la API falla se muestra un estado
+                  vacío honesto con CTA: nunca cifras inventadas. */}
+              {evolutionLoading ? (
+                <div className="h-72 rounded-2xl bg-[#F8F9FA] animate-pulse" aria-hidden="true" />
+              ) : evolution && evolution.totalAnalyses >= 2 && evolution.points.length >= 2 ? (
+                <EvolutionChart data={evolution} />
               ) : (
                 <div className="flex flex-col items-center gap-3 text-center py-4">
                   <p className="text-sm text-[#666666] max-w-sm">
-                    {locale === "en"
-                      ? "No analyses yet. Your progress and evolution chart will appear here after your first analysis."
-                      : "Aún no hay análisis. Aquí verás tu progreso y tu evolución después del primer análisis."}
+                    {evolutionError
+                      ? locale === "en"
+                        ? "We could not load your evolution right now. Please try again."
+                        : "No pudimos cargar tu evolución ahora mismo. Inténtalo de nuevo."
+                      : evolution && evolution.totalAnalyses === 1
+                        ? locale === "en"
+                          ? "One analysis is not enough to show trends yet. Do another one to compare."
+                          : "Con un solo análisis todavía no hay tendencias. Haz otro análisis para comparar."
+                        : locale === "en"
+                          ? "No analyses yet. Your evolution chart will appear here after your first analysis."
+                          : "Aún no hay análisis. Aquí verás tu evolución después del primer análisis."}
                   </p>
-                  <Link href="/analysis" className="inline-flex">
-                    <Button size="sm" className="gap-1">
-                      {locale === "en" ? "Start my analysis" : "Empezar mi análisis"}
-                      <ArrowRight className="w-3 h-3" />
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {evolutionError && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                        onClick={() => setEvolutionRetry((n) => n + 1)}
+                      >
+                        {locale === "en" ? "Try again" : "Reintentar"}
+                      </Button>
+                    )}
+                    <Button size="sm" className="gap-1" asChild>
+                      <Link href="/analysis" className="inline-flex">
+                        {locale === "en" ? "Start my analysis" : "Empezar mi análisis"}
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
                     </Button>
-                  </Link>
+                  </div>
                 </div>
               )}
 
@@ -306,12 +373,12 @@ export default function DashboardPage() {
                       ? t("dashboard.unlimited", locale)
                       : t("dashboard.remainingMonthly", locale).replace("{n}", String(usage.monthlyRemaining))}
                   </div>
-                  <Link href="/dashboard/subscription">
-                    <Button variant="ghost" size="sm" className="text-xs gap-1">
+                  <Button variant="ghost" size="sm" className="text-xs gap-1" asChild>
+                    <Link href="/dashboard/subscription">
                       {t("dashboard.viewPlan", locale)}
                       <ChevronRight className="w-3 h-3" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               )}
             </CardContent>
@@ -341,22 +408,22 @@ export default function DashboardPage() {
                         )}
                       </div>
                     </div>
-                    <Link href={`/analysis/results/${latestAnalysis.id}`}>
-                      <Button variant="ghost" size="sm" className="text-xs gap-1 w-full justify-between">
+                    <Button variant="ghost" size="sm" className="text-xs gap-1 w-full justify-between" asChild>
+                      <Link href={`/analysis/results/${latestAnalysis.id}`}>
                         {t("dashboard.viewResults", locale)}
                         <ChevronRight className="w-3 h-3" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
                 ) : (
                   <div>
                     <p className="text-xs text-[#666666] mb-3">{t("dashboard.noAnalysis", locale)}</p>
-                    <Link href="/analysis">
-                      <Button size="sm" className="text-xs gap-1 w-full">
+                    <Button size="sm" className="text-xs gap-1 w-full" asChild>
+                      <Link href="/analysis">
                         <Scan className="w-3 h-3" />
                         {t("dashboard.startNow", locale)}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
                 )}
               </CardContent>
@@ -383,12 +450,12 @@ export default function DashboardPage() {
                     {t("dashboard.reminder3", locale)}
                   </li>
                 </ul>
-                <Link href="/dashboard/diary">
-                  <Button variant="ghost" size="sm" className="text-xs gap-1 w-full justify-between">
+                <Button variant="ghost" size="sm" className="text-xs gap-1 w-full justify-between" asChild>
+                  <Link href="/dashboard/diary">
                     {t("dashboard.viewRoutine", locale)}
                     <ChevronRight className="w-3 h-3" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
 
@@ -402,12 +469,12 @@ export default function DashboardPage() {
                   <p className="text-sm font-medium text-[#1A1A1A]">{t("dashboard.sunProtection", locale)}</p>
                   <p className="text-xs text-[#666666]">{t("dashboard.spfReminder", locale)}</p>
                 </div>
-                <Link href="/products?category=proteccion-solar">
-                  <Button variant="ghost" size="sm" className="shrink-0 text-xs gap-1">
+                <Button variant="ghost" size="sm" className="shrink-0 text-xs gap-1" asChild>
+                  <Link href="/products?category=proteccion-solar">
                     {t("common.see", locale)}
                     <ArrowRight className="w-3 h-3" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
