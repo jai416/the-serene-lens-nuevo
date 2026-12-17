@@ -171,6 +171,15 @@ function drawRule(page: PDFPage, y: number): void {
   page.drawRectangle({ x: MARGIN, y, width: CONTENT_W, height: 0.8, color: RULE })
 }
 
+/** Limpia una parte de un mito/verdad: quita prefijos "Mito:"/"Verdad:" ya
+ *  presentes y la puntuación final, para poder recomponer la frase. */
+function limpiarParte(text: string): string {
+  return text
+    .replace(/^\s*(mito|verdad)\s*:\s*/i, "")
+    .replace(/\s*[.,;]\s*$/, "")
+    .trim()
+}
+
 function drawFooter(page: PDFPage, font: PDFFont, pageNo: number): void {
   page.drawText(`${BRAND} · Guía de skincare`, {
     x: MARGIN,
@@ -258,13 +267,28 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
   drawFooter(cover, regular, 1)
 
   // ---------- Contenido ----------
-  const body = doc.addPage([PAGE_W, PAGE_H])
+  let body = doc.addPage([PAGE_W, PAGE_H])
   let by = PAGE_H - 70
+  let pageNo = 1
+  // Por debajo de este margen se abre una página nueva: evita que el bloque
+  // "Tu siguiente paso" se mezcle con el pie (bug del layout en las guías más
+  // largas, como rosácea y cicatrices).
+  const SAFE_BOTTOM = 96
+  const ensureSpace = (needed: number): void => {
+    if (by - needed < SAFE_BOTTOM) {
+      drawFooter(body, regular, pageNo)
+      pageNo += 1
+      body = doc.addPage([PAGE_W, PAGE_H])
+      by = PAGE_H - 70
+    }
+  }
 
   const section = (heading: string, paragraphs: string[]): void => {
+    ensureSpace(64)
     body.drawText(heading, { x: MARGIN, y: by, size: 14, font: bold, color: INK })
     by -= 22
     for (const p of paragraphs) {
+      ensureSpace(40)
       by = drawParagraph(body, p, regular, 11, INK, MARGIN, by, CONTENT_W, 16.5) - 10
     }
     by -= 8
@@ -294,7 +318,11 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
   if (contenido.mitos.length > 0) {
     secciones.push({
       heading: "Mitos y verdades",
-      paragraphs: contenido.mitos.map((mito) => `\u2022 ${mito}`)
+      // Cada mito es una pareja [mito, verdad]: se imprime limpia, con los
+      // prefijos "Mito:"/"Verdad:" y sin comas o puntos duplicados.
+      paragraphs: contenido.mitos.map(
+        ([mito, verdad]) => `\u2022 Mito: ${limpiarParte(mito)}. Verdad: ${limpiarParte(verdad)}.`
+      )
     })
   }
 
@@ -307,6 +335,7 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
 
   secciones.forEach((s, i) => section(`${i + 1}. ${s.heading}`, s.paragraphs))
 
+  ensureSpace(150)
   by -= 6
   drawRule(body, by)
   by -= 24
@@ -324,7 +353,7 @@ async function buildPdf(meta: GuideMeta): Promise<Uint8Array> {
     16
   )
 
-  drawFooter(body, regular, 2)
+  drawFooter(body, regular, pageNo)
 
   return doc.save()
 }

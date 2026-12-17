@@ -9,6 +9,10 @@ export interface GuideContent {
   topic: string
   foco: string
   extras: string[]
+  /** Claves propias de esta guía: sustituyen a las del tema cuando la guía
+   *  trata de algo más específico (evita que una guía de vitamina C herede
+   *  las claves de retinoides o exfoliantes del tema general). */
+  claves?: string[]
 }
 
 export const GUIDE_CONTENT: Record<string, GuideContent> = {
@@ -140,7 +144,14 @@ export const GUIDE_CONTENT: Record<string, GuideContent> = {
   "vitamina-c-beneficios-aplicacion": {
     topic: "ingredientes",
     foco: "Cómo distinguir la vitamina C bien formulada de la que ya está oxidada.",
-    extras: ["vitamina-c", "acido-ferulico"]
+    extras: ["vitamina-c", "acido-ferulico"],
+    claves: [
+      "Qué concentración usar: entre el 10 % y el 20 % de L-ascórbico; por debajo no hace falta nada.",
+      "L-ascórbico frente a sus derivados: el ácido ascórbico puro es el más estable y el mejor estudiado.",
+      "El ácido ferúlico protege la fórmula de la oxidación y potencia la estabilidad de la vitamina C.",
+      "La oxidación es el enemigo principal: un suero amarillento o anaranjado ya no sirve.",
+      "Se usa por la mañana, antes del protector solar, y con la piel ligeramente húmeda."
+    ]
   },
   "eliminar-manchas-30-dias": {
     topic: "manchas",
@@ -165,7 +176,12 @@ export const GUIDE_CONTENT: Record<string, GuideContent> = {
   "como-tratar-cicatrices-acne": {
     topic: "acne",
     foco: "Qué cicatrices mejoran con cosméticos y cuáles necesitan un procedimiento.",
-    extras: ["retinol", "acido-hialuronico"]
+    extras: ["retinol", "acido-hialuronico"],
+    claves: [
+      "Cicatrices atróficas (hundidas): el retinol y el ácido hialurónico estimulan el colágeno; son las que más responden al cuidado diario.",
+      "Cicatrices hipertróficas o quistoides: el silicone y la derivación a dermatología marcan la diferencia.",
+      "Lo primero es no crear más acné: una cicatriz nueva es más fácil de prevenir que de tratar."
+    ]
   },
   "como-tratar-rosacea": {
     topic: "barrera",
