@@ -11,6 +11,10 @@
   (fuente oficial: lista worldwide sin CU). El código se conserva por si existiera una cuenta
   admitida en otro país; para reactivarlo hay que poner en `true` AMBAS flags
   (`PAYPAL_CHECKOUT_ENABLED` en el servidor y `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` en el build).
+- **TropiPay (EUR, tarjeta)** — **canal internacional con tarjeta** (integración nueva, Dic 2026).
+  Integración COMPLETA en código (creación de enlace de pago + webhook firmado + activación
+  atómica), pero **APAGADA por defecto**: faltan las credenciales de la cuenta TropiPay (ver sección
+  TropiPay). Cobra en **EUR** (importes en céntimos) a partir de un precio fijo por plan.
 
 ## Planes y Precios
 
@@ -94,6 +98,48 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
   autorización. Preguntas de soporte pendientes: comisión de factura (0.5% pagador vs1% partners),
   idempotencia/reembolsos en facturas, plazos de retiro, `purposeCode` de ingresos propios.
 
+### TropiPay (EUR, tarjeta) — canal internacional con tarjeta, APAGADO a falta de credenciales
+- **Flujo**: `POST /api/payments/tropipay/create` (plan) → se crea el pago local en `pending`
+  (`Payment` con `provider: "tropipay"`, `currency: "EUR"`, `amountUsd` = precio de catálogo USD) →
+  se pide a TropiPay una **payment card** y se devuelve su `shortUrl` → el cliente paga con tarjeta en
+  la pasarela de TropiPay → **webhook firmado** `POST /api/payments/webhook-tropipay` → se comprueba
+  el estado **pagado** y el **importe exacto** → **reclamo atómico** y activación del plan
+  (`Subscription` + `user.plan`) → dedup por `reference`.
+- **Identificadores**: `reference` = **id del `Payment`** local (viaja a TropiPay y es la clave de
+  idempotencia/dedup); `remoteId` = **id de la payment card** devuelto por TropiPay.
+- **SDK**: `sertropipay` (v1.4.9) **no publica tipos** ⇒ declaración propia en
+  `src/types/sertropipay.d.ts`. El SDK lee `TROPIPAY_*` **al importarse** ⇒ se carga con `import()`
+  dinámico en `src/lib/tropipay.ts` (así el build no depende de credenciales). Métodos usados:
+  `Authorize()` (token) y `CreatePaymentCard(payload)`.
+- **Importes (EUR)**: `src/lib/pricing-fx.ts` — precio **fijo en EUR por plan** (`EUR_FIXED_PRICES`,
+  p. ej. PREMIUM 7,50 €) o, si no hay precio fijo, conversión del precio USD con la tasa
+  `TROPIPAY_EUR_RATE` (def. `0.92`). Todo se redondea a céntimos (`eurCentsFor`) ⇒ **lo que se
+  muestra es exactamente lo que se cobra**. Packs: mismo criterio.
+- **Seguridad**: HMAC-SHA256 del cuerpo crudo con `TROPIPAY_WEBHOOK_SECRET` vs la cabecera
+  `x-tropipay-signature`, comparado con `timingSafeEqual`; **fail-closed**: `503` sin secreto
+  configurado, `400` sin cabecera, `401` firma inválida; tope de cuerpo **64 KB** (`413`); traza del
+  evento acotada; **rate-limit** en el webhook; reclamo atómico (`claimPaymentCompletion`) ⇒ dos
+  entregas simultáneas activan **una sola vez** (`AlreadyActivatedError` / `DuplicateWebhookError` ⇒
+  respuesta `duplicate: true`, sin volver a activar). **Importe obligatorio**: si el payload no trae
+  importe (o no coincide con el de la orden ±5 céntimos) **no se activa** (dato ausente = falla
+  cerrada). **`approved` NO activa**: aprobado ≠ cobrado (mismo criterio que el hardening de PayPal).
+- **Variables**: `TROPIPAY_CLIENT_ID`, `TROPIPAY_CLIENT_SECRET`, `TROPIPAY_WEBHOOK_SECRET`,
+  `TROPIPAY_SERVER` (⚠️ el **default del SDK es el servidor de DESARROLLO**
+  `https://tropipay-dev.herokuapp.com` ⇒ hay que fijar la URL de **producción**),
+  `TROPIPAY_EUR_RATE` (def. 0.92) y `NEXT_PUBLIC_TROPIPAY_ENABLED` (muestra/oculta el botón
+  "Pagar con tarjeta" en `/pricing`; se lee en BUILD ⇒ cambiarlo exige redeploy).
+- **Health**: `checks.tropipay` informa `ok`/`disabled` + **entorno** (desarrollo/producción según
+  `TROPIPAY_SERVER`) + `checkout: activo|inactivo` **sin exponer ningún valor**; `disabled` es el
+  estado esperado y **no** degrada el health.
+- **⚠️ Sin `verify-tropipay`**: a diferencia de QvaPay/PayPal, **no hay ruta de verificación bajo
+  demanda** ⇒ si el webhook se pierde, la activación queda pendiente hasta que TropiPay reintente la
+  entrega. Decidir si se añade un verify espejo (recomendado antes de vender de verdad).
+- **Pendiente para activar**: credenciales de la cuenta TropiPay (el usuario las tenía pero **no
+  están en disco**: hay que volver a pedirlas) → escribirlas en Render → `TROPIPAY_SERVER` de
+  producción → webhook URL `{APP_URL}/api/payments/webhook-tropipay` en el panel de TropiPay →
+  `NEXT_PUBLIC_TROPIPAY_ENABLED=true` + **redeploy** (Render no reinicia al cambiar env vars) →
+  smoke test real con autorización.
+
 ### Transfermóvil (CUP)
 - Solo para suscripciones en CUP desde Cuba
 - **Proceso**:
@@ -164,6 +210,25 @@ tenga que buscarlo a mano en el estado de cuenta:
   distintos). **Genera una clave nueva** con `buildQvaPayIdempotencyKey(scope, id)`.
 - `503` ⇒ `APP_CREDENTIALS_MISSING`/`INVALID`, `WEBHOOK_NOT_ALLOWED` (la URL de webhook no es https o
   es interna) o `KYC_REQUIRED`. Revisar credenciales en Render y la URL de webhook en el panel.
+
+### TropiPay: el cliente pagó pero no se activó
+1. `/admin/payments` → columna **Proveedor** (TropiPay) y estado del pago (`pending` = el webhook
+   aún no llegó o fue rechazado)
+2. La activación exige **webhook firmado** + **importe exacto en céntimos**. Si el webhook falló,
+   **no hay `verify-tropipay`** ⇒ hay que esperar el reintento de TropiPay (o añadir el verify espejo)
+3. Webhook URL del panel de TropiPay: `{APP_URL}/api/payments/webhook-tropipay` (https) y el secreto
+   debe coincidir con `TROPIPAY_WEBHOOK_SECRET` en Render
+4. `reference` = id del `Payment`: es lo que empareja el webhook con el pago local (si no coincide,
+   el webhook responde "pago no encontrado")
+
+### TropiPay: errores al crear el cobro
+- `503` ⇒ faltan `TROPIPAY_CLIENT_ID`/`TROPIPAY_CLIENT_SECRET`, o `NEXT_PUBLIC_APP_URL` no empieza
+  por `https://` (el botón se oculta, pero la API responde 503 igual)
+- `502` ⇒ TropiPay rechazó la creación del enlace (no se filtra su respuesta al cliente) ⇒ revisar
+  credenciales/scope y los métodos de pago solicitados (`EXT`, `TPP`)
+- `400` ⇒ plan inexistente, plan gratuito o importe no calculable
+- `401`/`403`/`429` ⇒ sesión, CSRF o límite de peticiones (10/min por IP)
+- Un pago `pending` equivalente se **reutiliza**: no se crean varios paylinks cobrables del mismo plan
 
 ### La app da error 500 en pagos (admin/payments o admin/analytics)
 Sintoma: `The column "Payment.paypalOrderId" does not exist in the current database`.
