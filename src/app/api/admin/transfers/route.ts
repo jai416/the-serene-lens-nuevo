@@ -15,21 +15,28 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get("limit") || "50", 10)))
     const skip = (page - 1) * limit
 
+    // Filtro por estado (pending | validated | activated | cancelled).
+    const VALID_STATUSES = ["pending", "validated", "activated", "cancelled"]
+    const statusParam = url.searchParams.get("status")
+    const status = statusParam && VALID_STATUSES.includes(statusParam) ? statusParam : null
+    const where = status ? { status } : {}
+
     const [transfers, total] = await Promise.all([
       db.transferPayment.findMany({
+        where,
         skip,
         take: limit,
         include: {
           user: { select: { name: true, email: true } },
           validator: { select: { name: true } },
-          activator: { select: { name: true } },
+          activator: { select: { name: true } }
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: "desc" }
       }),
-      db.transferPayment.count(),
+      db.transferPayment.count({ where })
     ])
 
-    return ok({ transfers, total, page, limit, totalPages: Math.ceil(total / limit) })
+    return ok({ transfers, total, page, limit, status, totalPages: Math.ceil(total / limit) })
   } catch (e) {
     return serverError(e)
   }

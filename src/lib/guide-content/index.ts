@@ -160,7 +160,10 @@ export function resolveGuideContent(guide: GuideInput): ResolvedGuide {
     if (!ingredientesKeys.includes(key)) ingredientesKeys.push(key)
   }
 
-  const queAprendes = [foco, ...topic.clave].slice(0, 5)
+  // Las claves propias de la ficha mandan sobre las del tema (guías con un
+  // tema propio: vitamina C, cicatrices, etc.).
+  const claves = ficha?.claves && ficha.claves.length > 0 ? ficha.claves : topic.clave
+  const queAprendes = [foco, ...claves].slice(0, 5)
 
   const descripcion = (guide.description ?? "").trim()
 
