@@ -48,7 +48,8 @@ backups/
 fotos the serene.zip
 
 # OpenCode local (automation state, reports, prompts)
-.opencode/
+.opencode/*
+!.opencode/reports/
 
 # Los symlinks de node_modules (p.ej. en worktrees) tambien deben ignorarse:
 # sin barra final la regla cubre el enlace simbolico.

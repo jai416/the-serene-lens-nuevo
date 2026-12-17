@@ -102,6 +102,22 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
   3. **Validador** confirma con `/validar REF` (o desde `/admin/transfers`)
   4. **Admin** activa con `/activar REF` → crea la suscripción y el pago
 
+#### Registro manual del ID de la transferencia (nuevo)
+El cliente **registra el ID que puso en su transferencia** para que el admin no
+tenga que buscarlo a mano en el estado de cuenta:
+
+- Página: **`/pricing/transfermovil`** (muestra cuenta y titular de Transfermóvil).
+- Endpoint: **`POST /api/payments/transfermovil/manual`** (`referenceCode`, `plan`,
+  `email`, `amountCUP` opcional). Requiere sesión (el correo debe coincidir con
+  el de la cuenta) y CSRF; límite 5 peticiones / 10 min por IP.
+- Si el `referenceCode` corresponde a un pago ya creado por el sistema, lo
+  enlaza; si no, **crea** el pago en `pending` (reutiliza `TransferPayment`:
+  **sin cambios de esquema ni migraciones**).
+- El admin lo ve en **`/admin/transfers`** ⇒ **Validar** (`pending` → `validated`)
+  ⇒ **Activar** (cambio atómico de estado + `user.plan` + `Subscription` activa +
+  `Payment` `completed`).
+- Procedimiento completo y verificación: `.opencode/reports/cobro-manual-cup.md`.
+
 ### Gift (regalo)
 - El usuario compra un pack de regalo (`/api/payments/gift`) y lo redimee con un código (`/api/payments/redeem-gift`)
 
