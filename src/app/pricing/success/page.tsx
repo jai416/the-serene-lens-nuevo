@@ -43,7 +43,16 @@ export default function PricingSuccessPage() {
   // PayPal añade ?token=. Se atiende el canal que esté presente.
   const rawQvapay = searchParams.get("transaction_uuid")
   const qvapayTx = rawQvapay && rawQvapay.trim() ? rawQvapay.trim() : null
-  const payProvider: "paypal" | "qvapay" | null = qvapayTx ? "qvapay" : token ? "paypal" : null
+  // TropiPay vuelve con ?provider=tropipay&token={id del pago local}: el token
+  // es el id de nuestro `Payment`, no una orden de PayPal ⇒ va a su propio verify.
+  const rawProvider = searchParams.get("provider")
+  const payProvider: "paypal" | "qvapay" | "tropipay" | null = qvapayTx
+    ? "qvapay"
+    : token && rawProvider === "tropipay"
+      ? "tropipay"
+      : token
+        ? "paypal"
+        : null
   const payOrderId = qvapayTx ?? token
 
   const [state, setState] = useState<VerifyState>(payOrderId ? "verifying" : "pending")
@@ -62,12 +71,21 @@ export default function PricingSuccessPage() {
     const verify = async () => {
       setState("verifying")
       try {
-        const endpoint = payProvider === "qvapay" ? "/api/payments/verify-qvapay" : "/api/payments/verify"
+        const endpoint =
+          payProvider === "qvapay"
+            ? "/api/payments/verify-qvapay"
+            : payProvider === "tropipay"
+              ? "/api/payments/verify-tropipay"
+              : "/api/payments/verify"
         const res = await apiFetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
-            payProvider === "qvapay" ? { qvapayTransactionId: payOrderId } : { paypalOrderId: payOrderId }
+            payProvider === "qvapay"
+              ? { qvapayTransactionId: payOrderId }
+              : payProvider === "tropipay"
+                ? { paymentId: payOrderId }
+                : { paypalOrderId: payOrderId }
           )
         })
         const data = await res.json()

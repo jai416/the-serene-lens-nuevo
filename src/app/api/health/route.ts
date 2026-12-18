@@ -108,6 +108,33 @@ export async function GET(req?: NextRequest) {
     checks.qvapay = { status: "error", detail: "No se pudo verificar" }
   }
 
+  // TropiPay (tarjeta, EUR): presencia de credenciales + entorno del servidor
+  // (el SDK apunta a DESARROLLO por defecto) + estado del checkout.
+  // SIN valores. "disabled" es el estado esperado mientras no se configuren
+  // credenciales → NO degrada el health global.
+  try {
+    const missing: string[] = []
+    if (!process.env.TROPIPAY_CLIENT_ID) missing.push("TROPIPAY_CLIENT_ID")
+    if (!process.env.TROPIPAY_CLIENT_SECRET) missing.push("TROPIPAY_CLIENT_SECRET")
+    if (!process.env.TROPIPAY_WEBHOOK_SECRET) missing.push("TROPIPAY_WEBHOOK_SECRET")
+    const server = process.env.TROPIPAY_SERVER || "https://tropipay-dev.herokuapp.com"
+    const environment = server.includes("tropipay-dev") ? "desarrollo" : "producción"
+    const checkout = process.env.NEXT_PUBLIC_TROPIPAY_ENABLED === "true" ? "checkout: activo" : "checkout: inactivo"
+
+    checks.tropipay =
+      missing.length > 0
+        ? {
+            status: "disabled",
+            detail: `No configurado (${missing.join(", ")}) · entorno: ${environment} · ${checkout}`
+          }
+        : {
+            status: "ok",
+            detail: `Configurado · entorno: ${environment} · webhook: firmado · ${checkout}`
+          }
+  } catch {
+    checks.tropipay = { status: "error", detail: "No se pudo verificar" }
+  }
+
   // Cache check
   try {
     const cacheCount = await db.cache.count()

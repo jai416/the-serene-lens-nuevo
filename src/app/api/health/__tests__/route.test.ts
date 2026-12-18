@@ -49,7 +49,12 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
       GROQ_API_KEY: process.env.GROQ_API_KEY,
       QVAPAY_APP_ID: process.env.QVAPAY_APP_ID,
       QVAPAY_APP_SECRET: process.env.QVAPAY_APP_SECRET,
-      NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED: process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED
+      NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED: process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED,
+      TROPIPAY_CLIENT_ID: process.env.TROPIPAY_CLIENT_ID,
+      TROPIPAY_CLIENT_SECRET: process.env.TROPIPAY_CLIENT_SECRET,
+      TROPIPAY_WEBHOOK_SECRET: process.env.TROPIPAY_WEBHOOK_SECRET,
+      TROPIPAY_SERVER: process.env.TROPIPAY_SERVER,
+      NEXT_PUBLIC_TROPIPAY_ENABLED: process.env.NEXT_PUBLIC_TROPIPAY_ENABLED
     }
 
     mockQueryRaw.mockResolvedValue([])
@@ -67,6 +72,12 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     delete process.env.QVAPAY_APP_ID
     delete process.env.QVAPAY_APP_SECRET
     delete process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED
+    // Estado TropiPay por defecto = canal nuevo, aún sin credenciales
+    delete process.env.TROPIPAY_CLIENT_ID
+    delete process.env.TROPIPAY_CLIENT_SECRET
+    delete process.env.TROPIPAY_WEBHOOK_SECRET
+    delete process.env.TROPIPAY_SERVER
+    delete process.env.NEXT_PUBLIC_TROPIPAY_ENABLED
   })
 
   afterEach(() => {
@@ -140,6 +151,42 @@ describe("GET /api/health — diagnóstico PayPal (PHASE 2)", () => {
     const text = JSON.stringify(body)
     expect(text).not.toContain("fake-qvapay-app-id-para-test")
     expect(text).not.toContain("fake-qvapay-secret-para-test")
+    expect(res.status).toBe(200)
+  })
+
+  // ── TropiPay (tarjeta, EUR) ──────────────────────────────────────────
+
+  it("TropiPay no configurado → 'disabled' SIN degradar el health y avisando del entorno de desarrollo", async () => {
+    const res = await GET()
+    const body = await res.json()
+
+    expect(body.checks.tropipay.status).toBe("disabled")
+    expect(body.checks.tropipay.detail).toContain("TROPIPAY_CLIENT_ID")
+    expect(body.checks.tropipay.detail).toContain("TROPIPAY_WEBHOOK_SECRET")
+    // Sin TROPIPAY_SERVER el SDK apunta a DESARROLLO → hay que avisar
+    expect(body.checks.tropipay.detail).toContain("entorno: desarrollo")
+    expect(body.status).toBe("ok")
+    expect(res.status).toBe(200)
+  })
+
+  it("TropiPay configurado → ok, entorno producción, checkout activo y SIN valores de credenciales", async () => {
+    process.env.TROPIPAY_CLIENT_ID = "fake-tropipay-id-para-test"
+    process.env.TROPIPAY_CLIENT_SECRET = "fake-tropipay-secret-para-test"
+    process.env.TROPIPAY_WEBHOOK_SECRET = "fake-tropipay-webhook-secret-para-test"
+    process.env.TROPIPAY_SERVER = "https://tropipay.herokuapp.com"
+    process.env.NEXT_PUBLIC_TROPIPAY_ENABLED = "true"
+
+    const res = await GET()
+    const body = await res.json()
+
+    expect(body.checks.tropipay.status).toBe("ok")
+    expect(body.checks.tropipay.detail).toContain("Configurado")
+    expect(body.checks.tropipay.detail).toContain("entorno: producción")
+    expect(body.checks.tropipay.detail).toContain("checkout: activo")
+    const text = JSON.stringify(body)
+    expect(text).not.toContain("fake-tropipay-id-para-test")
+    expect(text).not.toContain("fake-tropipay-secret-para-test")
+    expect(text).not.toContain("fake-tropipay-webhook-secret-para-test")
     expect(res.status).toBe(200)
   })
 

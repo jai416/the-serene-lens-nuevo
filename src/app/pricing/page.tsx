@@ -23,12 +23,13 @@ import {
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter } from "@/components/ui/dialog"
 import { PLANS, PACKS, CUP_RATE, annualSavingsPercent } from "@/lib/pricing"
 import { getPlan, getPack } from "@/lib/pricing"
+import { priceForMethod } from "@/lib/pricing-fx"
 import { toast } from "sonner"
 import { apiFetch } from "@/lib/csrf-client"
 import { errMessage } from "@/lib/api-response"
 
 type Tab = "subscriptions" | "packs"
-type PayProvider = "paypal" | "qvapay"
+type PayProvider = "paypal" | "qvapay" | "tropipay"
 
 interface TransferData {
   referenceCode: string
@@ -46,6 +47,16 @@ export default function PricingPage() {
   // defecto; NEXT_PUBLIC se embebe en el bundle durante el build).
   const paypalEnabled = process.env.NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED === "true"
   const qvapayEnabled = process.env.NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED === "true"
+  // Pago con tarjeta (TropiPay): aparece sólo cuando el operador pone las
+  // credenciales (NEXT_PUBLIC_TROPIPAY_ENABLED=true en Render).
+  const tropipayEnabled = process.env.NEXT_PUBLIC_TROPIPAY_ENABLED === "true"
+
+  /** Precio en EUR (TropiPay) para mostrarlo junto al de USD. */
+  const eurPrice = (id: string): string | null => {
+    if (!tropipayEnabled) return null
+    const price = priceForMethod(id, "eur")
+    return price ? price.label : null
+  }
   const [tab, setTab] = useState<Tab>("subscriptions")
   const [loading, setLoading] = useState<string | null>(null)
   const [loadingElapsed, setLoadingElapsed] = useState(0)
@@ -93,11 +104,16 @@ export default function PricingPage() {
     setError("")
 
     try {
-      const endpoint = provider === "qvapay" ? "/api/payments/create-qvapay" : "/api/payments/create"
+      const endpoint =
+        provider === "qvapay"
+          ? "/api/payments/create-qvapay"
+          : provider === "tropipay"
+            ? "/api/payments/tropipay/create"
+            : "/api/payments/create"
       const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(provider === "qvapay" ? { plan: planId } : { plan: planId, provider: "paypal" })
+        body: JSON.stringify(provider === "paypal" ? { plan: planId, provider: "paypal" } : { plan: planId })
       })
 
       const data = await res.json()
@@ -198,7 +214,10 @@ export default function PricingPage() {
   }
 
   const isLoadingPlan = (id: string) =>
-    loading === `${id}-paypal` || loading === `${id}-qvapay` || loading === `${id}-transfer`
+    loading === `${id}-paypal` ||
+    loading === `${id}-qvapay` ||
+    loading === `${id}-tropipay` ||
+    loading === `${id}-transfer`
 
   const handleGiftPack = (packId: string) => {
     if (!session) {
@@ -530,6 +549,7 @@ export default function PricingPage() {
                         </p>
                       )}
                       <p className="text-xs text-[#6B6B6B] mt-1">≈ {plan.priceCUP.toLocaleString("es-CU")} CUP</p>
+                      {eurPrice(plan.id) && <p className="text-xs text-[#6B6B6B]">o {eurPrice(plan.id)} con tarjeta</p>}
                     </>
                   ) : (
                     <div className="flex items-baseline justify-center gap-1">
@@ -551,6 +571,22 @@ export default function PricingPage() {
 
                 {plan.priceUSD > 0 ? (
                   <div className="flex flex-col gap-2">
+                    {tropipayEnabled && (
+                      <Button
+                        onClick={() => handleSubscribe(plan.id, "tropipay")}
+                        disabled={isLoadingPlan(plan.id)}
+                        variant={plan.popular ? "primary" : "secondary"}
+                        className="w-full py-4"
+                        aria-label={`${plan.name} - TropiPay (tarjeta)`}
+                      >
+                        {loading === `${plan.id}-tropipay` ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <CreditCard className="w-4 h-4 mr-2" />
+                        )}
+                        {loading === `${plan.id}-tropipay` ? getPaymentLoadingText() : "Pagar con tarjeta"}
+                      </Button>
+                    )}
                     {qvapayEnabled && (
                       <Button
                         onClick={() => handleSubscribe(plan.id, "qvapay")}
