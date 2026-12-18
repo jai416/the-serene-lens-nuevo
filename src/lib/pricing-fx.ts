@@ -4,32 +4,20 @@ import { getPlan, getPack } from "@/lib/pricing"
  * Precios por método de pago.
  *
  * - **USD** para QvaPay (y PayPal): el precio de catálogo (`priceUSD`).
- * - **EUR** para TropiPay (tarjeta): precio fijo por plan cuando existe (que es
- *   lo que el usuario ve y lo que se cobra) o, si no, la conversión del precio
- *   USD con una tasa configurable (`TROPIPAY_EUR_RATE`).
+ * - **EUR** para TropiPay (tarjeta): el precio de catálogo en USD convertido a
+ *   EUR con la tasa `TROPIPAY_EUR_RATE` (def. `0,92` ⇒ 1 USD ≈ 0,92 EUR).
  *
- * El importe de TropiPay viaja en céntimos, así que se redondea a 2 decimales
- * (a céntimos) para que lo que se muestra sea exactamente lo que se cobra.
+ * El importe de TropiPay viaja en céntimos, así que el precio EUR se redondea
+ * a 2 decimales (a céntimos) para que **lo que se muestra sea exactamente lo
+ * que se cobra**.
+ *
+ * Para cambiar el precio en euros basta con ajustar `TROPIPAY_EUR_RATE`
+ * (no hay una tabla de precios fija que pueda desincronizarse de la tasa).
  */
 export type PaymentMethod = "usd" | "eur"
 
 /** Tasa por defecto USD→EUR si no se configura `TROPIPAY_EUR_RATE`. */
 export const DEFAULT_EUR_RATE = 0.92
-
-/**
- * Precio fijo en EUR por plan (el que se muestra y se cobra con tarjeta).
- * Los que no están aquí se calculan con la tasa.
- */
-export const EUR_FIXED_PRICES: Record<string, number> = {
-  PREMIUM: 7.5,
-  PRO: 9.5,
-  PRO_PLUS: 14.5,
-  ESTHETICIAN: 45,
-  PREMIUM_ANNUAL: 75,
-  PRO_ANNUAL: 92,
-  PRO_PLUS_ANNUAL: 185,
-  ESTHETICIAN_ANNUAL: 455
-}
 
 export function getEurRate(): number {
   const raw = Number(process.env.TROPIPAY_EUR_RATE)
@@ -42,8 +30,6 @@ export function round2(value: number): number {
 
 /** Precio en céntimos (EUR) para un identificador de plan o pack. */
 export function eurCentsFor(id: string): number | null {
-  const fixed = EUR_FIXED_PRICES[id]
-  if (typeof fixed === "number") return Math.round(fixed * 100)
   const plan = getPlan(id)
   const pack = getPack(id)
   const usd = plan?.priceUSD ?? pack?.priceUSD
@@ -70,11 +56,12 @@ export function priceForMethod(id: string, method: PaymentMethod): MethodPrice |
     const cents = eurCentsFor(id)
     if (cents === null) return null
     const amount = cents / 100
-    return { amount, currency: "EUR", cents, label: `${formatEur(amount)} EUR` }
+    return { amount, currency: "EUR", cents, label: `${formatEur(amount)} €` }
   }
   return { amount: usd, currency: "USD", label: `$${usd.toFixed(2)} USD` }
 }
 
+/** Formato español: 7,35 → "7,35" (se usa con el símbolo € detrás). */
 export function formatEur(amount: number): string {
   return amount.toFixed(2).replace(".", ",")
 }

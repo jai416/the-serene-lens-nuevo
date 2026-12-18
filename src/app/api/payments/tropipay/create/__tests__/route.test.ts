@@ -76,7 +76,7 @@ describe("POST /api/payments/tropipay/create", () => {
     expect(data.data.url).toBe("https://tropipay.com/p/abc123")
     expect(data.data.reference).toBe("pay-1")
     expect(data.data.currency).toBe("EUR")
-    expect(data.data.amount).toBe(7.5)
+    expect(data.data.amount).toBe(7.35)
 
     // El pago se guarda en EUR (lo que se cobra) y conserva el precio USD.
     expect(m.mockCreate).toHaveBeenCalledWith(
@@ -84,7 +84,7 @@ describe("POST /api/payments/tropipay/create", () => {
         data: expect.objectContaining({
           provider: "tropipay",
           plan: "PREMIUM",
-          amount: 7.5,
+          amount: 7.35,
           amountUsd: 7.99,
           currency: "EUR",
           status: "pending"
@@ -96,7 +96,7 @@ describe("POST /api/payments/tropipay/create", () => {
     expect(m.mockCreateLink).toHaveBeenCalledWith(
       expect.objectContaining({
         reference: "pay-1",
-        amountCents: 750,
+        amountCents: 735,
         currency: "EUR",
         urlSuccess: expect.stringContaining("/pricing/success?provider=tropipay&token=pay-1"),
         urlFailed: expect.stringContaining("/pricing?provider=tropipay"),

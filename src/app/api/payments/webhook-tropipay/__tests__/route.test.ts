@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { createHmac } from "crypto"
+import { createHash, createHmac } from "crypto"
 
 const {
   mockPaymentFindUnique,
@@ -47,6 +47,17 @@ import { AlreadyActivatedError } from "@/lib/payment-claims"
 import { DuplicateWebhookError } from "@/lib/webhook-log"
 
 const SECRET = "webhook-secret"
+const API_KEY = "tropipay-client-id"
+const API_SECRET = "tropipay-client-secret"
+
+/**
+ * `signatureV3` = sha256(bankOrderCode + apiKey + sha1(apiSecret) + originalCurrencyAmount)
+ * (fórmula documentada por TropiPay).
+ */
+function signatureV3(bankOrderCode: string, originalCurrencyAmount: string): string {
+  const sha1 = createHash("sha1").update(API_SECRET, "utf8").digest("hex")
+  return createHash("sha256").update(`${bankOrderCode}${API_KEY}${sha1}${originalCurrencyAmount}`, "utf8").digest("hex")
+}
 const ORIGINAL_ENV = { ...process.env }
 
 function signed(body: string): Request {
@@ -62,6 +73,8 @@ describe("webhook TropiPay", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     process.env.TROPIPAY_WEBHOOK_SECRET = SECRET
+    process.env.TROPIPAY_CLIENT_ID = API_KEY
+    process.env.TROPIPAY_CLIENT_SECRET = API_SECRET
     mockTransaction.mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) =>
       cb({
         user: { update: mockUserUpdate },
@@ -269,5 +282,118 @@ describe("webhook TropiPay", () => {
     mockPaymentFindFirst.mockResolvedValue(null)
     const res = await POST(signed(JSON.stringify({ reference: "pay_x", status: "paid", amount: 750 })))
     expect(res.status).toBe(400)
+  })
+
+  // ---- Vocabulario real de eventos de TropiPay --------------------------
+  it("activa el plan con el evento real transaction_completed", async () => {
+    mockPaymentFindUnique.mockResolvedValue({
+      id: "pay_1",
+      userId: "u1",
+      plan: "PREMIUM",
+      amount: 7.5,
+      provider: "tropipay",
+      status: "pending"
+    })
+    const res = await POST(
+      signed(JSON.stringify({ eventType: "transaction_completed", reference: "pay_1", amount: 750 }))
+    )
+    const data = await res.json()
+    expect(res.status).toBe(200)
+    expect(data.data.received).toBe(true)
+    expect(mockClaim).toHaveBeenCalledWith(expect.anything(), "pay_1")
+    expect(mockSubscriptionCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ userId: "u1", plan: "PREMIUM", provider: "tropipay" })
+      })
+    )
+  })
+
+  it("no activa nada con el evento real transaction_failed", async () => {
+    mockPaymentFindUnique.mockResolvedValue({
+      id: "pay_1",
+      userId: "u1",
+      plan: "PREMIUM",
+      amount: 7.5,
+      provider: "tropipay",
+      status: "pending"
+    })
+    const res = await POST(signed(JSON.stringify({ eventType: "transaction_failed", reference: "pay_1", amount: 750 })))
+    const data = await res.json()
+    expect(res.status).toBe(200)
+    expect(data.data.verified).toBe(false)
+    expect(data.data.status).toBe("transaction_failed")
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  // ---- Firma en el payload (signatureV3) --------------------------------
+  it("acepta la firma signatureV3 del payload cuando no viene en cabecera", async () => {
+    mockPaymentFindUnique.mockResolvedValue({
+      id: "pay_1",
+      userId: "u1",
+      plan: "PREMIUM",
+      amount: 7.5,
+      provider: "tropipay",
+      status: "pending"
+    })
+    const body = JSON.stringify({
+      eventType: "transaction_completed",
+      data: {
+        reference: "pay_1",
+        bankOrderCode: "pay_1",
+        originalCurrencyAmount: "750",
+        amount: 750,
+        signatureV3: signatureV3("pay_1", "750")
+      }
+    })
+    const res = await POST(
+      new Request("https://app.example/api/payments/webhook-tropipay", {
+        method: "POST",
+        body
+      })
+    )
+    const data = await res.json()
+    expect(res.status).toBe(200)
+    expect(data.data.received).toBe(true)
+    expect(mockClaim).toHaveBeenCalledWith(expect.anything(), "pay_1")
+  })
+
+  it("rechaza una signatureV3 inválida (401)", async () => {
+    mockPaymentFindUnique.mockResolvedValue({
+      id: "pay_1",
+      userId: "u1",
+      plan: "PREMIUM",
+      amount: 7.5,
+      provider: "tropipay",
+      status: "pending"
+    })
+    const body = JSON.stringify({
+      eventType: "transaction_completed",
+      data: {
+        reference: "pay_1",
+        bankOrderCode: "pay_1",
+        originalCurrencyAmount: "750",
+        amount: 750,
+        signatureV3: "a".repeat(64)
+      }
+    })
+    const res = await POST(
+      new Request("https://app.example/api/payments/webhook-tropipay", {
+        method: "POST",
+        body
+      })
+    )
+    expect(res.status).toBe(401)
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it("rechaza una petición sin ninguna firma (ni cabecera ni payload) con 400", async () => {
+    const res = await POST(
+      new Request("https://app.example/api/payments/webhook-tropipay", {
+        method: "POST",
+        body: JSON.stringify({ eventType: "transaction_completed", reference: "pay_1", amount: 750 })
+      })
+    )
+    expect(res.status).toBe(400)
+    expect(mockTransaction).not.toHaveBeenCalled()
   })
 })
