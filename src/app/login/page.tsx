@@ -13,6 +13,7 @@ import { toast } from "sonner"
 import { SocialLoginButtons } from "@/components/social-login-buttons"
 import { logger } from "@/lib/logger"
 import { apiFetch } from "@/lib/csrf-client"
+import { TurnstileWidget } from "@/components/turnstile-widget"
 import { trackSignupFromGuest, trackSignupFromSource } from "@/lib/tracking"
 import { CardSkeleton } from "@/components/ui/skeleton"
 
@@ -49,6 +50,10 @@ function LoginForm() {
   // (fotos del rostro). Sin marcarlo, el registro se rechaza (validación
   // también en el servidor, no sólo en el cliente).
   const [biometricConsent, setBiometricConsent] = useState(false)
+  // Anti-abuso (Cloudflare Turnstile): el widget sólo se monta si la clave
+  // pública está configurada; sin ella el flujo de registro es el de siempre.
+  const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""
+  const [turnstileToken, setTurnstileToken] = useState("")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,6 +79,7 @@ function LoginForm() {
         }
         if (form.name) payload.name = form.name
         if (form.estheticianCode) payload.estheticianCode = form.estheticianCode.trim()
+        if (TURNSTILE_SITE_KEY) payload.turnstileToken = turnstileToken
 
         const res = await apiFetch("/api/register", {
           method: "POST",
@@ -281,6 +287,8 @@ function LoginForm() {
                   </p>
                 </div>
               )}
+
+              {isRegister && TURNSTILE_SITE_KEY && <TurnstileWidget onToken={setTurnstileToken} />}
 
               {isRegister && (
                 <label
