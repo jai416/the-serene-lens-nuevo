@@ -15,14 +15,17 @@ import { logger } from "@/lib/logger"
 import { apiFetch } from "@/lib/csrf-client"
 import { TurnstileWidget } from "@/components/turnstile-widget"
 import { trackSignupFromGuest, trackSignupFromSource } from "@/lib/tracking"
+import { t, type TranslationKey } from "@/lib/locale/translations"
+import { useLocale } from "@/lib/locale/locale-context"
 
-const errorMessages: Record<string, string> = {
-  CredentialsSignin: "Email o contraseña incorrectos",
-  OAuthAccountNotLinked: "Este email ya está vinculado a otro método de inicio de sesión",
-  OAuthSignin: "Error al iniciar sesión con el proveedor",
-  OAuthCallback: "Error al iniciar sesión con el proveedor",
-  AccessDenied: "No tienes permisos para acceder a esta página",
-  default: "Error de autenticación"
+/** Errores de next-auth mapeados a claves de traducción (paridad es/en). */
+const errorKeys: Record<string, TranslationKey> = {
+  CredentialsSignin: "login.error.CredentialsSignin",
+  OAuthAccountNotLinked: "login.error.OAuthAccountNotLinked",
+  OAuthSignin: "login.error.OAuthSignin",
+  OAuthCallback: "login.error.OAuthCallback",
+  AccessDenied: "login.error.AccessDenied",
+  default: "login.error.default"
 }
 
 /** Props que el page (server) extrae de la URL para que el form pueda SSR. */
@@ -44,12 +47,14 @@ export function LoginForm({
   fromSource = ""
 }: LoginFormProps) {
   const router = useRouter()
+  const { locale } = useLocale()
+  const T = (key: TranslationKey) => t(key, locale)
   const callbackUrl = rawCallback.startsWith("/") && !rawCallback.startsWith("//") ? rawCallback : "/dashboard"
 
   const [isRegister, setIsRegister] = useState(mode === "register")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(errorParam ? errorMessages[errorParam] || errorMessages.default : "")
+  const [error, setError] = useState(errorParam ? t(errorKeys[errorParam] || errorKeys.default, locale) : "")
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -100,7 +105,7 @@ export function LoginForm({
         })
         const data = await res.json()
         if (!res.ok) {
-          setError(data.error?.message || data.error || "Error al registrarse")
+          setError(data.error?.message || data.error || T("login.error.register"))
           return
         }
         const signInResult = await signIn("credentials", {
@@ -109,11 +114,11 @@ export function LoginForm({
           redirect: false
         })
         if (signInResult?.error) {
-          toast.success("Cuenta creada. Inicia sesión con tus credenciales.")
+          toast.success(T("login.success.created"))
           setIsRegister(false)
           return
         }
-        toast.success("Cuenta creada correctamente")
+        toast.success(T("login.success.createdOk"))
         // Respeta el callbackUrl: el invitado que venía de /analysis no
         // debe perder su destino (y su resultado) al crear la cuenta.
         router.push(callbackUrl === "/dashboard" ? "/dashboard?welcome=1" : callbackUrl)
@@ -127,20 +132,20 @@ export function LoginForm({
       })
 
       if (result?.error) {
-        setError(errorMessages[result.error] || "Email o contraseña incorrectos")
+        setError(t(errorKeys[result.error] || "login.error.CredentialsSignin", locale))
         return
       }
 
       if (!result?.ok) {
-        setError("Error al iniciar sesión")
+        setError(T("login.error.signin"))
         return
       }
 
-      toast.success("Sesión iniciada correctamente")
+      toast.success(T("login.success.signedIn"))
       router.push(callbackUrl)
     } catch (err) {
       logger.error("Login error:", { error: err })
-      setError("Error de conexión")
+      setError(T("login.error.connection"))
     } finally {
       setLoading(false)
     }
@@ -161,16 +166,16 @@ export function LoginForm({
           </div>
           <Badge variant="mint" className="mb-4 rounded-full px-4 py-1.5 border-0">
             {isRegister ? <UserPlus className="w-3.5 h-3.5 mr-2" /> : <LogIn className="w-3.5 h-3.5 mr-2" />}
-            {isRegister ? "Crear Cuenta" : "Iniciar Sesión"}
+            {isRegister ? T("login.badge.register") : T("login.badge.signin")}
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1A1A1A]">
-            {isRegister ? "Únete a " : "Bienvenido a "}
+            {isRegister ? T("login.titleRegisterPrefix") : T("login.titleSigninPrefix")}
             The Serene Lens
           </h1>
           <p className="text-[#666666] mt-2 text-sm">
             {isRegister
-              ? "Crea tu cuenta y comienza a observar tu piel"
-              : "Accede a tus análisis y rutinas personalizadas"}
+              ? T("login.subtitleRegister")
+              : T("login.subtitleSignin")}
           </p>
         </div>
 
@@ -191,7 +196,7 @@ export function LoginForm({
               {isRegister && (
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
-                    Nombre
+                    {T("profile.name")}
                   </label>
                   <div className="relative">
                     <UserPlus
@@ -206,8 +211,8 @@ export function LoginForm({
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
-                      placeholder="Tu nombre"
-                      aria-label="Nombre"
+                      placeholder={T("profile.namePlaceholder")}
+                      aria-label={T("login.nameAria")}
                     />
                   </div>
                 </div>
@@ -231,7 +236,7 @@ export function LoginForm({
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
                     placeholder="tu@email.com"
-                    aria-label="Email"
+                    aria-label={T("profile.email")}
                     aria-describedby={error ? "login-error" : undefined}
                     required
                   />
@@ -240,7 +245,7 @@ export function LoginForm({
 
               <div>
                 <label htmlFor="password" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
-                  Contraseña
+                  {T("login.password")}
                 </label>
                 <div className="relative">
                   <Lock
@@ -256,7 +261,7 @@ export function LoginForm({
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
                     placeholder="••••••••"
-                    aria-label="Contraseña"
+                    aria-label={T("login.passwordAria")}
                     aria-describedby={error ? "login-error" : undefined}
                     required
                   />
@@ -264,7 +269,7 @@ export function LoginForm({
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6B6B] hover:text-[#1A1A1A] transition-colors"
-                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    aria-label={showPassword ? T("login.hidePassword") : T("login.showPassword")}
                     aria-pressed={showPassword}
                     aria-controls="login-password"
                   >
@@ -276,7 +281,7 @@ export function LoginForm({
               {isRegister && (
                 <div>
                   <label htmlFor="estheticianCode" className="block text-sm font-medium mb-1.5 text-[#1A1A1A]">
-                    Código de Esteticista <span className="text-[#6B6B6B]">(opcional)</span>
+                    {T("login.estheticianCodeLabel")}
                   </label>
                   <div className="relative">
                     <UserPlus
@@ -291,11 +296,11 @@ export function LoginForm({
                       onChange={(e) => setForm({ ...form, estheticianCode: e.target.value })}
                       className="w-full bg-white border border-[#E8E8E8] rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-[#88B078] focus:ring-1 focus:ring-[#88B078] transition-colors placeholder:text-[#6B6B6B] text-[#1A1A1A]"
                       placeholder="EST-ABC123"
-                      aria-label="Código de Esteticista"
+                      aria-label={T("login.codeAria")}
                     />
                   </div>
                   <p className="text-xs text-[#6B6B6B] mt-1">
-                    Si un esteticista te dio un código, ingrésalo para vincular tu cuenta
+                    {T("esthetician.codeHelp")}
                   </p>
                 </div>
               )}
@@ -318,12 +323,11 @@ export function LoginForm({
                     aria-describedby="biometricConsent-text"
                   />
                   <span id="biometricConsent-text" className="text-xs leading-relaxed text-[#666666]">
-                    Acepto el tratamiento de mis fotos de rostro (datos biométricos) para el análisis de piel, como base
-                    legal de consentimiento explícito. Puedes consultar la{" "}
+                    {T("login.consentBefore")}
                     <Link href="/privacy" className="underline hover:text-[#1A1A1A]">
-                      Política de Privacidad
-                    </Link>{" "}
-                    y retirar tu consentimiento en cualquier momento.
+                      {T("login.consentLink")}
+                    </Link>
+                    {T("login.consentAfter")}
                   </span>
                 </label>
               )}
@@ -332,12 +336,12 @@ export function LoginForm({
                 {loading ? (
                   <span className="flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-[#1A1A1A]/30 border-t-[#1A1A1A] rounded-full animate-spin" />
-                    {isRegister ? "Creando cuenta..." : "Iniciando sesión..."}
+                    {isRegister ? T("login.submittingRegister") : T("login.submittingSignin")}
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
                     {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-                    {isRegister ? "Crear Cuenta" : "Iniciar Sesión"}
+                    {isRegister ? T("login.badge.register") : T("login.badge.signin")}
                   </span>
                 )}
               </Button>
@@ -348,7 +352,7 @@ export function LoginForm({
                     href="/forgot-password"
                     className="text-xs text-[#666666] hover:text-[#1A1A1A] transition-colors"
                   >
-                    ¿Olvidaste tu contraseña?
+                    {T("login.forgot")}
                   </Link>
                 </div>
               )}
@@ -359,7 +363,7 @@ export function LoginForm({
                 <div className="w-full border-t border-[#E8E8E8]" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-[#6B6B6B]">O continúa con</span>
+                <span className="bg-white px-3 text-[#6B6B6B]">{T("login.orContinueWith")}</span>
               </div>
             </div>
 
@@ -376,7 +380,7 @@ export function LoginForm({
                   }}
                   className="text-[#1A1A1A] hover:underline font-medium"
                 >
-                  {isRegister ? "Inicia sesión" : "Regístrate gratis"}
+                  {isRegister ? T("login.link.signin") : T("login.link.register")}
                 </button>
               </p>
             </div>
@@ -389,7 +393,7 @@ export function LoginForm({
             className="text-sm text-[#666666] hover:text-[#1A1A1A] transition-colors inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Volver al inicio
+            {T("login.backHome")}
           </Link>
         </div>
       </div>
