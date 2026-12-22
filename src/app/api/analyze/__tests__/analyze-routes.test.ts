@@ -11,10 +11,11 @@ const m = vi.hoisted(() => ({
   getActive: vi.fn(),
   mockSession: vi.fn(),
   userFindUnique: vi.fn(),
+  userFindFirst: vi.fn(),
   clientFindUnique: vi.fn(),
   skinAnalysisCount: vi.fn(),
   analysisJobCount: vi.fn(),
-  rateAllowed: vi.fn(),
+  rateAllowed: vi.fn()
 }))
 
 vi.mock("@/lib/queue", () => ({
@@ -25,27 +26,37 @@ vi.mock("@/lib/queue", () => ({
       super("La clave idempotente ya se usó con fotos distintas para este usuario")
       this.name = "IdempotencyConflictError"
     }
-  },
+  }
 }))
 vi.mock("next-auth", () => ({ getServerSession: vi.fn(() => m.mockSession()) }))
 vi.mock("@/lib/db", () => ({
   db: {
-    user: { findUnique: m.userFindUnique },
+    user: { findUnique: m.userFindUnique, findFirst: m.userFindFirst },
     client: { findUnique: m.clientFindUnique },
     skinAnalysis: { count: m.skinAnalysisCount },
-    analysisJob: { count: m.analysisJobCount },
-  },
+    analysisJob: { count: m.analysisJobCount }
+  }
 }))
 vi.mock("@/lib/csrf-middleware", () => ({ validateCsrf: vi.fn(() => true) }))
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => m.rateAllowed()), isRedisConfigured: () => false }))
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: vi.fn(async () => m.rateAllowed()),
+  isRedisConfigured: () => false
+}))
 vi.mock("@/lib/services/analysis.service", () => ({
   AnalysisService: { processGuestAnalysis: vi.fn() },
   AnalysisError: class AnalysisError extends Error {
     code: string
-    constructor(msg: string, code: string) { super(msg); this.code = code; this.name = "AnalysisError" }
-  },
+    constructor(msg: string, code: string) {
+      super(msg)
+      this.code = code
+      this.name = "AnalysisError"
+    }
+  }
 }))
-vi.mock("@/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }, getCorrelationId: () => "test" }))
+vi.mock("@/lib/logger", () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  getCorrelationId: () => "test"
+}))
 vi.mock("@/lib/service-key", () => ({ validateServiceKey: vi.fn() }))
 
 import { NextRequest } from "next/server"
@@ -58,7 +69,14 @@ import { GET as activeGet } from "../active/route"
 
 const KEY = "550e8400-e29b-41d4-a716-446655440000"
 
-function analyzeRequest(opts: { headers?: Record<string, string>; clientId?: string; extra?: Record<string, string>; withoutConsent?: boolean } = {}) {
+function analyzeRequest(
+  opts: {
+    headers?: Record<string, string>
+    clientId?: string
+    extra?: Record<string, string>
+    withoutConsent?: boolean
+  } = {}
+) {
   const fd = new FormData()
   fd.append("photos", new File(["foto-de-prueba"], "p.jpg", { type: "image/jpeg" }))
   fd.append("age", "25-30")
@@ -80,6 +98,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   m.mockSession.mockResolvedValue({ user: { id: "u1", plan: "FREE", role: "USER" } })
   m.userFindUnique.mockResolvedValue({ id: "u1", plan: "FREE", role: "USER" })
+  m.userFindFirst.mockResolvedValue(null)
   m.clientFindUnique.mockResolvedValue(null)
   m.skinAnalysisCount.mockResolvedValue(0)
   m.analysisJobCount.mockResolvedValue(0)
@@ -96,7 +115,12 @@ describe("POST /api/analyze — trabajo idempotente", () => {
     const body = await res.json()
     expect(body.status).toBe("PENDING")
     expect(body.jobId).toBe("j1")
-    expect(m.add).toHaveBeenCalledWith("u1", expect.any(Array), expect.any(Object), expect.objectContaining({ idempotencyKey: KEY }))
+    expect(m.add).toHaveBeenCalledWith(
+      "u1",
+      expect.any(Array),
+      expect.any(Object),
+      expect.objectContaining({ idempotencyKey: KEY })
+    )
   })
 
   it("Idempotency-Key malformada →400 sin crear nada", async () => {
@@ -122,7 +146,9 @@ describe("POST /api/analyze — trabajo idempotente", () => {
 
   it("clientId propia → aceptada y enviada con el trabajo", async () => {
     m.clientFindUnique.mockResolvedValue({ estheticianId: "u1" })
-    const res = await analyzePost(analyzeRequest({ clientId: "clienta-mia", headers: { "idempotency-key": KEY } }) as never)
+    const res = await analyzePost(
+      analyzeRequest({ clientId: "clienta-mia", headers: { "idempotency-key": KEY } }) as never
+    )
     expect(res.status).toBe(202)
     expect(m.add.mock.calls[0][3]).toMatchObject({ clientId: "clienta-mia" })
   })
@@ -130,7 +156,7 @@ describe("POST /api/analyze — trabajo idempotente", () => {
   it("límite diario3 (SkinAnalysis + trabajos activos) →429 sin bypass por cola", async () => {
     m.skinAnalysisCount.mockResolvedValue(2)
     m.analysisJobCount.mockResolvedValue(1) //2 +1 =3 → límite
-    const res = await analyzePost(analyzeRequest()) as never
+    const res = (await analyzePost(analyzeRequest())) as never
     expect(res.status).toBe(429)
     expect(m.add).not.toHaveBeenCalled()
   })
@@ -139,7 +165,7 @@ describe("POST /api/analyze — trabajo idempotente", () => {
     m.mockSession.mockResolvedValue({ user: { id: "u1", plan: "ESTHETICIAN", role: "USER" } })
     m.userFindUnique.mockResolvedValue({ id: "u1", plan: "ESTHETICIAN", role: "USER" })
     m.skinAnalysisCount.mockResolvedValue(50)
-    const res = await analyzePost(analyzeRequest()) as never
+    const res = (await analyzePost(analyzeRequest())) as never
     expect(res.status).toBe(202)
   })
 
@@ -161,7 +187,7 @@ describe("POST /api/analyze — trabajo idempotente", () => {
   it("límite de cuota (AnalysisError USAGE_LIMIT) →403", async () => {
     const { AnalysisError } = await import("@/lib/services/analysis.service")
     m.add.mockRejectedValueOnce(new AnalysisError("Has alcanzado tu límite de análisis.", "USAGE_LIMIT"))
-    const res = await analyzePost(analyzeRequest()) as never
+    const res = (await analyzePost(analyzeRequest())) as never
     expect(res.status).toBe(403)
   })
 })
@@ -183,7 +209,12 @@ describe("GET queue-status — propiedad y mismo404", () => {
   })
 
   it("dueño →200 con estado (y sin fotos)", async () => {
-    m.getStatus.mockResolvedValue({ status: "COMPLETED", position: 1, analysisId: "an1", result: { skinType: "Mixta" } })
+    m.getStatus.mockResolvedValue({
+      status: "COMPLETED",
+      position: 1,
+      analysisId: "an1",
+      result: { skinType: "Mixta" }
+    })
     const res = await queueStatusGet(statusReq("j1"))
     expect(res.status).toBe(200)
     const body = await res.json()
@@ -212,7 +243,13 @@ describe("GET /api/analyze/active — solo trabajos propios", () => {
   })
 
   it("trabajo reciente →200 (para restaurar la UI)", async () => {
-    m.getActive.mockResolvedValue({ jobId: "j7", status: "PROCESSING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j7",
+      status: "PROCESSING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
     const res = await activeGet(activeReq())
     expect(res.status).toBe(200)
     const body = await res.json()
@@ -237,7 +274,7 @@ function skIdentity(over: Partial<ServiceKeyIdentity> = {}): ServiceKeyIdentity 
     keyId: "sk_test_1",
     userId: "owner-1",
     scopes: ["analyze:write"],
-    keyPrefix: "gsk_v1_abcdef012345",
+    keyPrefix: "gsk_v1_abcdef012345"
   }
   return { ...base, ...over }
 }
@@ -248,15 +285,22 @@ describe("POST /api/analyze — rama ServiceKey (G3)", () => {
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity())
     m.userFindUnique.mockResolvedValue({ id: "owner-1", plan: "PREMIUM", role: "USER" })
 
-    const res = await analyzePost(analyzeRequest({ headers: { authorization: SK_BEARER, "idempotency-key": KEY } }) as never)
+    const res = await analyzePost(
+      analyzeRequest({ headers: { authorization: SK_BEARER, "idempotency-key": KEY } }) as never
+    )
     expect(res.status).toBe(202)
     expect(validateServiceKey).toHaveBeenCalledWith(SK_TOKEN) // token crudo, sin "Bearer " ni header completo
     expect(m.userFindUnique).toHaveBeenCalledWith({
       where: { id: "owner-1" }, // identidad SIEMPRE del registro persistido
-      select: { id: true, plan: true, role: true },
+      select: { id: true, plan: true, role: true }
     })
     expect(m.add).toHaveBeenCalledTimes(1) // único flujo de cola durable
-    expect(m.add).toHaveBeenCalledWith("owner-1", expect.any(Array), expect.any(Object), expect.objectContaining({ idempotencyKey: KEY }))
+    expect(m.add).toHaveBeenCalledWith(
+      "owner-1",
+      expect.any(Array),
+      expect.any(Object),
+      expect.objectContaining({ idempotencyKey: KEY })
+    )
     const body = await res.json()
     expect(body).toMatchObject({ success: true, status: "PENDING", jobId: "j1", position: 1, deduped: false })
   })
@@ -275,7 +319,12 @@ describe("POST /api/analyze — rama ServiceKey (G3)", () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(null) // el núcleo (G2) distingue; la rama no
     const bodies: string[] = []
-    for (const token of ["basura", `gsk_v1_${"0".repeat(12)}_${"1".repeat(64)}`, "gsk_v1_revocada", "gsk_v1_expirada"]) {
+    for (const token of [
+      "basura",
+      `gsk_v1_${"0".repeat(12)}_${"1".repeat(64)}`,
+      "gsk_v1_revocada",
+      "gsk_v1_expirada"
+    ]) {
       const res = await analyzePost(analyzeRequest({ headers: { authorization: `Bearer ${token}` } }) as never)
       expect(res.status).toBe(401)
       bodies.push(JSON.stringify(await res.json()))
@@ -305,7 +354,9 @@ describe("POST /api/analyze — rama ServiceKey (G3)", () => {
   it("ServiceKey + x-api-key →400 explícito (sin fallback al heredado)", async () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity())
-    const res = await analyzePost(analyzeRequest({ headers: { authorization: SK_BEARER, "x-api-key": "secreto-heredado" } }) as never)
+    const res = await analyzePost(
+      analyzeRequest({ headers: { authorization: SK_BEARER, "x-api-key": "secreto-heredado" } }) as never
+    )
     expect(res.status).toBe(400)
     expect(validateServiceKey).not.toHaveBeenCalled()
     expect(m.add).not.toHaveBeenCalled()
@@ -317,7 +368,10 @@ describe("POST /api/analyze — rama ServiceKey (G3)", () => {
     m.userFindUnique.mockResolvedValue({ id: "owner-1", plan: "PREMIUM", role: "USER" })
 
     const res = await analyzePost(
-      analyzeRequest({ headers: { authorization: SK_BEARER }, extra: { userId: "atacante-9", telegramId: "999999" } }) as never
+      analyzeRequest({
+        headers: { authorization: SK_BEARER },
+        extra: { userId: "atacante-9", telegramId: "999999" }
+      }) as never
     )
     expect(res.status).toBe(202)
     expect(m.add.mock.calls[0][0]).toBe("owner-1") // propietario = registro persistido
@@ -358,7 +412,7 @@ describe("POST /api/analyze — rama ServiceKey (G3)", () => {
       ...vi.mocked(logger.info).mock.calls,
       ...vi.mocked(logger.warn).mock.calls,
       ...vi.mocked(logger.error).mock.calls,
-      ...vi.mocked(logger.debug).mock.calls,
+      ...vi.mocked(logger.debug).mock.calls
     ])
     expect(allLogs).toContain("sk_test_1") // metadato de auditoría presente
     expect(allLogs).toContain("gsk_v1_abcdef012345")
@@ -378,19 +432,88 @@ describe("POST /api/analyze — compatibilidad de los3 flujos (G3)", () => {
     expect(res.status).toBe(202)
     expect(validateServiceKey).not.toHaveBeenCalled()
     expect(m.add).toHaveBeenCalledTimes(1)
-    expect(m.add).toHaveBeenCalledWith("u1", expect.any(Array), expect.any(Object), expect.objectContaining({ idempotencyKey: KEY }))
+    expect(m.add).toHaveBeenCalledWith(
+      "u1",
+      expect.any(Array),
+      expect.any(Object),
+      expect.objectContaining({ idempotencyKey: KEY })
+    )
   })
 
-  it("x-api-key heredada: entrada intacta (multipart → .json() lanza →500, sin validar ServiceKey ni encolar)", async () => {
+  it("x-api-key heredada: multipart parseable SIN telegramId →401 (defecto multipart→500 corregido, sin validar ServiceKey ni encolar)", async () => {
     m.mockSession.mockResolvedValue(null)
     const prev = process.env.TELEGRAM_BOT_SECRET_TOKEN
     process.env.TELEGRAM_BOT_SECRET_TOKEN = "legacy-test-token"
     try {
       const res = await analyzePost(analyzeRequest({ headers: { "x-api-key": "legacy-test-token" } }) as never)
-      expect(res.status).toBe(500) // defecto preexistente conservado TAL CUAL (alcance G3)
+      // El defecto 500 (json() lanzando sobre multipart) fue corregido con
+      // autorización del dueño: el multipart es parseable y sin telegramId
+      // el resultado es el 401 de autenticación incompleta.
+      expect(res.status).toBe(401)
       expect(validateServiceKey).not.toHaveBeenCalled()
       expect(m.add).not.toHaveBeenCalled()
       expect(AnalysisService.processGuestAnalysis).not.toHaveBeenCalled()
+    } finally {
+      if (prev === undefined) delete process.env.TELEGRAM_BOT_SECRET_TOKEN
+      else process.env.TELEGRAM_BOT_SECRET_TOKEN = prev
+    }
+  })
+
+  it("x-api-key heredada: multipart CON telegramId → usuario de Telegram resuelto y flujo continúa (ya no 500)", async () => {
+    m.mockSession.mockResolvedValue(null)
+    m.userFindFirst.mockResolvedValue({ id: "u2", plan: "PREMIUM", role: "USER" })
+    const prev = process.env.TELEGRAM_BOT_SECRET_TOKEN
+    process.env.TELEGRAM_BOT_SECRET_TOKEN = "legacy-test-token"
+    try {
+      const res = await analyzePost(
+        analyzeRequest({ headers: { "x-api-key": "legacy-test-token" }, extra: { telegramId: "123456" } }) as never
+      )
+      expect(res.status).toBe(202)
+      expect(m.userFindFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { telegramId: "123456" } }))
+      expect(m.add.mock.calls[0][0]).toBe("u2")
+    } finally {
+      if (prev === undefined) delete process.env.TELEGRAM_BOT_SECRET_TOKEN
+      else process.env.TELEGRAM_BOT_SECRET_TOKEN = prev
+    }
+  })
+
+  it("x-api-key heredada: JSON con telegramId → usuario resuelto pero el análisis exige multipart →400 (no 500)", async () => {
+    m.mockSession.mockResolvedValue(null)
+    m.userFindFirst.mockResolvedValue({ id: "u2", plan: "PREMIUM", role: "USER" })
+    const prev = process.env.TELEGRAM_BOT_SECRET_TOKEN
+    process.env.TELEGRAM_BOT_SECRET_TOKEN = "legacy-test-token"
+    try {
+      const req = new Request("http://localhost/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": "legacy-test-token" },
+        body: JSON.stringify({ telegramId: "123456" })
+      })
+      const res = await analyzePost(req as never)
+      expect(res.status).toBe(400)
+      const text = JSON.stringify(await res.json())
+      expect(text).toContain("Formato de petición inválido")
+      expect(m.add).not.toHaveBeenCalled()
+    } finally {
+      if (prev === undefined) delete process.env.TELEGRAM_BOT_SECRET_TOKEN
+      else process.env.TELEGRAM_BOT_SECRET_TOKEN = prev
+    }
+  })
+
+  it("x-api-key heredada: cuerpo no parseable →400 'Cuerpo inválido' (no 500)", async () => {
+    m.mockSession.mockResolvedValue(null)
+    const prev = process.env.TELEGRAM_BOT_SECRET_TOKEN
+    process.env.TELEGRAM_BOT_SECRET_TOKEN = "legacy-test-token"
+    try {
+      const req = new Request("http://localhost/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "text/plain", "x-api-key": "legacy-test-token" },
+        body: "no-es-json-ni-multipart"
+      })
+      const res = await analyzePost(req as never)
+      expect(res.status).toBe(400)
+      const text = JSON.stringify(await res.json())
+      expect(text).toContain("Cuerpo inválido")
+      expect(m.add).not.toHaveBeenCalled()
     } finally {
       if (prev === undefined) delete process.env.TELEGRAM_BOT_SECRET_TOKEN
       else process.env.TELEGRAM_BOT_SECRET_TOKEN = prev
@@ -429,7 +552,12 @@ describe("GET queue-status — ServiceKey (G4)", () => {
   it("ServiceKey válida + analyze:read →200 con estado del PROPIETARIO", async () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity({ scopes: ["analyze:read"] }))
-    m.getStatus.mockResolvedValue({ status: "COMPLETED", position: 1, analysisId: "an1", result: { skinType: "Mixta" } })
+    m.getStatus.mockResolvedValue({
+      status: "COMPLETED",
+      position: 1,
+      analysisId: "an1",
+      result: { skinType: "Mixta" }
+    })
 
     const res = await queueStatusGet(statusReq("j1", { authorization: SK_BEARER }))
     expect(res.status).toBe(200)
@@ -452,7 +580,12 @@ describe("GET queue-status — ServiceKey (G4)", () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(null) // el núcleo (G2) distingue; la rama no
     const bodies: string[] = []
-    for (const token of ["basura", `gsk_v1_${"0".repeat(12)}_${"1".repeat(64)}`, "gsk_v1_revocada", "gsk_v1_expirada"]) {
+    for (const token of [
+      "basura",
+      `gsk_v1_${"0".repeat(12)}_${"1".repeat(64)}`,
+      "gsk_v1_revocada",
+      "gsk_v1_expirada"
+    ]) {
       const res = await queueStatusGet(statusReq("j1", { authorization: `Bearer ${token}` }))
       expect(res.status).toBe(401)
       bodies.push(JSON.stringify(await res.json()))
@@ -513,7 +646,7 @@ describe("GET queue-status — ServiceKey (G4)", () => {
       ...vi.mocked(logger.info).mock.calls,
       ...vi.mocked(logger.warn).mock.calls,
       ...vi.mocked(logger.error).mock.calls,
-      ...vi.mocked(logger.debug).mock.calls,
+      ...vi.mocked(logger.debug).mock.calls
     ])
     expect(allLogs).toContain("sk_test_1")
     expect(allLogs).toContain("gsk_v1_abcdef012345")
@@ -539,7 +672,13 @@ describe("GET active — ServiceKey (G4)", () => {
   it("ServiceKey válida + analyze:read →200 con el trabajo del PROPIETARIO", async () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity({ scopes: ["analyze:read"] }))
-    m.getActive.mockResolvedValue({ jobId: "j7", status: "PROCESSING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j7",
+      status: "PROCESSING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
 
     const res = await activeGet(activeReq({ authorization: SK_BEARER }))
     expect(res.status).toBe(200)
@@ -569,7 +708,13 @@ describe("GET active — ServiceKey (G4)", () => {
   it("nunca devuelve trabajos ajenos: solo se consulta por el propietario del registro", async () => {
     m.mockSession.mockResolvedValue(null)
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity({ userId: "duena-2", scopes: ["analyze:read"] }))
-    m.getActive.mockResolvedValue({ jobId: "jDeDuena2", status: "COMPLETED", analysisId: "an2", error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "jDeDuena2",
+      status: "COMPLETED",
+      analysisId: "an2",
+      error: null,
+      createdAt: new Date()
+    })
     const res = await activeGet(activeReq({ authorization: SK_BEARER }))
     expect(res.status).toBe(200)
     expect(m.getActive).toHaveBeenCalledTimes(1)
@@ -596,7 +741,13 @@ describe("GET active — ServiceKey (G4)", () => {
   })
 
   it("compatibilidad: sesión continúa el polling →200 sin invocar validateServiceKey", async () => {
-    m.getActive.mockResolvedValue({ jobId: "j7", status: "PROCESSING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j7",
+      status: "PROCESSING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
     const res = await activeGet(activeReq())
     expect(res.status).toBe(200)
     expect(validateServiceKey).not.toHaveBeenCalled()
@@ -612,7 +763,13 @@ describe("G5 — matriz de permisos combinada", () => {
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity({ scopes: ["analyze:read", "analyze:write"] }))
     m.userFindUnique.mockResolvedValue({ id: "owner-1", plan: "PREMIUM", role: "USER" })
     m.getStatus.mockResolvedValue({ status: "PENDING", position: 1 })
-    m.getActive.mockResolvedValue({ jobId: "j1", status: "PENDING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j1",
+      status: "PENDING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
 
     const post = await analyzePost(analyzeRequest({ headers: { authorization: SK_BEARER } }) as never)
     const status = await queueStatusGet(statusReq("j1", { authorization: SK_BEARER }))
@@ -653,7 +810,13 @@ describe("G5 — ciclo de vida: una clave a través de las3 rutas", () => {
     vi.mocked(validateServiceKey).mockResolvedValue(skIdentity({ scopes: ["analyze:read", "analyze:write"] }))
     m.userFindUnique.mockResolvedValue({ id: "owner-1", plan: "PREMIUM", role: "USER" })
     m.getStatus.mockResolvedValue({ status: "PENDING", position: 1 })
-    m.getActive.mockResolvedValue({ jobId: "j1", status: "PENDING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j1",
+      status: "PENDING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
 
     //4-6 · creación y consulta con la clave válida
     expect((await analyzePost(analyzeRequest({ headers: { authorization: SK_BEARER } }) as never)).status).toBe(202)
@@ -709,7 +872,7 @@ describe("G5 — concurrencia y robustez", () => {
 
     const [r1, r2] = await Promise.all([
       queueStatusGet(statusReq("job-similar", { authorization: SK_BEARER })),
-      queueStatusGet(statusReq("job-similar", { authorization: SK_BEARER })),
+      queueStatusGet(statusReq("job-similar", { authorization: SK_BEARER }))
     ])
     expect(r1.status).toBe(200)
     expect(r2.status).toBe(200)
@@ -724,11 +887,17 @@ describe("G5 — concurrencia y robustez", () => {
       t === SK_TOKEN || t === otra ? skIdentity({ scopes: ["analyze:read", "analyze:write"] }) : null
     )
     m.getStatus.mockResolvedValue({ status: "PENDING", position: 1 })
-    m.getActive.mockResolvedValue({ jobId: "j1", status: "PENDING", analysisId: null, error: null, createdAt: new Date() })
+    m.getActive.mockResolvedValue({
+      jobId: "j1",
+      status: "PENDING",
+      analysisId: null,
+      error: null,
+      createdAt: new Date()
+    })
 
     const [rs, ra] = await Promise.all([
       queueStatusGet(statusReq("jA", { authorization: SK_BEARER })),
-      activeGet(activeReq({ authorization: `Bearer ${otra}` })),
+      activeGet(activeReq({ authorization: `Bearer ${otra}` }))
     ])
     expect(rs.status).toBe(200)
     expect(ra.status).toBe(200)
@@ -749,7 +918,7 @@ describe("G5 — concurrencia y robustez", () => {
 
     const [ra, rb] = await Promise.all([
       queueStatusGet(statusReq("job-similar", { authorization: `Bearer ${TOKEN_A}` })),
-      queueStatusGet(statusReq("job-similar", { authorization: `Bearer ${TOKEN_B}` })),
+      queueStatusGet(statusReq("job-similar", { authorization: `Bearer ${TOKEN_B}` }))
     ])
     expect(ra.status).toBe(200)
     expect(rb.status).toBe(200)
@@ -763,7 +932,7 @@ describe("G5 — concurrencia y robustez", () => {
     m.add.mockResolvedValue({ jobId: "jMismo", position: 1, status: "PENDING", deduped: true })
     const [r1, r2] = await Promise.all([
       analyzePost(analyzeRequest({ headers: { "idempotency-key": KEY } }) as never),
-      analyzePost(analyzeRequest({ headers: { "idempotency-key": KEY } }) as never),
+      analyzePost(analyzeRequest({ headers: { "idempotency-key": KEY } }) as never)
     ])
     expect((await r1.json()).jobId).toBe("jMismo")
     expect((await r2.json()).jobId).toBe("jMismo")

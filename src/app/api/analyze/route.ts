@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { ok, error, serverError, unauthorized } from "@/lib/api-response"
+import { ok, error, unauthorized } from "@/lib/api-response"
 import { validateCsrf } from "@/lib/csrf-middleware"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { isRedisConfigured } from "@/lib/redis"
@@ -10,7 +10,7 @@ import { analysisQueue, IdempotencyConflictError } from "@/lib/queue"
 import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
 import { analysisBodySchema } from "@/lib/validations"
-import { getClientIp } from "@/lib/client-ip"
+import { getClientIp, getSubnetKey } from "@/lib/client-ip"
 import { basePlan, isEstheticianPlan } from "@/lib/pricing"
 import { isValidIdempotencyKey } from "@/lib/analysis-jobs"
 import { validateServiceKey, type ServiceKeyIdentity } from "@/lib/service-key"
@@ -67,8 +67,20 @@ export async function POST(req: NextRequest) {
       userPlan = user.plan
       userRole = user.role
     } else if (apiKey === process.env.TELEGRAM_BOT_SECRET_TOKEN) {
-      const bodyJson = await req.clone().json()
-      const telegramId = bodyJson?.telegramId
+      // Rama heredada del bot (antes G3): acepta JSON y multipart; un cuerpo no
+      // parseable es un 400 claro, nunca un 500 (defecto corregido con
+      // autorización del dueño; inventario de consumidores: ninguno en el repo).
+      let telegramId: unknown
+      try {
+        if ((req.headers.get("content-type") || "").includes("multipart/form-data")) {
+          const legacyForm = await req.clone().formData()
+          telegramId = legacyForm.get("telegramId")
+        } else {
+          telegramId = (await req.clone().json())?.telegramId
+        }
+      } catch {
+        return error("Cuerpo inválido", 400)
+      }
       if (!telegramId) return error("telegramId requerido para autenticación por API key", 401)
 
       const user = await db.user.findFirst({
@@ -84,7 +96,13 @@ export async function POST(req: NextRequest) {
       if (!validateCsrf(req)) return error("CSRF token inválido", 403)
 
       // Primero se valida TODO; el intento diario solo se consume con datos válidos
-      const guestFormData = await req.formData()
+      // (un body no-multipart es un 400 claro, nunca un 500).
+      let guestFormData: FormData
+      try {
+        guestFormData = await req.formData()
+      } catch {
+        return error("Formato de petición inválido: se espera multipart/form-data", 400)
+      }
       const guestPhotos = guestFormData.getAll("photos") as File[]
       if (!guestPhotos || guestPhotos.length === 0) return error("Se requieren fotos")
 
@@ -113,6 +131,17 @@ export async function POST(req: NextRequest) {
         return error("Ya usaste tu análisis gratis de hoy. Crea una cuenta gratis y ten 3 análisis al mes.", 429)
       }
 
+      // Segunda capa (fix 7): cubeta por SUBRED para que VPN + emails
+      // temporales no farmeen el análisis gratis cambiando de IP.
+      // 10/día por subred es alto para no penalizar CGNAT compartido
+      // (habitual en Cuba), pero corta el farmeo masivo.
+      const GUEST_SUBNET_DAILY_LIMIT = 10
+      const subnetKey = `analyze:guest-subnet:${getSubnetKey(ip)}`
+      const rlSubnet = await checkRateLimit(subnetKey, GUEST_SUBNET_DAILY_LIMIT, 24 * 60 * 60 * 1000)
+      if (!rlSubnet.allowed) {
+        return error("Demasiados análisis anónimos desde tu red hoy. Crea una cuenta gratis para seguir.", 429)
+      }
+
       try {
         const { result } = await AnalysisService.processGuestAnalysis(guestPhotos, guestBody)
         logger.info("Guest analysis completed", { ip, duration: Date.now() - startTime })
@@ -129,7 +158,14 @@ export async function POST(req: NextRequest) {
     const isEsthetician = userRole === "ESTHETICIAN" || isEstheticianPlan(userPlan)
 
     // ── Lectura única del FormData (M3.5.21: todo pasa por trabajo) ──
-    const formData = await req.formData()
+    // Un cuerpo no-multipart (p. ej. JSON) no debe caer al 500 genérico: es un
+    // 400 del cliente (mismo patrón que la rama guest y la rama legacy).
+    let formData: FormData
+    try {
+      formData = await req.formData()
+    } catch {
+      return error("Formato de petición inválido: se espera multipart/form-data", 400)
+    }
     const photos = formData.getAll("photos") as File[]
     if (!photos || photos.length === 0) return error("Se requieren fotos")
 

@@ -6,6 +6,18 @@ import { sendTelegramMessage } from "@/lib/telegram"
 
 export const runtime = "nodejs"
 
+/** Umbral de análisis fallidos en 24h que dispara la línea ⚠️ de alerta. */
+function jobAlertThreshold(): number {
+  const raw = Number(process.env.JOB_ALERT_THRESHOLD)
+  return Number.isFinite(raw) && raw > 0 ? raw : 5
+}
+
+/** Umbral de pagos fallidos en 24h que dispara la línea ⚠️ de alerta. */
+function paymentAlertThreshold(): number {
+  const raw = Number(process.env.PAYMENT_ALERT_THRESHOLD)
+  return Number.isFinite(raw) && raw > 0 ? raw : 1
+}
+
 /**
  * Reporte diario de métricas al Telegram de los administradores.
  * Se dispora desde cron-job.org con Bearer CRON_SECRET (ver CRON-SETUP.md).
@@ -28,6 +40,9 @@ export async function GET(req: Request) {
       db.payment.aggregate({ where: { status: "completed" }, _sum: { amount: true } }),
       db.payment.aggregate({ where: { status: "completed", createdAt: { gte: since } }, _sum: { amount: true } }),
       db.analysisJob.count({ where: { status: { in: ["PENDING", "PROCESSING"] } } }),
+      // Alertas proactivas: fallos de análisis y pagos fallidos de las últimas 24 h
+      db.analysisJob.count({ where: { status: { in: ["FAILED", "ERROR"] }, createdAt: { gte: since } } }),
+      db.payment.count({ where: { status: "failed", createdAt: { gte: since } } })
     ]).catch((e) => {
       logger.error("Daily report query failed", { error: e instanceof Error ? e.message : String(e) })
       return null
@@ -47,12 +62,14 @@ export async function GET(req: Request) {
       revenueAgg,
       revenue24hAgg,
       queuePending,
+      failedJobs24h,
+      failedPayments24h
     ] = results
 
     const date = new Date().toLocaleDateString("es-ES", {
       weekday: "long",
       day: "numeric",
-      month: "long",
+      month: "long"
     })
 
     const lines: string[] = []
@@ -74,6 +91,14 @@ export async function GET(req: Request) {
     if (queuePending > 0) {
       lines.push(`<b>Cola de análisis</b>: ${queuePending} en proceso`)
     }
+    // Alertas proactivas: si algo supera el umbral, la línea ⚠️ va aparte y el
+    // reporte informativo sigue saliendo siempre.
+    if ((failedJobs24h ?? 0) > jobAlertThreshold()) {
+      lines.push(`⚠️ <b>ALERTA</b>: ${failedJobs24h} análisis fallidos en 24h (umbral ${jobAlertThreshold()})`)
+    }
+    if ((failedPayments24h ?? 0) > paymentAlertThreshold()) {
+      lines.push(`⚠️ <b>ALERTA</b>: ${failedPayments24h} pagos fallidos en 24h (umbral ${paymentAlertThreshold()})`)
+    }
     if (pendingTransfers === 0 && unreadMessages === 0 && queuePending === 0) {
       lines.push("Sin pendientes. Todo al día.")
     }
@@ -89,7 +114,7 @@ export async function GET(req: Request) {
       } catch (e) {
         logger.error("Daily report send failed", {
           chatId: a.chatId,
-          error: e instanceof Error ? e.message : String(e),
+          error: e instanceof Error ? e.message : String(e)
         })
       }
     }
@@ -99,6 +124,8 @@ export async function GET(req: Request) {
       newUsers,
       analyses24h,
       revenue24h: revenue24hAgg._sum.amount ?? 0,
+      failedJobs24h,
+      failedPayments24h
     })
 
     return NextResponse.json({
@@ -107,10 +134,12 @@ export async function GET(req: Request) {
       analyses24h,
       pendingTransfers,
       unreadMessages,
+      failedJobs24h,
+      failedPayments24h
     })
   } catch (e) {
     logger.error("Daily report cron failed", {
-      error: e instanceof Error ? e.message : String(e),
+      error: e instanceof Error ? e.message : String(e)
     })
     return NextResponse.json({ error: "Internal error" }, { status: 500 })
   }

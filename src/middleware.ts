@@ -80,6 +80,14 @@ export async function middleware(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff")
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin")
 
+  // Rutas con sesión (dashboard, admin, APIs, auth): nunca cacheables. El
+  // cookie CSRF de abajo ya lo impide en la práctica (una respuesta con
+  // Set-Cookie no se cachea en el CDN), pero se marca explícitamente como
+  // defensa en profundidad (fix del cacheo de /login, /dashboard, /admin).
+  if (!isCookieFreePublicPath(request.nextUrl.pathname)) {
+    response.headers.set("Cache-Control", "private, no-store")
+  }
+
   if (
     (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/api/admin")) &&
     !request.nextUrl.pathname.startsWith("/api/cron")

@@ -23,6 +23,7 @@ const AUTH_MARKERS = [
   "verifyPayPalWebhookSignature", // HMAC del webhook PayPal
   "transmission-sig", // cabeceras de verificación de PayPal
   "x-qvapay-signature", // cabecera de firma de QvaPay
+  "x-tropipay-signature", // cabecera de firma de TropiPay
   "x-telegram-bot-api-secret-token", // secreto del webhook de Telegram
   "timingSafeEqual", // comparación en tiempo constante de firmas
   "verifySignature", // verificación genérica de firma

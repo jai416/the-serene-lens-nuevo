@@ -246,8 +246,8 @@ export const PACKS: PackDef[] = [
   {
     id: "POPULAR",
     name: "Pack Popular",
-    priceUSD: 4.99,
-    priceCUP: toCUP(4.99),
+    priceUSD: 2.99,
+    priceCUP: toCUP(2.99),
     analyses: 5,
     features: ["5 análisis de piel", "Historial desbloqueado", "Comparación de resultados", "Válido por 30 días"],
     popular: false
@@ -255,8 +255,8 @@ export const PACKS: PackDef[] = [
   {
     id: "PACK_10",
     name: "Pack de 10",
-    priceUSD: 4.99,
-    priceCUP: toCUP(4.99),
+    priceUSD: 5.99,
+    priceCUP: toCUP(5.99),
     analyses: 10,
     features: ["10 análisis de piel", "Historial desbloqueado", "Comparación avanzada", "Válido por 30 días"],
     popular: true
@@ -264,8 +264,8 @@ export const PACKS: PackDef[] = [
   {
     id: "ADVANCED",
     name: "Pack Avanzado",
-    priceUSD: 6.99,
-    priceCUP: toCUP(6.99),
+    priceUSD: 7.99,
+    priceCUP: toCUP(7.99),
     analyses: 15,
     features: [
       "15 análisis de piel",
@@ -279,8 +279,8 @@ export const PACKS: PackDef[] = [
   {
     id: "PACK_25",
     name: "Pack de 25",
-    priceUSD: 9.99,
-    priceCUP: toCUP(9.99),
+    priceUSD: 11.99,
+    priceCUP: toCUP(11.99),
     analyses: 25,
     features: [
       "25 análisis de piel",

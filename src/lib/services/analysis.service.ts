@@ -1,4 +1,5 @@
 import { analyzeSkinWithGroq } from "@/lib/groq"
+import { consumeAiUsage } from "@/lib/ai-usage"
 import { checkAndDeductUsage } from "@/lib/usage"
 import { buildAnalysisCacheKey, getCachedAnalysis, setCachedAnalysis } from "@/lib/analysis-cache"
 import { AnalysisRepository } from "@/lib/repositories"
@@ -23,25 +24,52 @@ function mapAiError(e: unknown): AnalysisError {
     return new AnalysisError("El servidor de IA está saturado. Espera 30 segundos y vuelve a intentar.", "AI_ERROR", e)
   }
   if (msg.includes("empty response") || msg.includes("invalid JSON")) {
-    return new AnalysisError("La foto no tiene suficiente definición. Asegúrate de tener buena luz y enfocar bien tu rostro.", "AI_ERROR", e)
+    return new AnalysisError(
+      "La foto no tiene suficiente definición. Asegúrate de tener buena luz y enfocar bien tu rostro.",
+      "AI_ERROR",
+      e
+    )
   }
   if (msg.includes("timeout") || msg.includes("AbortError")) {
-    return new AnalysisError("La conexión tardó demasiado. Revisa tu internet o intenta con menos fotos.", "AI_ERROR", e)
+    return new AnalysisError(
+      "La conexión tardó demasiado. Revisa tu internet o intenta con menos fotos.",
+      "AI_ERROR",
+      e
+    )
   }
   if (msg.includes("blurry") || msg.includes("dark") || msg.includes("iluminación")) {
-    return new AnalysisError("La foto está oscura o borrosa. Busca buena luz natural y sostén el teléfono firme.", "VALIDATION", e)
+    return new AnalysisError(
+      "La foto está oscura o borrosa. Busca buena luz natural y sostén el teléfono firme.",
+      "VALIDATION",
+      e
+    )
   }
   return new AnalysisError("Error al procesar el análisis. Verifica tu conexión e intenta de nuevo.", "AI_ERROR", e)
 }
 
 function normalizeAnalysisResult(result: Record<string, unknown>) {
-  const skinType = (result as { tipoDePiel?: string; skinType?: string })?.tipoDePiel || (result as { skinType?: string })?.skinType || null
+  const skinType =
+    (result as { tipoDePiel?: string; skinType?: string })?.tipoDePiel ||
+    (result as { skinType?: string })?.skinType ||
+    null
   const observationsRaw = (result as { observations?: string | unknown[] })?.observations || []
-  const observations = typeof observationsRaw === "string" ? [observationsRaw] : (observationsRaw as { detalle?: string }[]).map((o) => o.detalle || String(o))
-  const recommendations = (result as { recomendaciones?: string[]; recommendations?: string[] })?.recomendaciones || (result as { recomendaciones?: string[]; recommendations?: string[] })?.recommendations || []
-  const routineRaw = (result as { rutina?: { manana?: string[]; noche?: string[] }; routine?: { morning?: string[]; evening?: string[] } })?.rutina
+  const observations =
+    typeof observationsRaw === "string"
+      ? [observationsRaw]
+      : (observationsRaw as { detalle?: string }[]).map((o) => o.detalle || String(o))
+  const recommendations =
+    (result as { recomendaciones?: string[]; recommendations?: string[] })?.recomendaciones ||
+    (result as { recomendaciones?: string[]; recommendations?: string[] })?.recommendations ||
+    []
+  const routineRaw = (
+    result as { rutina?: { manana?: string[]; noche?: string[] }; routine?: { morning?: string[]; evening?: string[] } }
+  )?.rutina
   const routine = routineRaw
-    ? JSON.parse(JSON.stringify(routineRaw).replace(/"manana"/g, '"morning"').replace(/"noche"/g, '"evening"'))
+    ? JSON.parse(
+        JSON.stringify(routineRaw)
+          .replace(/"manana"/g, '"morning"')
+          .replace(/"noche"/g, '"evening"')
+      )
     : (result as { routine?: { morning?: string[]; evening?: string[] } })?.routine || null
   return { skinType, observations, recommendations, routine }
 }
@@ -63,91 +91,107 @@ export async function materializeAnalysis(
   result: Record<string, unknown>,
   opts?: { jobId?: string }
 ) {
-    const { skinType, observations, recommendations, routine } = normalizeAnalysisResult(result)
+  const { skinType, observations, recommendations, routine } = normalizeAnalysisResult(result)
 
-    let analysis
-    try {
-      analysis = await AnalysisRepository.create({
-        userId,
-        clientId: body.clientId || null,
-        ...(opts?.jobId ? { jobId: opts.jobId } : {}), // F3: solo en flujos con job
+  let analysis
+  try {
+    analysis = await AnalysisRepository.create({
+      userId,
+      clientId: body.clientId || null,
+      ...(opts?.jobId ? { jobId: opts.jobId } : {}), // F3: solo en flujos con job
+      skinType,
+      concerns: body.concerns || null,
+      observations: buildObservations(result, {
         skinType,
-        concerns: body.concerns || null,
-        observations: buildObservations(result, {
-          skinType,
-          observations,
-          recommendations,
-          routine,
-        }),
-        recommendations: JSON.stringify(recommendations),
-        routine: routine ? JSON.stringify(routine) : null,
-      })
-    } catch (e) {
-      throw new AnalysisError("Error al guardar el resultado. El análisis se completó pero no se pudo registrar.", "DB_ERROR", e)
-    }
+        observations,
+        recommendations,
+        routine
+      }),
+      recommendations: JSON.stringify(recommendations),
+      routine: routine ? JSON.stringify(routine) : null
+    })
+  } catch (e) {
+    throw new AnalysisError(
+      "Error al guardar el resultado. El análisis se completó pero no se pudo registrar.",
+      "DB_ERROR",
+      e
+    )
+  }
 
-    // Auto-save diary entry after analysis completes
-    try {
-      const { db } = await import("@/lib/db")
+  // Auto-save diary entry after analysis completes
+  try {
+    const { db } = await import("@/lib/db")
 
-      const scoreFields = [
-        String((result as Record<string, unknown>)?.texture || ""),
-        String((result as Record<string, unknown>)?.pores || ""),
-        String((result as Record<string, unknown>)?.shine || ""),
-        String((result as Record<string, unknown>)?.uniformity || ""),
-        String((result as Record<string, unknown>)?.apparentSensitivity || ""),
-        String((result as Record<string, unknown>)?.apparentOil || ""),
-      ].filter(Boolean)
+    const scoreFields = [
+      String((result as Record<string, unknown>)?.texture || ""),
+      String((result as Record<string, unknown>)?.pores || ""),
+      String((result as Record<string, unknown>)?.shine || ""),
+      String((result as Record<string, unknown>)?.uniformity || ""),
+      String((result as Record<string, unknown>)?.apparentSensitivity || ""),
+      String((result as Record<string, unknown>)?.apparentOil || "")
+    ].filter(Boolean)
 
-      const positiveValues = ["uniform", "barely visible", "low", "baja", "uniforme", "poco visibles", "poco visible", "leve", "bajo", "minimo", "mínimo"]
-      const normalCount = scoreFields.filter((f) => positiveValues.includes(f.toLowerCase())).length
-      const severityValues = ["moderado", "moderate", "visible", "noticeable", "alto", "high", "severo", "severe"]
-      const badCount = scoreFields.filter((f) => severityValues.includes(f.toLowerCase())).length
-      const score = Math.round(((normalCount - badCount + scoreFields.length) / (scoreFields.length * 2)) * 100)
+    const positiveValues = [
+      "uniform",
+      "barely visible",
+      "low",
+      "baja",
+      "uniforme",
+      "poco visibles",
+      "poco visible",
+      "leve",
+      "bajo",
+      "minimo",
+      "mínimo"
+    ]
+    const normalCount = scoreFields.filter((f) => positiveValues.includes(f.toLowerCase())).length
+    const severityValues = ["moderado", "moderate", "visible", "noticeable", "alto", "high", "severo", "severe"]
+    const badCount = scoreFields.filter((f) => severityValues.includes(f.toLowerCase())).length
+    const score = Math.round(((normalCount - badCount + scoreFields.length) / (scoreFields.length * 2)) * 100)
 
-      const topObservations = observations.slice(0, 3).join(", ")
-      const notes = `Análisis automático: tipo ${skinType || "desconocido"}, ${topObservations || "sin observaciones destacadas"}`
+    const topObservations = observations.slice(0, 3).join(", ")
+    const notes = `Análisis automático: tipo ${skinType || "desconocido"}, ${topObservations || "sin observaciones destacadas"}`
 
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
 
-      await db.skinDiary.upsert({
-        where: { userId_date: { userId, date: today } },
-        update: { feeling: score, notes },
-        create: { userId, date: today, feeling: score, notes },
-      })
-    } catch (e) {
-      logger.error("Diary auto-save failed", {
-        userId,
-        skinType,
-        error: e instanceof Error ? e.message : String(e),
-        correlationId: getCorrelationId() || undefined,
-      })
-    }
+    await db.skinDiary.upsert({
+      where: { userId_date: { userId, date: today } },
+      update: { feeling: score, notes },
+      create: { userId, date: today, feeling: score, notes }
+    })
+  } catch (e) {
+    logger.error("Diary auto-save failed", {
+      userId,
+      skinType,
+      error: e instanceof Error ? e.message : String(e),
+      correlationId: getCorrelationId() || undefined
+    })
+  }
 
-    // Check referral completion after first analysis
-    try {
-      const { checkAndCompleteReferral } = await import("./group.service")
-      await checkAndCompleteReferral(userId)
-    } catch (e) {
-      logger.error("Referral check failed", {
-        userId,
-        error: e instanceof Error ? e.message : String(e),
-        correlationId: getCorrelationId() || undefined,
-      })
-    }
+  // Check referral completion after first analysis
+  try {
+    const { checkAndCompleteReferral } = await import("./group.service")
+    await checkAndCompleteReferral(userId)
+  } catch (e) {
+    logger.error("Referral check failed", {
+      userId,
+      error: e instanceof Error ? e.message : String(e),
+      correlationId: getCorrelationId() || undefined
+    })
+  }
 
-    // Check and award badges after analysis
-    try {
-      const { BadgeService } = await import("./badge.service")
-      await BadgeService.checkAfterAnalysis(userId)
-    } catch (e) {
-      logger.error("Badge check failed", {
-        userId,
-        error: e instanceof Error ? e.message : String(e),
-        correlationId: getCorrelationId() || undefined,
-      })
-    }
+  // Check and award badges after analysis
+  try {
+    const { BadgeService } = await import("./badge.service")
+    await BadgeService.checkAfterAnalysis(userId)
+  } catch (e) {
+    logger.error("Badge check failed", {
+      userId,
+      error: e instanceof Error ? e.message : String(e),
+      correlationId: getCorrelationId() || undefined
+    })
+  }
 
   return analysis
 }
@@ -187,12 +231,17 @@ export const AnalysisService = {
     let climateContext = buildClimateContext(null, null, body.climate)
     // N3-FIX B: las MISMAS filas de la query take10 (sin consultas extra)
     // alimentan el fingerprint del historial de la key de caché v4.
-    let historyRowsForCache: Array<{ createdAt: Date; skinType: string | null; observations: string; concerns: string | null }> = []
+    let historyRowsForCache: Array<{
+      createdAt: Date
+      skinType: string | null
+      observations: string
+      concerns: string | null
+    }> = []
     try {
       const { db } = await import("@/lib/db")
       const user = await db.user.findUnique({
         where: { id: userId },
-        select: { latitude: true, longitude: true },
+        select: { latitude: true, longitude: true }
       })
 
       // Fetch last 10 analyses for richer history context
@@ -200,14 +249,20 @@ export const AnalysisService = {
         where: { userId },
         orderBy: { createdAt: "desc" },
         take: 10,
-        select: { skinType: true, observations: true, concerns: true, createdAt: true },
+        select: { skinType: true, observations: true, concerns: true, createdAt: true }
       })
       historyRowsForCache = pastAnalyses
 
       const latest = pastAnalyses[0]
       previousSkinType = latest?.skinType || null
       previousObservations = latest?.observations
-        ? (() => { try { return JSON.parse(latest.observations) } catch { return [] } })()
+        ? (() => {
+            try {
+              return JSON.parse(latest.observations)
+            } catch {
+              return []
+            }
+          })()
         : []
 
       // Build history summary from all past analyses
@@ -249,7 +304,7 @@ export const AnalysisService = {
       concerns: body.concerns,
       climate: body.climate,
       routine: body.routine,
-      historyRows: historyRowsForCache,
+      historyRows: historyRowsForCache
     })
     const cached = cacheKey ? await getCachedAnalysis(cacheKey) : null
     if (cached) {
@@ -268,13 +323,26 @@ export const AnalysisService = {
           skinType,
           observations,
           recommendations,
-          routine,
+          routine
         }),
         recommendations: JSON.stringify(recommendations),
-        routine: routine ? JSON.stringify(routine) : null,
+        routine: routine ? JSON.stringify(routine) : null
       })
 
       return { analysis, result: cached }
+    }
+
+    // Cap de gasto de IA (fix 9): se consume ANTES de llamar al proveedor.
+    // El userId es el del job; si el cap salta, el worker lo clasifica como
+    // VALIDATION (no reintentable) y el usuario ve un mensaje claro.
+    const usage = await consumeAiUsage(userId)
+    if (!usage.allowed) {
+      throw new AnalysisError(
+        usage.reason === "user_cap"
+          ? "Has alcanzado tu límite diario de análisis de IA. Inténtalo mañana."
+          : "El servicio está saturado. Inténtalo en unos minutos.",
+        "VALIDATION"
+      )
     }
 
     let result: Record<string, unknown>
@@ -287,7 +355,7 @@ export const AnalysisService = {
         routine: body.routine,
         previousSkinType: previousSkinType,
         previousObservations,
-        history: historyContext,
+        history: historyContext
       })
       if (cacheKey) {
         await setCachedAnalysis(cacheKey, result).catch((e) => logger.error("Cache analysis failed", { error: e }))
@@ -321,6 +389,13 @@ export const AnalysisService = {
 
     const climateContext = buildClimateContext(null, null, body.climate)
 
+    // Cap de gasto de IA (fix 9): el guest no tiene userId ⇒ sólo computa en
+    // la cubeta global.
+    const usage = await consumeAiUsage(null)
+    if (!usage.allowed) {
+      throw new AnalysisError("El servicio está saturado. Inténtalo en unos minutos.", "VALIDATION")
+    }
+
     let result: Record<string, unknown>
     try {
       result = await analyzeSkinWithGroq(files, {
@@ -328,7 +403,7 @@ export const AnalysisService = {
         concerns: body.concerns,
         gender: body.gender,
         climate: climateContext,
-        routine: body.routine,
+        routine: body.routine
       })
     } catch (e) {
       throw mapAiError(e)
@@ -342,10 +417,10 @@ export const AnalysisService = {
         skinType,
         observations,
         recommendations,
-        routine,
-      },
+        routine
+      }
     }
-  },
+  }
 }
 
 /**
@@ -368,7 +443,7 @@ export async function saveAnalysisWithEvolution(
     concerns: data.concerns || null,
     observations: data.observations,
     recommendations: data.recommendations,
-    routine: data.routine || null,
+    routine: data.routine || null
   })
 
   try {

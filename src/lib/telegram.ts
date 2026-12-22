@@ -1,4 +1,6 @@
 import { db } from "@/lib/db"
+// Precios SIEMPRE desde pricing.ts (única fuente); nunca hardcodeados.
+import { getPack } from "@/lib/pricing"
 
 const TELEGRAM_API = `https://api.telegram.org/bot${process.env.TELEGRAM_TOKEN || ""}`
 
@@ -7,13 +9,17 @@ type InlineKeyboard = InlineButton[][]
 type KeyboardButton = { text: string }
 type ReplyKeyboard = KeyboardButton[][]
 
-export async function sendTelegramMessage(chatId: string | number, text: string, parseMode: "HTML" | "Markdown" = "HTML"): Promise<boolean> {
+export async function sendTelegramMessage(
+  chatId: string | number,
+  text: string,
+  parseMode: "HTML" | "Markdown" = "HTML"
+): Promise<boolean> {
   if (!process.env.TELEGRAM_TOKEN) return false
   try {
     const res = await fetch(`${TELEGRAM_API}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: String(chatId), text, parse_mode: parseMode }),
+      body: JSON.stringify({ chat_id: String(chatId), text, parse_mode: parseMode })
     })
     return res.ok
   } catch {
@@ -36,8 +42,8 @@ export async function sendTelegramMenu(
         chat_id: String(chatId),
         text,
         parse_mode: parseMode,
-        reply_markup: { inline_keyboard: buttons },
-      }),
+        reply_markup: { inline_keyboard: buttons }
+      })
     })
     return res.ok
   } catch {
@@ -64,9 +70,9 @@ export async function sendTelegramKeyboard(
           keyboard: buttons,
           resize_keyboard: true,
           one_time_keyboard: false,
-          input_field_placeholder: "Escribe un comando...",
-        },
-      }),
+          input_field_placeholder: "Escribe un comando..."
+        }
+      })
     })
     return res.ok
   } catch {
@@ -83,8 +89,8 @@ export async function removeKeyboard(chatId: string | number, text: string): Pro
       body: JSON.stringify({
         chat_id: String(chatId),
         text,
-        reply_markup: { remove_keyboard: true },
-      }),
+        reply_markup: { remove_keyboard: true }
+      })
     })
     return res.ok
   } catch {
@@ -95,7 +101,7 @@ export async function removeKeyboard(chatId: string | number, text: string): Pro
 export async function editTelegramButtons(
   chatId: string | number,
   messageId: number,
-  buttons: InlineKeyboard,
+  buttons: InlineKeyboard
 ): Promise<boolean> {
   if (!process.env.TELEGRAM_TOKEN) return false
   try {
@@ -105,8 +111,8 @@ export async function editTelegramButtons(
       body: JSON.stringify({
         chat_id: String(chatId),
         message_id: messageId,
-        reply_markup: { inline_keyboard: buttons },
-      }),
+        reply_markup: { inline_keyboard: buttons }
+      })
     })
     return res.ok
   } catch {
@@ -131,8 +137,8 @@ export async function editTelegramMenu(
         message_id: messageId,
         text,
         parse_mode: parseMode,
-        reply_markup: { inline_keyboard: buttons },
-      }),
+        reply_markup: { inline_keyboard: buttons }
+      })
     })
     return res.ok
   } catch {
@@ -140,13 +146,17 @@ export async function editTelegramMenu(
   }
 }
 
-export async function answerCallback(chatId: string | number, callbackQueryId: string, text?: string): Promise<boolean> {
+export async function answerCallback(
+  chatId: string | number,
+  callbackQueryId: string,
+  text?: string
+): Promise<boolean> {
   if (!process.env.TELEGRAM_TOKEN) return false
   try {
     const res = await fetch(`${TELEGRAM_API}/answerCallbackQuery`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ callback_query_id: callbackQueryId, text, show_alert: false }),
+      body: JSON.stringify({ callback_query_id: callbackQueryId, text, show_alert: false })
     })
     return res.ok
   } catch {
@@ -169,7 +179,7 @@ export async function authAdmin(chatId: string, token: string): Promise<boolean>
     await db.telegramAuth.upsert({
       where: { chatId },
       update: { role: "ADMIN" },
-      create: { chatId, role: "ADMIN" },
+      create: { chatId, role: "ADMIN" }
     })
     return true
   } catch {
@@ -184,7 +194,7 @@ export async function authValidator(chatId: string, token: string): Promise<bool
     await db.telegramAuth.upsert({
       where: { chatId },
       update: { role: "VALIDATOR" },
-      create: { chatId, role: "VALIDATOR" },
+      create: { chatId, role: "VALIDATOR" }
     })
     return true
   } catch {
@@ -203,13 +213,18 @@ export async function getUserRole(chatId: string): Promise<"ADMIN" | "VALIDATOR"
 
 // ===== Logging =====
 
-export async function logTelegramCommand(chatId: string, command: string, args: string | null, role: string | null, username?: string) {
+export async function logTelegramCommand(
+  chatId: string,
+  command: string,
+  args: string | null,
+  role: string | null,
+  username?: string
+) {
   try {
     await db.telegramLog.create({
-      data: { chatId, command, args, role, username: username || null },
+      data: { chatId, command, args, role, username: username || null }
     })
-  } catch {
-  }
+  } catch {}
 }
 
 export async function getTelegramLogs(fecha?: string): Promise<string[]> {
@@ -224,10 +239,11 @@ export async function getTelegramLogs(fecha?: string): Promise<string[]> {
     const logs = await db.telegramLog.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      take: 50,
+      take: 50
     })
-    return logs.map(l =>
-      `[${l.createdAt.toLocaleString("es-ES")}] ${l.role || "PUBLIC"} ${l.chatId}: /${l.command}${l.args ? " " + l.args : ""}`
+    return logs.map(
+      (l) =>
+        `[${l.createdAt.toLocaleString("es-ES")}] ${l.role || "PUBLIC"} ${l.chatId}: /${l.command}${l.args ? " " + l.args : ""}`
     )
   } catch {
     return ["Error al obtener logs"]
@@ -240,7 +256,7 @@ export async function setAlertSub(chatId: string, events: string[]): Promise<voi
   await db.telegramAlert.upsert({
     where: { chatId },
     update: { events: JSON.stringify(events) },
-    create: { chatId, events: JSON.stringify(events) },
+    create: { chatId, events: JSON.stringify(events) }
   })
 }
 
@@ -269,7 +285,7 @@ export async function setReminder(chatId: string, userId: string | null, active:
   await db.telegramReminder.upsert({
     where: { chatId },
     update: { active, userId },
-    create: { chatId, userId, active },
+    create: { chatId, userId, active }
   })
 }
 
@@ -289,12 +305,14 @@ export async function generateDiscountCode(discount: number, createdBy: string, 
   const suffix = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("")
   const code = `SERENE${discount}-${suffix}`
   await db.discountCode.create({
-    data: { code, discount, maxUses, createdBy },
+    data: { code, discount, maxUses, createdBy }
   })
   return code
 }
 
-export async function validateDiscountCode(code: string): Promise<{ valid: boolean; discount?: number; error?: string }> {
+export async function validateDiscountCode(
+  code: string
+): Promise<{ valid: boolean; discount?: number; error?: string }> {
   const dc = await db.discountCode.findUnique({ where: { code: code.toUpperCase() } })
   if (!dc) return { valid: false, error: "Código no encontrado" }
   if (!dc.active) return { valid: false, error: "Código desactivado" }
@@ -316,17 +334,19 @@ export async function getFeedbackAvg(): Promise<{ avg: number; count: number }> 
 
 // ===== Memes =====
 
+const popularPackPrice = getPack("POPULAR")?.priceUSD?.toFixed(2) ?? "2.99"
+
 const MEMES = [
   "*Antes de The Serene Lens:* Usaba cualquier crema.\n*Ahora:* Analizo mi piel con IA como una científica de datos.",
   "*Tu piel cuando no usas protector solar:*\n*Con SPF 50:*",
   "*Yo viendo mi foto sin filtro:* ¿Quién es esa?\n*The Serene Lens:* Déjame analizar tu tipo de piel...",
-  "*Gastar en 10 cremas que no funcionan:* $200\n*The Serene Lens:* $4.99 y sabes exactamente lo que necesitas.",
+  `*Gastar en 10 cremas que no funcionan:* $200\n*The Serene Lens:* $${popularPackPrice} y sabes exactamente lo que necesitas.`,
   "*Rutina de 12 pasos:* Agotador.\n*Rutina inteligente:* 3 pasos, los correctos.",
   "*Cuando alguien dice 'mi piel es resistente':*\nThe Serene Lens: *foto frontal, izquierda, derecha* Ya veremos...",
   "*Ese grano que aparece justo antes de una cita:*\nThe Serene Lens: *aplicando ácido salicílico* No te preocupes.",
   "*Tu amiga te recomienda una crema:*\nTú: *corriendo a The Serene Lens para ver si es segura*",
   "*The Serene Lens:* No tenemos porcentajes inventados.\n*Otros bots:* 'Tu piel es 73% grasa'",
-  "*Análisis de piel:*\nTú: ¿Seca? ¿Grasa?\nThe Serene Lens: Mixta con tendencia a deshidratación. Permíteme explicarte...",
+  "*Análisis de piel:*\nTú: ¿Seca? ¿Grasa?\nThe Serene Lens: Mixta con tendencia a deshidratación. Permíteme explicarte..."
 ]
 
 export function getRandomMeme(): string {

@@ -257,11 +257,11 @@ describe("Webhook Processor", () => {
       id: "p1",
       status: "pending",
       plan: "PREMIUM",
-      amount: 4.99,
+      amount: 7.99,
       userId: "u1",
       user: {}
     })
-    mockPayPalStatus.mockResolvedValue({ status: "PENDING", amount: 4.99 })
+    mockPayPalStatus.mockResolvedValue({ status: "PENDING", amount: 7.99 })
     const req = createRequest({ id: "abc-123" })
     const res = await POST(req)
     const data = await res.json()
@@ -301,11 +301,11 @@ describe("Webhook Processor", () => {
       id: "p1",
       status: "pending",
       plan: "POPULAR",
-      amount: 4.99,
+      amount: 2.99,
       userId: "user-1",
       user: {}
     })
-    mockPayPalStatus.mockResolvedValue({ status: "COMPLETED", currency: "USD", amount: 4.99 })
+    mockPayPalStatus.mockResolvedValue({ status: "COMPLETED", currency: "USD", amount: 2.99 })
     mockUpdate.mockResolvedValue({})
     mockCreate.mockResolvedValue({})
 
@@ -327,11 +327,11 @@ describe("Webhook Processor", () => {
       id: "p1",
       status: "pending",
       plan: "ADVANCED",
-      amount: 6.99,
+      amount: 7.99,
       userId: "user-1",
       user: {}
     })
-    mockPayPalStatus.mockResolvedValue({ status: "COMPLETED", currency: "USD", amount: 6.99 })
+    mockPayPalStatus.mockResolvedValue({ status: "COMPLETED", currency: "USD", amount: 7.99 })
     mockUpdate.mockResolvedValue({})
     mockCreate.mockResolvedValue({})
 

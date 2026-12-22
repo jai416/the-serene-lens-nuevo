@@ -1,18 +1,18 @@
 import { ok, error } from "@/lib/api-response"
+import { verifyCronSecret } from "@/lib/cron-auth"
 
-export const runtime = "edge"
+// Node runtime: `verifyCronSecret` usa `crypto.timingSafeEqual` (node:crypto),
+// igual que los demás crons; edge no lo soporta.
+export const runtime = "nodejs"
 
 export async function GET(req: Request) {
-  const authHeader = req.headers.get("authorization")
-  const cronSecret = process.env.CRON_SECRET
-
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  if (!verifyCronSecret(req)) {
     return error("Unauthorized", 401)
   }
 
   return ok({
     status: "ok",
     timestamp: new Date().toISOString(),
-    message: "Keep-alive ping received",
+    message: "Keep-alive ping received"
   })
 }

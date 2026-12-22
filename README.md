@@ -11,7 +11,7 @@ Observación cosmética de tu piel con inteligencia artificial.
 | Autenticación | NextAuth v4 (JWT + credentials + Google + GitHub) |
 | AI Visión | NVIDIA `nemotron-3.5-super-vl-120b` (primario) + Gemini `gemini-2.5-flash` (fallback) |
 | AI Chat (RAG + `/asistente`) | Groq `openai/gpt-oss-120b` |
-| Pagos | Transfermóvil (CUP, Cuba) + PayPal (USD). Packs y regalos |
+| Pagos | Transfermóvil (CUP, Cuba) + PayPal (USD) + QvaPay (USD) + TropiPay (EUR, tarjeta). Packs y regalos |
 | Bot | Telegram (webhook con `after()`, RAG, `/asistente`, validación de pagos) |
 | Notificaciones | Sistema propio web + Redis (Upstash). Email desactivado (stubs) |
 | Monitoreo | Sentry + Microsoft Clarity |
@@ -129,7 +129,7 @@ Ver `CRON-SETUP.md` para configuración detallada. Todos requieren header `Autho
 | Escáner webcam | Analiza ingredientes con foto desde la cámara (trasera por defecto + botón girar) |
 | Webhook Telegram async | `after()` de Next.js 16 + rate limits persistentes en Redis |
 | Notificaciones web | Reemplaza email. Campana en sidebar, dashboard, cleanup 48h |
-| Pagos verificados | PayPal (USD) con captura real + confirmación idempotente; QvaPay (USD) como canal de Cuba con firma y webhook; Transfermóvil (CUP) intacto. Diagnóstico de credenciales en `/api/health` sin exponer valores |
+| Pagos verificados | PayPal (USD) con captura real + confirmación idempotente; QvaPay (USD) como canal de Cuba con firma y webhook; TropiPay (EUR, tarjeta) integrado con webhook firmado y activación atómica (apagado a falta de credenciales); Transfermóvil (CUP) intacto. Diagnóstico de credenciales en `/api/health` sin exponer valores |
 | Emojis fuera | ~400 emojis eliminados (28 archivos), sustituidos por iconos lucide |
 
 ## Documentación
