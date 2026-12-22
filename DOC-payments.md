@@ -1,76 +1,109 @@
 # Pagos en The Serene Lens
 
-## Pasarelas
+> Estado verificado contra el código el **2026-12-20** (base `origin/main` = `1da0237`).
+> Fuente de verdad de precios: `src/lib/pricing.ts`. Clientes: `src/lib/paypal.ts`, `src/lib/qvapay.ts`,
+> `src/lib/tropipay.ts` (rama aparte), `src/lib/transfer-payment.ts`.
+
+## Pasarelas — resumen
+
+| Pasarela | Moneda | Estado en `main` | Flags / variables | Cobrar hoy |
+|----------|--------|------------------|------------------|------------|
+| **Transfermóvil** | CUP | **Operativo** (validación manual) | `TRANSFER_ACCOUNT`, `TRANSFER_HOLDER` | ✅ `/pricing/transfermovil` → `/admin/transfers` |
+| **QvaPay** | USD | Integración completa, **checkout apagado** | `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` | ❌ (falta KYC + webhook + redeploy) |
+| **PayPal** | USD | Código endurecido, **checkout apagado**, en **sandbox** | `PAYPAL_CHECKOUT_ENABLED` / `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` | ❌ (PayPal no admite cuentas de residentes en Cuba) |
+| **TropiPay** | EUR | **Integrado en `main`** (PR #24); **no desplegado en producción**, sin credenciales | `NEXT_PUBLIC_TROPIPAY_ENABLED` (flag de build) + `TROPIPAY_*` |
+
 - **Transfermóvil (CUP)** — método real para clientes en Cuba. Validación manual (ver flujo abajo).
   **Habilitación comercial:** contrato Bulevar MiTransfer (transfermovil.etecsa.cu → anexo → Joven Club).
-- **QvaPay (USD)** — **canal internacional desde Cuba** (cliente de cualquier país). Integración
-  COMPLETA en código (factura + webhook HMAC + verificación directa + activación atómica), pero
-  **APAGADA**: requiere cuenta comercial aprobada + KYC + credenciales (ver sección QvaPay).
+- **QvaPay (USD)** — canal internacional desde Cuba. Integración **COMPLETA** en código (factura + webhook
+  HMAC + verificación directa + activación atómica), credenciales aplicadas en Render y **checkout ACTIVO
+  en producción** (según `ESTADO.md`, 2026-12-21). ⚠️ **Sin smoke test con dinero real**: pasar de
+  "activo" a "verificado con dinero" requiere una compra pequeña real, autorizada por el dueño
+  (ver sección QvaPay).
 - **PayPal (USD)** — código completo y endurecido (PHASE 2/2.1), pero **DESHABILITADO por defecto**
-  con el flag `PAYPAL_CHECKOUT_ENABLED` porque **PayPal no admite cuentas de residentes en Cuba**
-  (fuente oficial: lista worldwide sin CU). El código se conserva por si existiera una cuenta
-  admitida en otro país; para reactivarlo hay que poner en `true` AMBAS flags
-  (`PAYPAL_CHECKOUT_ENABLED` en el servidor y `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` en el build).
-- **TropiPay (EUR, tarjeta)** — **canal internacional con tarjeta** (integración nueva, Dic 2026).
-  Integración COMPLETA en código (creación de enlace de pago + webhook firmado + activación
-  atómica), pero **APAGADA por defecto**: faltan las credenciales de la cuenta TropiPay (ver sección
-  TropiPay). Cobra en **EUR** (importes en céntimos) con el precio derivado de la tasa
-  `TROPIPAY_EUR_RATE` (ver sección TropiPay).
+  porque **PayPal no admite cuentas de residentes en Cuba** (fuente oficial: lista worldwide sin CU).
+  En Render apunta a **sandbox** (`PAYPAL_API_URL=https://api-m.sandbox.paypal.com`) ⇒ no cobra dinero
+  real. El código se conserva por si existiera una cuenta admitida en otro país; para habilitar la API
+  y el botón **basta UNA de las dos flags** en `true` (`PAYPAL_CHECKOUT_ENABLED` o
+  `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` — `isPaypalCheckoutEnabled()` las evalúa con `||`).
+- **TropiPay (EUR, tarjeta)** — **integrado en `main`** (PR #24) pero **NO desplegado en producción**
+  (el deploy activo es anterior al merge) y **APAGADO por defecto**: faltan las credenciales de la
+  cuenta TropiPay (`TROPIPAY_CLIENT_ID/SECRET/WEBHOOK_SECRET` en Render) + el flag de build
+  `NEXT_PUBLIC_TROPIPAY_ENABLED=true` + redeploy (ver sección TropiPay). Cobra en **EUR** (importes en
+  céntimos) con el precio derivado de la tasa `TROPIPAY_EUR_RATE` (ver sección TropiPay).
 
 ## Planes y Precios
 
 ### Suscripciones (USD)
-| Plan | Mensual | Anual | Análisis |
-|------|---------|-------|----------|
-| Essential | Gratis | — | 3 al mes |
-| Premium | $7.99 | $79.99 | Ilimitados |
-| Pro | $9.99 | $99.99 | Ilimitados |
-| Pro+ | $14.99 | $199.99 | Ilimitados |
-| Esteticista | $49.99 | $499.99 | Ilimitados + 200 clientes |
+
+| Plan | ID | Mensual | Anual | Análisis |
+|------|----|---------|-------|----------|
+| Essential | `FREE` | Gratis | — | 3 al mes |
+| Premium | `PREMIUM` | $7.99 | $79.99 | Ilimitados |
+| Pro | `PRO` | $9.99 | $99.99 | Ilimitados |
+| Pro+ | `PRO_PLUS` | $14.99 | $199.99 | Ilimitados |
+| Esteticista | `ESTHETICIAN` | $49.99 | $499.99 | Ilimitados + 200 clientes |
 
 > Todos los usuarios **registrados** reciben además una **prueba de Premium de 7 días**
 > (`trialEndsAt` se fija en el registro y en el login con OAuth).
 
-### Packs de Análisis
-| Pack | Análisis | Precio |
-|------|----------|--------|
-| Basic | 3 | $1.99 |
-| Popular | 5 | $4.99 |
-| Pack 10 | 10 | $4.99 |
-| Avanzado | 15 | $6.99 |
-| Pack 25 | 25 | $9.99 |
+> El precio en CUP se deriva de `NEXT_PUBLIC_CUP_FALLBACK` (por defecto `500`): `priceCUP = precioUSD × tasa`.
+> No hay una tabla de precios en CUP aparte, así que no puede desincronizarse del catálogo.
 
-Los créditos de pack **caducan a los 30 días** y se consumen antes que los del plan.
+### Packs de Análisis
+
+| Pack | ID | Análisis | Precio USD |
+|------|----|----------|-----------|
+| Pack Básico | `BASIC` | 3 | $1.99 |
+| Pack Popular | `POPULAR` | 5 | $4.99 |
+| Pack de 10 | `PACK_10` | 10 | $4.99 |
+| Pack Avanzado | `ADVANCED` | 15 | $6.99 |
+| Pack de 25 | `PACK_25` | 25 | $9.99 |
+
+Los créditos de pack **caducan a los 30 días** (`PACK_EXPIRY_DAYS`) y se consumen antes que los del plan.
+El pack "más popular" de la web es `PACK_10` (`popular: true`).
 
 ## Métodos de Pago
 
 ### PayPal (USD) — DESHABILITADO por defecto (flag)
-- **Flag**: `isPaypalCheckoutEnabled()` en `src/lib/paypal.ts` (default OFF). Solo se bloquea la
-  CREACIÓN (`create`, `create-pack`, `gift` → 503); `verify` y `webhook` siguen activos para
-  órdenes existentes.
+
+- **Flag**: `isPaypalCheckoutEnabled()` en `src/lib/paypal.ts`.
+  ```ts
+  return process.env.PAYPAL_CHECKOUT_ENABLED === "true" || process.env.NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED === "true"
+  ```
+  ⇒ **basta con una de las dos flags** para habilitar la API y el botón.
+  (La documentación anterior decía que había que poner **las dos** — incorrecto.)
+  Solo se bloquea la CREACIÓN (`create`, `create-pack`, `gift` → `503`); `verify` y `webhook` siguen
+  activos para órdenes existentes. `create-guide` **no** comprueba el flag (solo `isPaypalConfigured()`).
 - **Flujo**: CreateOrder → usuario autoriza → webhook `CHECKOUT.ORDER.APPROVED` → **captura con
-  `PayPal-Request-Id` estable por orden** (`capture-order-{orderId}`, idempotencia documentada de
-  PayPal:6h en Orders v2 — la garantía primaria es el reclamo atómico de BD) → plan activado
+  `PayPal-Request-Id` estable por orden** (`capture-order-{orderId}`; la garantía primaria es el reclamo
+  atómico de BD) → plan activado solo con `COMPLETED`.
 - **Endurecimiento PHASE 2/2.1**: verificación de firma oficial del webhook
-  (`verify-webhook-signature` + `PAYPAL_WEBHOOK_ID`, fail-closed), importe/moneda contra la orden
-  local (tolerancia medio céntavo), idempotencia verify+webhook (reclamo `pending→completed`),
-  returnUrl sin `token=` vacío, health con diagnóstico PayPal sin secretos
-- **Endpoints**: `/api/payments/create`, `create-pack`, `create-guide`, `webhook`, `verify`, `verify-guide`
+  (`verify-webhook-signature` + `PAYPAL_WEBHOOK_ID`, fail-closed), importe/moneda contra la orden local
+  (tolerancia `AMOUNT_EPSILON = 0.005`, medio céntimo), idempotencia verify+webhook (reclamo
+  `pending → completed`), `returnUrl` sin `token=` vacío, health con diagnóstico PayPal sin secretos.
+- **Endpoints**: `/api/payments/create`, `create-pack`, `create-guide`, `gift`, `webhook`, `verify`, `verify-guide`
 - **CSRF protegido**: todos los endpoints de cobro validan `validateCsrf()` (el webhook no, lo llama PayPal)
-- **Entorno**: `PAYPAL_API_URL` — `https://api-m.sandbox.paypal.com` (sandbox) o `https://api-m.paypal.com` (producción)
+- **Entorno**: `PAYPAL_API_URL` — `https://api-m.sandbox.paypal.com` (sandbox) o `https://api-m.paypal.com`
+  (producción). En `render.yaml` está puesto **sandbox**.
 - **Variables**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_API_URL`, `PAYPAL_WEBHOOK_ID`
   (obligatoria para verificar la firma), `PAYPAL_CHECKOUT_ENABLED`, `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`
 
-### QvaPay (USD) — canal internacional, APAGADO pendiente de cuenta comercial
-- **Flujo**: `POST /api/payments/create-qvapay` (plan o pack) → factura QvaPay → el cliente paga en
-  `qvapay.com/pay/{uuid}` → **webhook firmado** `POST /api/payments/webhook-qvapay` → verificación
-  **directa** a QvaPay (`POST /v2/transactions/:uuid` → `status: paid`) → importe ±0.005 → activación
-  atómica (plan/pack con `provider: "qvapay"`) → o bien el usuario vuelve a
+### QvaPay (USD) — canal internacional, checkout APAGADO (falta el KYC)
+
+- **Estado verificado (2026-12-16, `.opencode/reports/qvapay-golive.md`)**: credenciales `QVAPAY_APP_ID` /
+  `QVAPAY_APP_SECRET` **presentes y válidas** en Render; el sondeo de negocio responde `403 KYC_REQUIRED`
+  ⇒ el bloqueo es de **cuenta**, no de código. `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` **no está definida**
+  ⇒ el botón está oculto.
+- **Flujo**: `POST /api/payments/create-qvapay` (plan o pack) → factura QvaPay (`POST /v2/create_invoice`)
+  → el cliente paga en `qvapay.com/pay/{uuid}` → **webhook firmado** `POST /api/payments/webhook-qvapay`
+  → verificación **directa** a QvaPay (`POST /v2/transactions/:uuid` → `status: paid`) → importe ±0.005 →
+  activación atómica (plan/pack con `provider: "qvapay"`) → o bien el usuario vuelve a
   `/pricing/success?transaction_uuid=…` y `/api/payments/verify-qvapay` confirma (espejo de verify).
 - **Seguridad**: HMAC-SHA256 del cuerpo crudo con `app-secret` vs `x-qvapay-signature` +
   `x-qvapay-timestamp` (ventana ±300 s, anti-replay), **fail-closed** (`401` firma inválida,
-  `400` headers ausentes, `503` sin configurar); tope de cuerpo **64KB** (`413`); traza del evento
-  acotada a4.000 chars; dedup por `transaction_uuid` en `webhookEvent`; **rate-limit** en verify
+  `400` headers ausentes, `503` sin configurar); tope de cuerpo **64 KB** (`413`); traza del evento
+  acotada a 4.000 chars; dedup por `transaction_uuid` en `webhookEvent`; **rate-limit** en verify
   (10/min por usuario+IP); **lock de intención** en create (dos llamadas simultáneas → UNA factura).
 - **Variables**: `QVAPAY_APP_ID`, `QVAPAY_APP_SECRET` (credenciales de "Mis Aplicaciones"),
   `QVAPAY_API_URL` (opcional, default `https://api.qvapay.com`),
@@ -92,12 +125,45 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
   `qvapay_create_invoice`, `qvapay_modify_invoice`, `qvapay_charge_user`, `qvapay_app_transactions`,
   `qvapay_transaction_detail`, `qvapay_merchant_info`, `qvapay_merchant_balance`.
 - **Health**: `checks.qvapay` informa `ok`/`disabled` + estado del checkout SIN valores;
-  `disabled` es el estado esperado pendiente de aprobación y **no** degrada el health.
-- **Pendiente para activar**: cuenta comercial QvaPay aprobada (TCP/MIPYME) → KYC → credenciales
-  en Render → Webhook URL `{APP_URL}/api/payments/webhook-qvapay` y URL de Éxito
-  `{APP_URL}/pricing/success` en el panel → flag `true` + redeploy → smoke test real con
-  autorización. Preguntas de soporte pendientes: comisión de factura (0.5% pagador vs1% partners),
-  idempotencia/reembolsos en facturas, plazos de retiro, `purposeCode` de ingresos propios.
+  `disabled` es el estado esperado mientras no se configure y **no** degrada el health.
+- **Pendiente para activar**: KYC de la cuenta comercial QvaPay → credenciales en Render → Webhook URL
+  `{APP_URL}/api/payments/webhook-qvapay` y URL de Éxito `{APP_URL}/pricing/success` en el panel →
+  `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` + **redeploy con caché limpia** → smoke test real con
+  autorización. Script de verificación: `npx tsx scripts/verificar-qvapay-golive.ts`.
+
+### TropiPay (EUR, tarjeta) — **NO ESTÁ EN `main`**
+
+> ⚠️ Todo lo de esta sección describe la rama **`origin/feat/tropipay-tarjeta`** (commits `2731d14` + `b34aa3e`),
+> que **no está mergeada en `origin/main`**. Nada de esto existe en el código de `main` hasta que se haga el merge.
+> Documentado aquí para que el merge no se haga a ciegas.
+
+- **Flujo**: `POST /api/payments/tropipay/create` (CSRF + sesión + rate-limit) → se crea una *payment card*
+  (paylink) en TropiPay → el cliente paga con tarjeta → `POST /api/payments/webhook-tropipay` →
+  activación atómica (`claimPaymentCompletion`) → traza en `WebhookEvent` con índice único.
+- **Precio en EUR**: `src/lib/pricing-fx.ts` convierte el precio de catálogo en USD a EUR con la tasa
+  `TROPIPAY_EUR_RATE` (por defecto `0.92`) y lo redondea a céntimos ⇒ **lo que se muestra es lo que se cobra**.
+  No hay tabla de precios EUR fija que pueda desincronizarse de la tasa.
+- **Firma del webhook** (dos formas, fail-closed):
+  1. Cabecera `x-tropipay-signature` = HMAC-SHA256 hex del cuerpo crudo con `TROPIPAY_WEBHOOK_SECRET`
+     (preferida: **cubre todo el cuerpo**).
+  2. Campo `signatureV3` / `signature` dentro del payload =
+     `sha256(bankOrderCode + apiKey + sha1(apiSecret) + originalCurrencyAmount)`
+     (fallback: cubre referencia e importe, **no** el estado del evento).
+  Respuestas: `503` sin configuración · `400` sin firma · `401` firma inválida · `413` cuerpo >64 KB ·
+  `429` rate-limit (60/min por IP).
+- **Estados**: el vocabulario real de TropiPay es `transaction_completed` / `transaction_failed`
+  (se normalizan quitando separadores). **Solo `COMPLETED` activa.**
+- **Importe**: tolerancia `AMOUNT_EPSILON_CENTS = 5` (0,05 EUR) contra la orden local.
+- **Reconciliación manual**: TropiPay **no expone consulta de estado** de una payment card ⇒ si el webhook
+  se pierde el pago queda huérfano. Botón de emergencia: `POST /api/admin/payments/reconcile-tropipay`
+  (sólo ADMIN + CSRF + `confirmed: true` explícito + reclamo atómico + traza en `WebhookEvent` y `AuditLog`).
+  No mueve dinero: sólo marca el pago como cobrado en nuestro sistema.
+- **Variables**: `TROPIPAY_CLIENT_ID`, `TROPIPAY_CLIENT_SECRET`, `TROPIPAY_WEBHOOK_SECRET`,
+  `TROPIPAY_SERVER` (el SDK apunta a **desarrollo** `https://tropipay-dev.herokuapp.com` por defecto ⇒
+  en producción hay que fijar el servidor), `TROPIPAY_EUR_RATE`, `NEXT_PUBLIC_TROPIPAY_ENABLED` (botón en
+  `/pricing`; se lee en BUILD ⇒ exige redeploy).
+- **Health**: `checks.tropipay` informa presencia de credenciales, entorno (desarrollo/producción) y estado
+  del checkout, **sin valores**.
 
 ### TropiPay (EUR, tarjeta) — canal internacional con tarjeta, APAGADO a falta de credenciales
 - **Flujo**: `POST /api/payments/tropipay/create` (plan) → se crea el pago local en `pending`
@@ -175,42 +241,51 @@ Los créditos de pack **caducan a los 30 días** y se consumen antes que los del
   smoke test real con autorización.
 
 ### Transfermóvil (CUP)
-- Solo para suscripciones en CUP desde Cuba
+
+- Solo para suscripciones en CUP desde Cuba.
 - **Proceso**:
-  1. Usuario solicita pago → admin genera referencia
+  1. Usuario solicita pago → admin genera referencia (`TRF-YYYYMMDD-XXXXXX`)
   2. Usuario transfiere por Transfermóvil
   3. **Validador** confirma con `/validar REF` (o desde `/admin/transfers`)
   4. **Admin** activa con `/activar REF` → crea la suscripción y el pago
+- **Estados** de `TransferPayment`: `pending` → `validated` → `activated`, más `cancelled` (botón
+  **Rechazar** → `POST /api/payments/cancel-transfer`; no se puede deshacer).
+- **Endpoints**: `create-transfer`, `validate-transfer`, `activate-transfer`, `cancel-transfer`
+  (los tres últimos exigen sesión + rol + CSRF).
 
-#### Registro manual del ID de la transferencia (nuevo)
-El cliente **registra el ID que puso en su transferencia** para que el admin no
-tenga que buscarlo a mano en el estado de cuenta:
+#### Registro manual del ID de la transferencia
+El cliente **registra el ID que puso en su transferencia** para que el admin no tenga que buscarlo a mano
+en el estado de cuenta:
 
 - Página: **`/pricing/transfermovil`** (muestra cuenta y titular de Transfermóvil).
-- Endpoint: **`POST /api/payments/transfermovil/manual`** (`referenceCode`, `plan`,
-  `email`, `amountCUP` opcional). Requiere sesión (el correo debe coincidir con
-  el de la cuenta) y CSRF; límite 5 peticiones / 10 min por IP.
-- Si el `referenceCode` corresponde a un pago ya creado por el sistema, lo
-  enlaza; si no, **crea** el pago en `pending` (reutiliza `TransferPayment`:
-  **sin cambios de esquema ni migraciones**).
-- El admin lo ve en **`/admin/transfers`** ⇒ **Validar** (`pending` → `validated`)
-  ⇒ **Activar** (cambio atómico de estado + `user.plan` + `Subscription` activa +
-  `Payment` `completed`).
+- Endpoint: **`POST /api/payments/transfermovil/manual`** (`referenceCode`, `plan`, `email`,
+  `amountCUP` opcional). Requiere sesión (el correo debe coincidir con el de la cuenta) y CSRF;
+  límite **5 peticiones / 10 min por IP**. Reutiliza `TransferPayment`: **sin cambios de esquema ni
+  migraciones**.
+- Si el `referenceCode` corresponde a un pago ya creado por el sistema, lo enlaza; si no, **crea** el pago
+  en `pending`.
+- El admin lo ve en **`/admin/transfers`** ⇒ **Validar** (`pending` → `validated`) ⇒ **Activar**
+  (cambio atómico de estado + `user.plan` + `Subscription` activa + `Payment` `completed`).
 - Procedimiento completo y verificación: `.opencode/reports/cobro-manual-cup.md`.
 
 ### Gift (regalo)
-- El usuario compra un pack de regalo (`/api/payments/gift`) y lo redimee con un código (`/api/payments/redeem-gift`)
+- El usuario compra un pack de regalo (`/api/payments/gift`) y lo redimee con un código
+  (`/api/payments/redeem-gift`).
+- El webhook y `/api/payments/verify` detectan la orden del regalo y activan **solo** el regalo
+  (el comprador no recibe pack ni suscripción; el destinatario canjea con el código).
+- Límites anti-abuso: 2 regalos/día por usuario y 5 canjes/hora.
 
 ## IA y pagos
 - **Asistente IA** (Telegram `/asistente`): Groq `openai/gpt-oss-120b`
-- Límites diarios: Premium 10, Pro 25, Pro+ 50, Esteticista 100
+- Límites diarios: Premium 10, Pro 25, Pro+ 50, Esteticista 100 (`ASISTENTE_LIMITS` en
+  `src/lib/telegram-handlers.ts`; el ADMIN no tiene límite).
 
 ## Solución de Problemas
 
 ### PayPal: usuario pagó pero no recibe el plan
 1. Verificar en `/admin/payments` si el webhook llegó
-2. Si `PAYPAL_API_URL` no está en Render Dashboard → el default es producción
-3. Timeout de 25s con 1 reintento automático
+2. Si `PAYPAL_API_URL` no está en Render Dashboard → el default es producción (¡cuidado: en `render.yaml` está sandbox!)
+3. `GET /api/health?deep=1` → `checks.paypalDeep` dice si el servidor llega a PayPal y si las credenciales sirven
 4. Contactar a PayPal Support si el webhook no llega
 
 ### Transfermóvil: nadie valida
@@ -221,11 +296,11 @@ tenga que buscarlo a mano en el estado de cuenta:
 ### QvaPay: el botón no aparece en /pricing
 1. Revisar `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` en Render → debe ser `true`
 2. Es una variable de BUILD: guardar el cambio **sí** fuerza redeploy (o redeploy manual)
-3. Sin `QVAPAY_APP_ID`/`QVAPAY_APP_SECRET` la creación responde503 aunque el botón esté visible
+3. Sin `QVAPAY_APP_ID`/`QVAPAY_APP_SECRET` la creación responde `503` aunque el botón esté visible
 
-### QvaPay: webhook responde401/400/503
+### QvaPay: webhook responde 401/400/503
 - `401` → firma inválida: el `app-secret` del panel no coincide con `QVAPAY_APP_SECRET` (rotación pendiente)
-- `400` → faltan headers `x-qvapay-signature`/`x-qvapay-timestamp`, cuerpo >64KB, o `transaction_uuid` ausente
+- `400` → faltan headers `x-qvapay-signature`/`x-qvapay-timestamp`, cuerpo >64 KB, o `transaction_uuid` ausente
 - `503` → `QVAPAY_APP_ID`/`QVAPAY_APP_SECRET` no configurados (fail-closed: nada se procesa)
 - Timestamp fuera de ±300 s → rechazo anti-replay: revisar reloj del servidor
 
@@ -263,6 +338,8 @@ tenga que buscarlo a mano en el estado de cuenta:
    TropiPay y si `TROPIPAY_WEBHOOK_SECRET` está definido.
 
 ### TropiPay: errores al crear el cobro
+- El botón no aparece en `/pricing` ⇒ `NEXT_PUBLIC_TROPIPAY_ENABLED=true` + **redeploy** (variable de
+  BUILD); `TROPIPAY_SERVER` debe apuntar a **producción**, no al servidor de desarrollo del SDK
 - `503` ⇒ faltan `TROPIPAY_CLIENT_ID`/`TROPIPAY_CLIENT_SECRET`, o `NEXT_PUBLIC_APP_URL` no empieza
   por `https://` (el botón se oculta, pero la API responde 503 igual)
 - `502` ⇒ TropiPay rechazó la creación del enlace (no se filtra su respuesta al cliente) ⇒ revisar
@@ -272,7 +349,7 @@ tenga que buscarlo a mano en el estado de cuenta:
 - Un pago `pending` equivalente se **reutiliza**: no se crean varios paylinks cobrables del mismo plan
 
 ### La app da error 500 en pagos (admin/payments o admin/analytics)
-Sintoma: `The column "Payment.paypalOrderId" does not exist in the current database`.
+Síntoma: `The column "Payment.paypalOrderId" does not exist in the current database`.
 Causa: el schema de Prisma se actualizó en código pero no en la base de datos.
 Solución: `npx prisma db push` (revisar antes el diff con `prisma migrate diff`).
 
@@ -282,9 +359,31 @@ Solución: `npx prisma db push` (revisar antes el diff con `prisma migrate diff`
 - Packs no usados: reembolso en 7 días
 - Guías digitales: no reembolsables
 - PayPal: gestionar desde el panel de PayPal
-- Transfermóvil: el admin cancela desde `/admin/transfers`
+- Transfermóvil: el admin cancela desde `/admin/transfers` (botón **Rechazar**)
 
 ## Notas
 - Anual = mismo flujo que mensual, periodo de 365 días
 - El plan se compara por su **plan base** (sin `_ANNUAL`): un `ESTHETICIAN_ANNUAL` tiene los mismos
   accesos que `ESTHETICIAN` (ver `basePlan()` en `src/lib/pricing.ts`)
+- Ninguna pasarela activa un plan por su cuenta: el estado **`COMPLETED` verificado directamente contra el
+  proveedor** es la única condición para activar, y el reclamo en BD es atómico (una sola activación).
+
+---
+
+## Cambios en esta actualización (2026-12-20)
+
+- **Flags de PayPal**: se corrige "hay que poner las dos flags" → **basta una** (`isPaypalCheckoutEnabled()`
+  evalúa `PAYPAL_CHECKOUT_ENABLED` **o** `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`).
+- **QvaPay**: el estado real es "credenciales ya configuradas y válidas en Render, pero **falta el KYC** y el
+  checkout está apagado". La documentación anterior lo describía como si faltara todo.
+- **TropiPay (EUR, tarjeta)**: sección nueva. Marcada explícitamente como **rama `feat/tropipay-tarjeta`,
+  no mergeada en `main`** (a fecha de este documento no existe en `main`).
+- **Precios**: se añade la columna de **ID** de cada plan/pack (los IDs reales llevan doble N en los
+  anuales: `PREMIUM_ANNUAL`, `PRO_ANNUAL`, `PRO_PLUS_ANNUAL`, `ESTHETICIAN_ANNUAL`).
+- **Transfermóvil**: se documenta el estado `cancelled` y el botón **Rechazar** (`cancel-transfer`).
+- **Endpoints**: se completa la lista de PayPal (`gift`, `verify-guide`) y de Transfermóvil (`cancel-transfer`).
+- **Tolerancia de importe**: se unifica la referencia (`AMOUNT_EPSILON = 0.005`, medio céntimo) con la de
+  QvaPay (`AMOUNT_EPSILON = 0.005`).
+- **Reembolsos**: se corrige "el admin cancela desde `/admin/transfers`" → botón **Rechazar**.
+- Se añade el rate-limit exacto del verify de QvaPay (10/min por usuario+IP) y la nota de que `create-guide`
+  **no** está bloqueado por el flag de PayPal.

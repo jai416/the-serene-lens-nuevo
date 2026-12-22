@@ -54,49 +54,71 @@
 - Nuevo modelo `WeatherLog` para almacenar histórico climático
 
 ### Arquitectura Telegram
-- Comandos: `/asistente` (Gemini 2.0 Flash), `/start`, `/precios`, `/ayuda`, `/planes`, `/blog`, `/productos`, `/skin`, `/cancelar`
+- Comandos: `/asistente` (Groq `openai/gpt-oss-120b`), `/start`, `/precios`, `/ayuda`, `/planes`, `/blog`, `/productos`, `/skin`, `/cancelar`
 - `/asistente` requiere plan pago con límite diario según plan (10/25/50/100)
 - Keyboard incluye botón "🤖 Asistente"
 
-### Precios actualizados
-- PREMIUM: $4.99 → $7.99/mes; PREMIUM_ANUAL: $49.99 → $79.99/año
-- ESTHETICIAN: $29.99 → $49.99/mes; ESTHETICIAN_ANUAL: $499.99/año
-- PRO_PLUS_ANUAL: $199.99/año
-- Pack 10: $4.99; Pack 25: $9.99
+### Precios (fuente de verdad: `src/lib/pricing.ts` — verificado 2026-12-20)
+| Plan | ID | Mensual | Anual | Análisis/mes |
+|------|----|---------|-------|--------------|
+| Essential | `FREE` | $0 | — | 3 |
+| Premium | `PREMIUM` | $7.99 | $79.99 | Ilimitados |
+| Pro | `PRO` | $9.99 | $99.99 | Ilimitados |
+| Pro+ | `PRO_PLUS` | $14.99 | $199.99 | Ilimitados |
+| Esteticista | `ESTHETICIAN` | $49.99 | $499.99 | Ilimitados |
+
+Packs: `BASIC` $1.99/3 · `POPULAR` $4.99/5 · `PACK_10` $4.99/10 (el "más popular") ·
+`ADVANCED` $6.99/15 · `PACK_25` $9.99/25. Caducan a los 30 días (`PACK_EXPIRY_DAYS`).
+
+> Histórico de cambios de precio (conservado): PREMIUM $4.99 → $7.99/mes · PREMIUM_ANUAL $49.99 → $79.99/año ·
+> ESTHETICIAN $29.99 → $49.99/mes · PRO_PLUS_ANNUAL $199.99/año.
+
+> Nota: los IDs reales de los planes anuales llevan **doble N** (`PREMIUM_ANNUAL`, `PRO_ANNUAL`,
+> `PRO_PLUS_ANNUAL`, `ESTHETICIAN_ANNUAL`); este documento usaba `*_ANUAL` (un solo N) por error.
 
 ### Fixes posteriores
 - `User` no tiene campo `skinType` — se obtiene del último `SkinAnalysis` en lugar del perfil del usuario
 - `SKIN_TYPE_GROUPS` (array estático) no tiene `_count` — se usa el objeto de DB para acceder a members/posts
 - `GEMINI_API_KEY` se configura en `.env` local y en variables de entorno de Render
 
-### Decisiones de AI
-- **NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`** como proveedor primario de visión (análisis de piel + escáner ingredientes). Fallback automático a Gemini si NVIDIA falla
-  - `meta/llama-3.2-90b-vision-instruct` **murió el 2026-11-16** (EOL, HTTP 410). Nemotron es de razonamiento: consume ~400 tokens antes de responder → `MIN_MAX_TOKENS = 4096` en `nvidia-vision.ts`
-- **Gemini `gemini-2.5-flash`** como fallback de visión (verificado HTTP 200)
-  - `gemini-2.0-flash` **retirado por Google** (404 "no longer available"). `gemini-3.8-flash` y `gemini-flash-latest` daban 503 — no usar
-- **Groq** para TODO el chat: RAG + `/asistente` — modelo **`openai/gpt-oss-120b`** (2026-11-16)
-  - Key nueva `gsk_S8idx...` actualizada en `.env` y Render (la anterior daba 401)
-  - `llama-3.3-70b-versatile`, `llama-3.1-8b-instant` y `meta-llama/llama-4-scout` **ya no existen** en esta key → migrados a `openai/gpt-oss-120b` (chat/comparativas) y `openai/gpt-oss-20b` (generación blog)
-  - Modelos disponibles en la key: gpt-oss-120b/20b, qwen3.8-27b, allam-2-7b, whisper — **sin modelos vision** (otra vez)
-  - `/api/user/comparison` con imágenes migrado de Groq → `vision.ts` (NVIDIA/Gemini), porque Groq no da visión
+### Decisiones de AI (estado real verificado 2026-12-20)
+- **Gemini `gemini-3.5-flash-lite`** es el **único** proveedor de visión (análisis de piel + escáner de ingredientes).
+  - `src/lib/vision.ts` delega **solo** en `gemini-vision.ts`. Ya **no existe** `src/lib/nvidia-vision.ts`
+    ni `NVIDIA_API_KEY` (tampoco en `src/lib/env.ts`).
+  - Motivo de la eliminación de NVIDIA NIM (documentado en `src/lib/vision.ts`): sus Trial Terms (v.2025-09-19)
+    restringen el endpoint gratuito a "testing and evaluation" (§1.2/1.4), prohíben subir datos personales como
+    fotos faciales (§4.3) y usan el contenido para mejorar productos sin opt-out (§3.3).
+  - `gemini-2.0-flash` fue **retirado por Google** (404) y `gemini-2.5-flash` está **deprecado** (2026-12-01);
+    el sucesor oficial es `gemini-3.5-flash-lite`. `temperature`/`top_p`/`top_k` están deprecados: **no se envían**.
+- **Groq** para TODO el chat: RAG + `/asistente` — modelo **`openai/gpt-oss-120b`** (`src/lib/groq-chat.ts`)
+  - `llama-3.3-70b-versatile`, `llama-3.1-8b-instant` y `meta-llama/llama-4-scout` **ya no existen** en esta key
+  - Modelos de visión de Groq: **todos descontinuados** (`model_decommissioned`) ⇒ la visión nunca vuelve a Groq
+  - `/api/user/comparison` con imágenes usa `vision.ts` (Gemini), porque Groq no da visión
+  - **Fallback de texto**: si Groq falla, `groq-chat.ts` cae a `generateGeminiText()` (`src/lib/gemini-text.ts`,
+    mismo modelo `gemini-3.5-flash-lite`)
 - `gemini-chat.ts` eliminado — `/asistente` migrado a Groq
-- Rate limit de `/asistente` persiste en Redis (`checkRateLimit()` con key `asistente:daily:{userId}`)
-- **Unified vision adapter**: `src/lib/vision.ts` intenta NVIDIA → Gemini secuencialmente
+- Rate limit de `/asistente` persiste en Redis (`checkRateLimit()` con key `asistente:daily:{userId}`),
+  límites por plan: Premium 10 · Pro 25 · Pro+ 50 · Esteticista 100 (`ASISTENTE_LIMITS`)
 
 ### Embudo de conversión (Nov 2026)
 - **Plan Essential unificado a 3 análisis/mes** (antes: pricing.ts aplicaba 6 pero toda la UI decía 1 — corregido en pricing, translations EN/ES, telegram-responses, notifications, landing)
 - **Análisis guest SIN registro**: `POST /api/analyze` acepta anónimos → 1/día por IP (`analyze:guest:{ip}`), NO guarda en DB, devuelve `{ guest: true, result }`. Si la IA falla se devuelve el intento (`clearRateLimit`). Componente `src/components/guest-result.tsx` muestra resultado + CTA de registro
 - **Paywall post-análisis**: en `/analysis/results/[id]`, usuarios FREE ven card de upgrade → /pricing
-- **Prueba social en landing**: sección con datos REALES (<30s, 50+ guías, 6 comunidades, 8 insignias) — sin métricas inventadas (coherente con "Sin Engaños")
+- **Prueba social en landing**: sección con datos REALES (<30s, 50 guías, 6 comunidades, 8 insignias) — sin métricas inventadas (coherente con "Sin Engaños")
 - **Oferta de lanzamiento**: banner en /pricing comunicando el trial automático de 7 días Premium que ya existe en `auth.ts` (`trialEndsAt = now + 7d` en registro y OAuth)
 - **PayPal NO sirve en Cuba** (decisión del usuario): QvaPay y Transfermóvil se mantienen como métodos reales. PayPal queda configurado pero es sandbox
 
-### Documentación
-- **DOC-admin.md**: Solo contiene "cómo usar el panel admin"
-- **DOC-validator.md**: Solo comandos y responsabilidades
-- **DOC-payments.md**: Describe PayPal, Transfermóvil, precios actualizados, política de reembolsos
-- **AGENTS.md**: Decisiones técnicas y mejoras recientes
-- **README.md**: Documentación oficial de la app
+### Documentación (estado verificado 2026-12-20)
+- **README.md**: documentación oficial: stack, planes, variables, comandos, crons, estructura
+- **DOC-payments.md**: pasarelas (Transfermóvil, QvaPay, PayPal, TropiPay), precios, idempotencia, troubleshooting
+- **CRON-SETUP.md**: configuración de los crons (cron-job.org y GitHub Actions)
+- **docs/README.md**: índice de `docs/`
+- **docs/ADMIN-PANEL.md** y **docs/VALIDATOR-ROLE.md**: sustituyen a `DOC-admin.md` y `DOC-validator.md`,
+  que están en `.gitignore` (documentación de rol **local**, no versionada) → las referencias
+  del README a esos dos ficheros estaban rotas para cualquiera que clonase el repo
+- **AGENTS.md** (este fichero): contrato del repo para agentes — decisiones, hallazgos y estado real
+- `.operator-shared/operator.md`: reglas compartidas de código, pagos y despliegue
+- `.opencode/anchor.md`: contexto del proyecto para el agente
 
 ### Auditoría profunda del panel admin y la web (Nov 2026)
 **1. Schema de BD desfasado** — la migración QvaPay→PayPal se aplicó al código pero NUNCA a la base: faltaban `Payment.paypalOrderId` y `Subscription.paypalSubscriptionId` → `/api/admin/payments` y `/api/admin/analytics` devolvían **500**. Corregido con un push **aditivo** (los campos legacy de QvaPay se re-agregaron al schema para no perder datos, porque es el método real en Cuba).
@@ -189,7 +211,7 @@ canal más importante en Cuba estaba muerto:
 - **Entradas**: botón "Analizar" en el teclado público, CTA en el saludo, lenguaje natural
   ("analiza mi piel") y comando `/analizar`
 - **Flujo**: foto(s) → descarga vía `getFile` → guarda hasta 3 (TTL 30 min) → `/listo` o la 3ª
-  foto dispara `analyzeSkinWithGroq` (visión unificada NVIDIA → Gemini)
+  foto dispara `analyzeSkinWithGroq` (visión unificada → Gemini `gemini-3.5-flash-lite`)
 - **Límites**: 3 análisis/día por chat (con devolución del intento si la IA falla) + cooldown
   de 1 foto/min por chat
 - **CTA**: el resultado termina con el enlace a `/register?callbackUrl=/analysis&from=telegram`
@@ -212,7 +234,7 @@ Recorrido completo con usuario nuevo (registro → trial Premium → análisis �
 - Registro con CSRF de la cookie `csrf-token` (64 hex, la del middleware). Ojo: la cookie de next-auth
   (`__Host-next-auth.csrf-token`) es otra y solo sirve para el callback de credenciales
 - El trial de 7 días Premium se activa solo al registrarse ✓
-- Análisis logueado → 200 en ~26s con NVIDIA, devuelve `analysis.id` + `result`
+- Análisis logueado → 200 en ~26s con Gemini (en la fecha, NVIDIA), devuelve `analysis.id` + `result`
 - Registro en DB con forma canónica v2: 6 métricas, `confidence`, `confidenceReason`, `resumenGeneral`,
   `observations[]`, `routine.morning/evening` ✓
 - La página de resultados ahora calcula **6 categorías** (antes 0) y muestra el resumen real de la IA
@@ -232,16 +254,16 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 | `src/lib/services/badge.service.ts` | Evaluación y asignación de insignias |
 | `src/lib/services/ingredient.service.ts` | Detección de conflictos entre ingredientes |
 | `src/lib/services/analysis.service.ts` | Análisis de piel con historial completo |
-| `src/lib/gemini-vision.ts` | Visión IA con Gemini 2.0 Flash (análisis piel + escáner ingredientes) — fallback |
-| `src/lib/nvidia-vision.ts` | Visión IA con NVIDIA Llama 3.2 90B Vision (proveedor primario) |
+| `src/lib/gemini-vision.ts` | Visión IA con Gemini `gemini-3.5-flash-lite` (análisis piel + escáner ingredientes) — **proveedor único** |
+| `src/lib/gemini-text.ts` | Generación de texto con Gemini (fallback del chat Groq) |
 | `src/lib/analysis-shape.ts` | Forma canónica de los datos de análisis + parsers tolerantes a legacy |
 | `src/lib/client-ip.ts` | IP real del cliente para rate limits (x-forwarded-for con IPs variables) |
 | `src/app/admin/challenges/page.tsx` | Gestión de desafíos gamificados (API existía sin UI) |
 | `src/app/admin/chat/page.tsx` | Bandeja de soporte (responde a los chats de los usuarios) |
 | `src/app/dashboard/chat/page.tsx` | Chat de soporte del usuario (las APIs no las usaba nadie) |
-| `src/lib/vision.ts` | Adapter unificado: intenta NVIDIA primero, cae a Gemini |
+| `src/lib/vision.ts` | Adapter de visión: delega solo en Gemini (NVIDIA se eliminó) |
 | `src/lib/groq.ts` | Análisis de piel (usa vision.ts internamente) |
-| `src/lib/groq-chat.ts` | Chat Groq con `llama-3.3-70b-versatile` para RAG + `/asistente` |
+| `src/lib/groq-chat.ts` | Chat Groq con `openai/gpt-oss-120b` para RAG + `/asistente` (fallback a Gemini texto) |
 | `src/app/api/cron/weather-alert/route.ts` | Alertas por cambios climáticos |
 | `src/app/api/community/` | API completa de comunidad (grupos, posts, comentarios) |
 | `src/app/community/page.tsx` | Comunidad segmentada por tipo de piel |
@@ -266,8 +288,9 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - Cooldown spam de comandos también usa `checkRateLimit()` con key `cooldown:telegram:{chatId}`
 - Eliminados todos los Map en memoria que se perdían al reiniciar Render
 
-### FREE limit extendido
-- `analysesPerMonth: 6` en pricing.ts (antes 1)
+### FREE limit
+- `analysesPerMonth: 3` en `pricing.ts` (plan `FREE`, nombre "Essential"). Histórico: 1 → 6 → **3**;
+  la UI y el código están alineados en 3
 
 ### Escáner de ingredientes por webcam
 - Nuevo componente `WebcamCapture` (`src/components/webcam-capture.tsx`)
@@ -290,15 +313,16 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - Posts largos (>150 chars) muestran botón "Ver más" / "Show more"
 - Nuevas claves de traducción: `community.showMore`, `community.showLess`
 
-### Modelo Groq actualizado
+### Modelo Groq actualizado (histórico)
 - `llama-3.2-11b-vision-preview` fue deprecado por Groq
 - Se intentó reemplazar por `meta-llama/llama-4-scout-17b-16e-instruct` pero ese modelo tampoco existe en Groq
 - Todos los modelos vision de Groq fueron descontinuados (`model_decommissioned`)
-- **Solución**: Migrar la visión (análisis de piel y escáner de ingredientes) a **Gemini 2.0 Flash**. 
-- Nuevo archivo `src/lib/gemini-vision.ts` con funciones `analyzeImageWithGemini()` y `analyzeMultipleImagesWithGemini()`
+- **Solución**: migrar la visión (análisis de piel y escáner de ingredientes) a **Gemini**
+- Archivo `src/lib/gemini-vision.ts` con `analyzeImageWithGemini()` y `analyzeMultipleImagesWithGemini()`
+  (hoy `gemini-3.5-flash-lite`; `gemini-2.0-flash` fue retirado y `gemini-2.5-flash` quedó deprecado)
 - `src/lib/groq.ts` ahora usa Gemini internamente (el API pública `analyzeSkinWithGroq` no cambia)
 - `src/lib/product-scanner.ts` usa `analyzeImageWithGemini()` directamente
-- Groq se usa para TODO el chat (`llama-3.3-70b-versatile` en `groq-chat.ts`) — tanto RAG como `/asistente`
+- Groq se usa para TODO el chat (`openai/gpt-oss-120b` en `groq-chat.ts`) — tanto RAG como `/asistente`
 - `gemini-chat.ts` eliminado: `/asistente` migrado a Groq (ya no depende de `GEMINI_API_KEY`)
 - Aging demo eliminado: componente y API route removidos (código muerto, no se usaba)
 
@@ -310,7 +334,7 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - Fallback de imagen agregado a `guides/page.tsx` (como en products page)
 
 ### Email reemplazado por notificaciones web
-- `src/lib/email.ts`变成了 stub: todas las funciones devuelven "Próximamente", nunca envía emails reales
+- `src/lib/email.ts` es un **stub**: todas las funciones devuelven "Próximamente", nunca envía emails reales
 - Nuevo `src/lib/notifications.ts`: crea notificaciones web en DB (modelo `Notification`)
 - Notificaciones expiran a las 48h via cron `/api/cron/cleanup-notifications`
 - Campana de notificaciones (`NotificationBell`) en sidebar con contador no leídos
@@ -339,7 +363,8 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 
 ### Homepage — Precios actualizados + Footer
 - PREMIUM: $7.99/mes ($79.99/año)
-- PRO: $14.99/mes
+- PRO: $9.99/mes ($99.99/año)
+- PRO+: $14.99/mes ($199.99/año)
 - ESTHETICIAN: $49.99/mes ($499.99/año)
 - Nuevo footer con links: /privacy, /terms, /payment-policy, /contact, /about
 - Nuevas páginas: /payment-policy, /contact
@@ -366,12 +391,16 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - `src/lib/telegram-handlers.ts`: se agregó `id: true` al `select` de Prisma (faltaba el campo, causaba TS error)
 - `src/components/qr-code-image.tsx`: se eliminó el `import("qrcode")` dinámico para evitar error de módulo no encontrado
 
-## Estado crítico — API Keys (verificado 2026-11-16)
-- **Render configurado vía API** (`rnd_iIU...`): `NVIDIA_API_KEY`, `PAYPAL_*`, `GROQ_API_KEY` (nueva) añadidas; `QVAPAY_*` **se mantienen** (PayPal no sirve en Cuba — decisión del usuario)
-- **GROQ key nueva `gsk_S8idx...`** verificada (200) — modelo cambiado a `openai/gpt-oss-120b` en código
-- **GEMINI_API_KEY en Render** funciona con `gemini-2.5-flash` (código migrado desde `gemini-2.0-flash` retirado)
-- **NVIDIA**: key válida, modelo `nvidia/nemotron-3.5-super-vl-120b-a12b` verificado con imagen real
-- El bot de Telegram `/asistente` usa Groq con el nuevo modelo
+## Estado crítico — API Keys (actualizado 2026-12-20)
+- **Render configurado vía API**: `PAYPAL_*`, `GROQ_API_KEY`, `GEMINI_API_KEY` y `QVAPAY_*` presentes;
+  `QVAPAY_*` se mantienen (PayPal no sirve en Cuba — decisión del usuario)
+- **`NVIDIA_API_KEY` ya no existe**: se eliminó del código y del schema de `env.ts` (NVIDIA NIM salió
+  del flujo de fotografías reales — ver `src/lib/vision.ts`)
+- **GEMINI_API_KEY** es la única clave de IA **obligatoria** (`env.ts`): visión + fallback de texto
+- **GROQ_API_KEY** es obligatoria: chat RAG y `/asistente` (modelo `openai/gpt-oss-120b`)
+- El bot de Telegram `/asistente` usa Groq
+- ⚠️ El estado real de las credenciales **en Render** no se puede verificar desde el repo; lo que sí se
+  puede verificar es el **código** y el checklist `.opencode/reports/qvapay-golive.md` (2026-12-16)
 
 ### Test de APIs en producción (2026-11-16)
 - **185 endpoints probados: 184 OK, 0 rotas** (200×21, 401×98, 403×53, 404×6, 405×6, 400×1)
@@ -387,18 +416,20 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - **N+1 queries**: badge.service, cleanup-trials, send-reminders, telegram-handlers, bot-knowledge
 - **Paginación cursor-based**: community posts/comments
 - **CSP actualizado**: Gemini, Groq, PayPal, QRServer
-- **Tests**: 229 pasando en 25 archivos
+- **Tests**: 229 pasando en 25 archivos (referencia histórica de esa fecha)
 
 ## Estado del build en Render
 - `fa45213` (NVIDIA vision + CSRF +46 + TS fixes) **desplegado y verificado en producción** (el endpoint register ya responde con el CSRF nuevo)
+- Desde entonces el `main` avanzó hasta `1da0237` (PR #23) con merges verificados y deploy con health `ok`
+  (resumen en `.opencode/reports/ronda-final-2026-12-16.md`)
 - Siguiente push: embudo de conversión + emojis + modelos de IA corregidos → hacer deploy con clear cache vía API:
   `POST /v1/services/srv-d8arlkuq1p3s73drdc0g/deploys` con `{"clear_cache": "true"}`
 
 ## Monitoreo de Visión IA
-- `nvidia-vision.ts` y `gemini-vision.ts` envían errores a Sentry mediante `captureError` y `captureMessage`
-- Auth errors (401/403) = disparan `captureMessage("NVIDIA_API_KEY inválida" / "GEMINI_API_KEY expirada")` → visible en Sentry Dashboard
+- `gemini-vision.ts` envía errores a Sentry mediante `captureError` y `captureMessage`
+- Auth errors (401/403) = `captureMessage("GEMINI_API_KEY inválida/expirada")` → visible en Sentry Dashboard
 - Network errors y fallos inesperados = `captureError()` con contexto
-- `NVIDIA_API_KEY` es opcional en `env.ts` (Zod). `GEMINI_API_KEY` sigue siendo requerida como fallback
+- `GEMINI_API_KEY` es **obligatoria** en `env.ts` (Zod). Ya no hay ninguna variable de NVIDIA
 
 ## Growth Engine — M3.5.21 (reglas permanentes)
 - **Cola durable**: fuente de verdad `src/lib/queue.ts` + `docs/QUEUE-WORKER.md`; contrato de API en `docs/API-ANALYZE.md`. Un único `queue.add()` para todas las ramas (sesión/ServiceKey); dedupe por fingerprint bajo advisory lock; lease+heartbeat con recuperación acotada (ver §arquitectura de `docs/M3.5.21-CLOSURE.md`).
@@ -411,15 +442,76 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 ## Pagos — hardening y verificación (Dic 2026)
 - **PayPal ya cobra de verdad**: antes `capturePayPalOrder()` era código muerto (0 invocaciones) → el plan se activaba con `APPROVED` **sin cobrar**. Ahora el flujo es `APPROVED` → `capturePayPalOrder()` → re-consulta a PayPal → **solo `COMPLETED` activa** (falla cerrada).
 - **Idempotencia**: verify y webhook comparten un lock en proceso (`src/lib/payment-intent-lock.ts`, `runExclusive`) y el reclamo final es atómico en BD (`updateMany` con status pendiente → `completed` como puerta) → dos llamadas simultáneas **no capturan ni activan dos veces**. Cobertura: `src/lib/__tests__/payment-intent-lock.test.ts` (incluye el escape de lock) + suites de verify/webhook.
-- **Importe y moneda**: el importe verificado en PayPal/QvaPay se compara contra la orden local con tolerancia decimal (±0.01 USD) antes de activar; parciales, discrepantes o datos ausentes **no activan** y se rechazan con motivo explícito.
+- **Importe y moneda**: el importe verificado en PayPal/QvaPay se compara contra la orden local con tolerancia
+  `AMOUNT_EPSILON = 0.005` (medio céntimo, `src/lib/paypal-confirmation.ts`) antes de activar; parciales,
+  discrepantes o datos ausentes **no activan** y se rechazan con motivo explícito.
 - **Webhook PayPal**: se interpreta el payload real (`event_type`, `resource.id`) y se deduplica por el ID de evento `WH-…` (antes leía `body.eventType`/`body.id`, que nunca casaba con un payload real); el estado se **re-consulta a PayPal**, no se confía en el payload.
 - **Confirmación en la UI**: `returnUrl` sin `token=` vacío; `/pricing/success` solo muestra "pago confirmado" con verificación satisfactoria del servidor (estados: verificando / confirmado / pendiente-error).
 - **QvaPay (Cuba)**: cliente nuevo con firma HMAC, ventana anti-replay, límite de 64 KB del cuerpo, verificación directa del pago y reclamo atómico (una sola activación aunque lleguen dos entregas).
 - **TropiPay (EUR, tarjeta)**: integración (Dic 2026) — creación del enlace de pago con el SDK `sertropipay` (**sin tipos** ⇒ `src/types/sertropipay.d.ts`; el SDK lee `TROPIPAY_*` al importarse ⇒ se carga con `import()` dinámico) + webhook con **dos formas de firma** (preferida la **cabecera** `x-tropipay-signature` = HMAC-SHA256 del cuerpo con `TROPIPAY_WEBHOOK_SECRET`; **fallback** `signatureV3`/`signature` del payload = `sha256(bankOrderCode + apiKey + sha1(apiSecret) + originalCurrencyAmount)`), ambas con `timingSafeEqual` y **fail-closed** 503/400/401, cuerpo ≤64 KB + **vocabulario real de eventos** (`transaction_completed` activa, `transaction_failed` no, `approved` NO) + **reclamo atómico** (`claimPaymentCompletion`) ⇒ dos entregas simultáneas activan **una sola vez**; importes en **EUR a céntimos** derivados de la tasa (`precio EUR = round2(precio USD × TROPIPAY_EUR_RATE)`, def. 0,92 ⇒ "7,35 €") comparados **exactamente** contra el pago local; dedup por `reference` (= id del `Payment`). `verify-tropipay` existe pero es **sólo lectura**; para el caso de webhook perdido está la **reconciliación manual** `POST /api/admin/payments/reconcile-tropipay` (sólo ADMIN, exige `confirmed:true`, idempotente, con `AuditLog`). **APAGADA**: faltan las credenciales (no están en disco) ⇒ sin variables `TROPIPAY_*` en Render y `NEXT_PUBLIC_TROPIPAY_ENABLED=false`. Health: `checks.tropipay` (ok/disabled + entorno desarrollo/producción + checkout activo) **sin exponer valores**.
 - **Health**: `/api/health` informa el estado de configuración de PayPal y QvaPay (sandbox/live y variables ausentes) **sin exponer ningún valor de credencial**.
 
-## Próximas tareas pendientes
-- Push final + deploy con clear cache en Render (pendiente: tests + build)
-- Verificar análisis real end-to-end en producción tras el deploy
-- Verificar chat `/asistente` y RAG con el nuevo modelo Groq en producción
-- Configurar `TELEGRAM_BOT_TOKEN`/`TELEGRAM_BOT_SECRET_TOKEN` en Render si se desean UV alerts y Telegram como auth de API
+## Estado real de los canales de pago (verificado 2026-12-20)
+| Canal | Moneda | Estado en `main` | Nota |
+|-------|--------|------------------|------|
+| Transfermóvil | CUP | **Operativo** | único canal que cobra hoy: `/pricing/transfermovil` (registro manual del ID) → `/admin/transfers` (Validar → Activar / Rechazar) |
+| QvaPay | USD | Integración completa, **checkout apagado** | Credenciales en Render; falta el KYC de la cuenta comercial + registrar el webhook + `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` + redeploy (checklist en `.opencode/reports/qvapay-golive.md`) |
+| PayPal | USD | Apagado y en **sandbox** | `PAYPAL_API_URL=https://api-m.sandbox.paypal.com` en `render.yaml`. PayPal no admite cuentas de residentes en Cuba |
+| TropiPay | EUR | **No está en `main`** | Solo en la rama `origin/feat/tropipay-tarjeta` (tarjeta, webhook firmado, precio EUR por tasa). Requiere merge antes de documentarlo como disponible |
+
+- **Basta una de las dos flags de PayPal** (`PAYPAL_CHECKOUT_ENABLED` o `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`)
+  para habilitar la API y el botón: `isPaypalCheckoutEnabled()` las evalúa con `||`.
+  La documentación anterior decía que había que poner **las dos** — incorrecto.
+- Estados de `TransferPayment`: `pending` → `validated` → `activated`, más `cancelled`
+  (botón **Rechazar** → `POST /api/payments/cancel-transfer`).
+- La activación de un plan exige **verificación directa** del proveedor (importe con
+  `AMOUNT_EPSILON = 0.005` + moneda) y **reclamo atómico** en BD: dos entregas simultáneas
+  no activan dos veces.
+
+## Motor de producción visual (M3.5.31) — Growth Engine
+- Fuente de verdad: `src/lib/visual/` (`production.ts`, `templates.ts`, `renderer.ts`, `brand.ts`,
+  `roles.ts`, `integrity.ts`, `preview.ts`, `pdf.ts`, `theme.ts`, `types.ts`).
+- Interfaz pública: `produceCarouselVisuals(draft, options)` → slides PNG 1080×1350 (4:5),
+  `preview.png`, `carousel.pdf` y `production-report.json`, en `data/visual-artifacts/<productionId>/`
+  (nunca sobrescribe: es un *artifact-store*).
+- CLI: `npm run produce:visuals -- --draft=data/editorial-inputs/mi-carrusel.json`.
+  Sin proveedores externos: Chromium local (Playwright) + `pdf-lib`.
+- **Límites de integridad editorial**: no reescribe slides ni *claims* (inserta `slide.text` y
+  `slide.title` verbatim, solo escape HTML), no ejecuta ni debilita validadores, y el estado editorial
+  (`NEEDS_REVIEW`, etc.) entra **como dato** y se muestra en cada pieza.
+  La calidad visual **nunca** implica validación científica.
+- Tests: `src/lib/__tests__/visual-*.test.ts` (brand, env, integrity, production, quality).
+
+## Growth Engine — qué está implementado (2026-12-20)
+`docs/AUDIT-ai-growth-engine.md` es la **auditoría original** (propuesta, "NO implementado aún").
+A día de hoy, buena parte de lo que proponía ya existe en el código:
+
+| Módulo | Estado | Dónde |
+|-----------|--------|---------|
+| Cola durable + worker en proceso | **Hecho** | `src/lib/queue.ts`, `src/lib/analysis-jobs.ts`, `docs/QUEUE-WORKER.md` |
+| Contrato asíncrono de análisis | **Hecho** | `docs/API-ANALYZE.md` |
+| ServiceKey (autenticación de máquina) | **Hecho** (sin panel ni claves emitidas) | `src/lib/service-key.ts`, `docs/SERVICE-KEY.md` |
+| Trend Intelligence (scoring, evidencia) | **Hecho** | `src/lib/trends/`, `docs/SCORING.md` |
+| Recolector de tendencias (cron) | **Hecho** | `src/lib/trends/collector.ts`, `docs/CRON-TRENDS.md` |
+| Pipeline editorial (brief, generación, evidencia) | **Hecho** | `src/lib/editorial/`, `docs/EDITORIAL_*.md`, `docs/EVIDENCE_FIRST.md` |
+| Motor de producción visual | **Hecho** | `src/lib/visual/` |
+| Guardián de IA / gestión de claves desde el panel | **No hecho** | — |
+
+## Pruebas (medición real 2026-12-20 en `origin/main` = `1da0237`)
+- `npm test` (Vitest, unitarios, sin PostgreSQL): **1462 pasan, 1 falla, 18 saltados** (1481 en 106 ficheros).
+- El único fallo es `src/lib/__tests__/guide-content.test.ts` por **timeout (5000 ms)**: en aislamiento
+  pasa (7 tests, ~1,8 s) → es throttling de la máquina con la suite completa (la coleta tardó
+  826 s), no un fallo de lógica.
+- Integración real: `npx vitest run --config vitest.integration.config.ts --fileParallelism=false`
+  con `DATABASE_URL` a una base **aislada** (el harness aborta si no coincide; **nunca** 5432).
+- `npm run type-check` (tsc) y `npm run lint` (ESLint) siguen siendo los gates obligatorios.
+
+## Próximas tareas pendientes (estado 2026-12-20)
+- **KYC de la cuenta QvaPay** → sin él no se cobra por esa vía; el canal real hoy es Transfermóvil
+- Mergear (o descartar) la rama `feat/tropipay-tarjeta` — hasta entonces TropiPay **no** existe en `main`
+- PayPal **live** en Render (hoy `sandbox`) — decidir si se abandona el canal
+- Verificar análisis real end-to-end en producción tras el próximo deploy
+- Revisar los PDFs de guías regenerados antes de venderlos (`.opencode/reports/textos-guias-revision-editorial.md`)
+- Configurar `TELEGRAM_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` en Render si se desean alertas climáticas, UV y onboarding
+- El email sigue siendo un stub: si se reactiva, el reset de contraseña debe devolver el enlace **por email**
+  (hoy se muestra en pantalla) — ver la nota de seguridad en la sección de auditoría de APIs
