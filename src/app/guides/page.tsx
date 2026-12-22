@@ -326,7 +326,7 @@ export default function GuidesPage() {
                       </Button>
                     </div>
                     <p className="text-[10px] text-[#999] text-center">
-                      Recibirás la guía por email. Sin spam, cancela cuando quieras.
+                      La guía se descarga al instante desde esta página.
                     </p>
                   </form>
                 ) : (

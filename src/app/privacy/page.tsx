@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">2. Cómo usamos tu información</h2>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Para proporcionar el servicio:</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li>Analizar las fotos de tu piel usando inteligencia artificial (Google Gemini, modelo <code className="text-xs">gemini-3.5-flash-lite</code>)</li>
+              <li>Analizar las fotos de tu piel usando inteligencia artificial (visión a través de la API de Google Gemini, modelo <code className="text-xs">gemini-3.5-flash-lite</code>) y generar los textos del resultado con Groq (modelo <code className="text-xs">gpt-oss-120b</code>)</li>
               <li>Generar rutinas de cuidado personalizadas</li>
               <li>Recomendar productos según tu tipo de piel</li>
               <li>Enviar recordatorios de cuidado de la piel</li>
@@ -52,8 +52,8 @@ export default function PrivacyPage() {
             </ul>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Para comunicarnos contigo:</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li>Confirmaciones de pago y estado de suscripción</li>
-              <li>Notificaciones de expiración de prueba gratuita</li>
+              <li>Confirmaciones de pago y estado de suscripción (notificaciones en la app)</li>
+              <li>Notificaciones de expiración de prueba gratuita (en la app y, si vinculaste el bot, por Telegram)</li>
               <li>Recordatorios de cuidado (si activaste la función)</li>
               <li>Respuesta a consultas de soporte</li>
             </ul>
@@ -66,13 +66,15 @@ export default function PrivacyPage() {
               <CardContent className="p-4 text-sm">
                 <ul className="list-disc pl-4 space-y-1">
                   <li>Las fotos se usan exclusivamente para el análisis solicitado.</li>
-                  <li>Se envían a la API de Gemini (Google) para su procesamiento con IA.</li>
+                  <li>
+                    Las fotos se envían a la API del proveedor de IA (Google Gemini) para generar el análisis; los
+                    textos del resultado se generan mediante Groq (se procesan mediante el proveedor de IA para generar
+                    la respuesta que recibes).
+                  </li>
                   <li>No compartimos tus imágenes con terceros fuera del proceso de análisis.</li>
                   <li>
-                    No usamos tus fotos para entrenar nuestros propios modelos. En el <strong>nivel gratuito</strong> de
-                    Gemini, Google puede usar el contenido para mejorar sus productos (según sus términos); en nivel de
-                    pago, no. Por eso solo usamos proveedores cuyos términos permitan tratar fotos reales — así se
-                    retiró NVIDIA NIM de este flujo.
+                    No usamos tus fotos para entrenar nuestros propios modelos. Solo utilizamos proveedores de IA cuyos
+                    términos permitan tratar fotos reales de usuarios — así se retiró NVIDIA NIM de este flujo.
                   </li>
                   <li>
                     Debes <strong>aceptar explícitamente</strong> el tratamiento de fotos por IA en el paso
@@ -133,14 +135,28 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">7. Cookies</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">7. Cookies y almacenamiento local</h2>
             <p>Usamos cookies esenciales para el funcionamiento:</p>
             <ul className="list-disc pl-4 space-y-1">
               <li><strong>next-auth.session-token</strong> — sesión de usuario</li>
               <li><strong>csrf-token</strong> — seguridad contra CSRF</li>
-              <li><strong>locale</strong> — preferencia de idioma (EN/ES)</li>
             </ul>
-            <p className="mt-1">Usamos PostHog para análisis de uso anonimizado. Puedes desactivarlo desde la configuración de tu navegador.</p>
+            <p className="mt-2">
+              Para métricas de uso (de forma anonimizada o pseudonimizada, sin perfilar para publicidad) utilizamos:
+            </p>
+            <ul className="list-disc pl-4 space-y-1">
+              <li><strong>Google Analytics</strong> — estadísticas agregadas de visitas y uso de la web</li>
+              <li><strong>Microsoft Clarity</strong> — mapas de calor y grabaciones de sesión anonimizadas</li>
+              <li><strong>PostHog</strong> — análisis de producto y embudo de registro</li>
+            </ul>
+            <p className="mt-1">
+              Estas herramientas pueden guardar cookies o identificadores similares en tu navegador; puedes
+              desactivarlas desde la configuración de tu navegador o con mecanismos de exclusión de cada proveedor.
+            </p>
+            <p className="mt-1">
+              Tu <strong>idioma preferido (EN/ES) no se guarda en una cookie</strong>: se guarda en el
+              <strong> localStorage de tu navegador</strong>, únicamente en tu dispositivo.
+            </p>
           </section>
 
           <section>
@@ -155,7 +171,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">10. Cambios a esta política</h2>
-            <p>Notificaremos cambios significativos por email. La versión actualizada se publica en esta página. El uso continuado después de los cambios constituye aceptación.</p>
+            <p>Notificaremos los cambios significativos con un aviso en la app y publicando la versión actualizada en esta página. El uso continuado después de los cambios constituye aceptación.</p>
           </section>
 
           <section>

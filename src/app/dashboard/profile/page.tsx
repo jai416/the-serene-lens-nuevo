@@ -248,7 +248,7 @@ export default function ProfilePage() {
               Recordatorios de cuidado
             </h3>
             <p className="text-xs text-[#666666] mb-4">
-              Recibe correos recordatorios para analizar tu piel regularmente.
+              Recibe recordatorios en la app (y por Telegram si vinculaste el bot) para analizar tu piel regularmente.
             </p>
             {reminderLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-[#666666]" />

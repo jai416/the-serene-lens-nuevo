@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
       amountCUP: amountCUP ?? planDef.priceCUP,
       status: transfer.status,
       alreadyRegistered: false,
-      message: "Pago recibido. Nuestro equipo lo valida contra el extracto y activa tu plan; te avisamos por email."
+      message: "Pago recibido. Nuestro equipo lo valida contra el extracto y activa tu plan; te avisamos en la app (y por Telegram si la tienes vinculada)."
     })
   } catch (e) {
     const prismaRes = handlePrismaError(e)
