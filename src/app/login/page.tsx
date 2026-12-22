@@ -13,7 +13,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || ""
  * recibe todo por props ⇒ el shell y el formulario se prerenderizan en SSR.
  */
 export const metadata = {
-  title: "Iniciar sesión | The Serene Lens",
+  title: "Iniciar sesión",
   description: "Accede a tus análisis de piel y rutinas personalizadas, o crea tu cuenta gratis en The Serene Lens.",
   alternates: {
     canonical: `${APP_URL}/login`
