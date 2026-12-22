@@ -15,7 +15,7 @@ import { apiFetch } from "@/lib/csrf-client"
 import { CardSkeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
-import { hasProPlusAccess } from "@/lib/pricing"
+import { hasProPlusAccess, getPlan, annualSavingsPercent } from "@/lib/pricing"
 import { errMessage } from "@/lib/api-response"
 
 interface Payment {
@@ -87,17 +87,9 @@ export default function SubscriptionPage() {
   const handleTransfer = async (planId: string) => {
     setLoadingPayment(`transfer-${planId}`)
     try {
-      const amounts: Record<string, number> = {
-        PREMIUM: 7.99,
-        PRO: 9.99,
-        PRO_PLUS: 14.99,
-        PREMIUM_ANNUAL: 79.99,
-        PRO_ANNUAL: 99.99,
-        PRO_PLUS_ANNUAL: 199.99,
-        ESTHETICIAN: 49.99,
-        ESTHETICIAN_ANNUAL: 499.99
-      }
-      const amount = amounts[planId] || 0
+      // Fuente única de precios: getPlan() (antes había un mapa hardcodeado
+      // que quedó desfasado cuando cambió PRO_PLUS_ANNUAL).
+      const amount = getPlan(planId)?.priceUSD ?? 0
       const res = await apiFetch("/api/payments/create-transfer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
