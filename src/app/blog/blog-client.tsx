@@ -8,6 +8,8 @@ import { Newspaper, Clock, Eye, Search } from "lucide-react"
 import Image from "next/image"
 import { toast } from "sonner"
 import { ListSkeleton } from "@/components/ui/skeleton"
+import { t } from "@/lib/locale/translations"
+import { useLocale } from "@/lib/locale/locale-context"
 
 export interface BlogPost {
   id: string
@@ -27,6 +29,8 @@ interface Props {
 }
 
 export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
+  const { locale } = useLocale()
+  const T = (key: Parameters<typeof t>[0]) => t(key, locale)
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts)
   const [category, setCategory] = useState("")
   const [loading, setLoading] = useState(false)
@@ -68,7 +72,7 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
           }
         }
       } catch {
-        if (!controller.signal.aborted) toast.error("Error al cargar artículos")
+        if (!controller.signal.aborted) toast.error(T("blog.errorLoad"))
       } finally {
         setLoading(false)
       }
@@ -98,9 +102,10 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
             Blog
           </Badge>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2">
-            Últimos <span className="gradient-text">Artículos</span>
+            {T("blog.titleLead")}
+            <span className="gradient-text">{T("blog.titleAccent")}</span>
           </h1>
-          <p className="text-[#666666]">Tips, ciencia y tendencias en cuidado de la piel.</p>
+          <p className="text-[#666666]">{T("blog.subtitle")}</p>
         </div>
 
         {visibleCategories.length > 0 && (
@@ -114,7 +119,7 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
                 !category ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E2ECE0] hover:bg-[#D4E6D0]"
               }`}
             >
-              Todos
+              {T("common.all")}
             </button>
             {visibleCategories.map((cat) => (
               <button
@@ -137,8 +142,8 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
           <input
             type="text"
-            aria-label="Buscar artículos"
-            placeholder="Buscar artículos..."
+            aria-label={T("blog.searchAria")}
+            placeholder={T("blog.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value)
@@ -152,11 +157,11 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
           <ListSkeleton rows={6} />
         ) : posts.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-[#666666]">No hay artículos publicados aún.</p>
+            <p className="text-[#666666]">{T("blog.empty")}</p>
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-[#666666]">No se encontraron artículos para &quot;{searchQuery}&quot;.</p>
+            <p className="text-[#666666]">{T("blog.noResults").replace("{query}", searchQuery)}</p>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -206,7 +211,7 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
               disabled={page === 1}
               className="px-4 py-2 text-sm rounded-full border border-[#E8E8E8] text-[#666666] hover:bg-[#E2ECE0] disabled:opacity-40 transition-colors"
             >
-              Anterior
+              {T("common.previous")}
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <button
@@ -226,7 +231,7 @@ export default function BlogClient({ initialPosts, initialTotalPages }: Props) {
               disabled={page === totalPages}
               className="px-4 py-2 text-sm rounded-full border border-[#E8E8E8] text-[#666666] hover:bg-[#E2ECE0] disabled:opacity-40 transition-colors"
             >
-              Siguiente
+              {T("common.next")}
             </button>
           </div>
         )}

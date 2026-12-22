@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation"
 import { db } from "@/lib/db"
-import Link from "next/link"
 
 /**
  * La ficha de producto se renderiza EN RUNTIME (SSR), nunca en el build.
@@ -12,14 +11,9 @@ import Link from "next/link"
  * `src/app/__tests__/build-db-independence.test.ts`.
  */
 export const dynamic = "force-dynamic"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Package, ArrowLeft } from "lucide-react"
-import Image from "next/image"
-import { SaveProductButton } from "@/components/save-product-button"
 import type { Metadata } from "next"
 import { jsonLdString } from "@/lib/json-ld"
+import { ProductView, type ProductViewData } from "./product-view"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -79,71 +73,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     category: product.category
   }
 
-  const skinTypeLabels: Record<string, string> = {
-    all: "Todos los tipos",
-    oily: "Piel grasa",
-    dry: "Piel seca",
-    combination: "Piel mixta",
-    sensitive: "Piel sensible",
-    normal: "Piel normal"
+  const viewProduct: ProductViewData = {
+    id: product.id,
+    name: product.name,
+    shortDesc: product.shortDesc,
+    description: product.description,
+    image: product.image,
+    category: product.category,
+    skinTypes: product.skinTypes,
+    ingredients: product.ingredients
   }
 
   return (
     <div className="min-h-screen px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
-      <div className="max-w-4xl mx-auto">
-        <Button variant="ghost" size="sm" className="mb-6" asChild>
-          <Link href="/products">
-            <ArrowLeft className="w-4 h-4 mr-1.5" />
-            Volver a productos
-          </Link>
-        </Button>
-
-        <div className="grid sm:grid-cols-2 gap-8">
-          <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#F8F9FA] border border-[#E8E8E8]">
-            <Image
-              src={product.image || "/images/placeholder.svg"}
-              alt={product.name}
-              fill
-              className="object-cover"
-              unoptimized={(product.image || "/images/placeholder.svg").endsWith(".svg")}
-            />
-          </div>
-
-          <div>
-            <Badge variant="secondary" className="mb-3">
-              {product.category}
-            </Badge>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mb-3">{product.name}</h1>
-
-            {product.shortDesc && <p className="text-sm text-[#666666] mb-2">{product.shortDesc}</p>}
-
-            <p className="text-sm text-[#1A1A1A] mb-4">{product.description}</p>
-
-            {product.skinTypes && product.skinTypes !== "all" && (
-              <p className="text-sm mb-2">
-                <span className="font-medium text-[#1A1A1A]">Tipo de piel:</span>{" "}
-                <span className="text-[#666666]">{skinTypeLabels[product.skinTypes] || product.skinTypes}</span>
-              </p>
-            )}
-
-            {product.ingredients && (
-              <Card className="bg-[#F8F9FA] border-[#E8E8E8] mt-4">
-                <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-sm font-medium text-[#1A1A1A]">Ingredientes</CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 pt-0">
-                  <p className="text-xs text-[#666666] leading-relaxed">{product.ingredients}</p>
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="mt-4">
-              <SaveProductButton productId={product.id} className="w-full" />
-            </div>
-          </div>
-        </div>
-      </div>
+      <ProductView product={viewProduct} />
     </div>
   )
 }
