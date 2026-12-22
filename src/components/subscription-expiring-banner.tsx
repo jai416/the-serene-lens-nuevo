@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { AlertTriangle, X } from "lucide-react"
+import { getPlanLabel } from "@/lib/utils"
 
 /**
  * M3.5.23 · Banner de "tu plan está por vencer".
@@ -85,7 +86,12 @@ export function SubscriptionExpiringBanner({ locale }: { locale: string }) {
     month: "long"
   })
 
-  const title = locale === "en" ? `Your ${sub.plan} plan ends on ${end}` : `Tu plan ${sub.plan} termina el ${end}`
+  // Nombre legible del plan (antes salía el ID crudo, p. ej. "PREMIUM_ANNUAL")
+  const planName = getPlanLabel(sub.plan)
+  const title =
+    locale === "en"
+      ? `Your ${planName} plan ends on ${end}`
+      : `Tu plan ${planName} termina el ${end}`
 
   const message =
     locale === "en"

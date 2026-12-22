@@ -69,8 +69,7 @@ export type TranslationKey =
   | "plan.features.premium"
   | "plan.features.pro"
   | "plan.features.proPlus"
-  | "plan.features.esthetician"
-  | "common.loading"
+  | "plan.features.esthetician"  | "common.loading"
   | "common.error"
   | "common.success"
   | "common.back"
@@ -166,6 +165,30 @@ export type TranslationKey =
   | "subscription.cancelError"
   | "subscription.accessUntil"
   | "subscription.noRefund"
+  | "subscription.trialActive"
+  | "subscription.trialExpired"
+  | "subscription.expiresOn"
+  | "subscription.proPlusTitle"
+  | "subscription.proPlusFeature1"
+  | "subscription.proPlusFeature2"
+  | "subscription.proPlusFeature3"
+  | "subscription.proPlusFeature4"
+  | "subscription.premiumMonthly"
+  | "subscription.premiumAnnual"
+  | "subscription.perMonth"
+  | "subscription.perYear"
+  | "subscription.monthlyEquivalent"
+  | "subscription.save"
+  | "subscription.viewAllPlans"
+  | "subscription.buyMore"
+  | "subscription.additionalPacks"
+  | "subscription.viewPricing"
+  | "subscription.analysesRemaining"
+  | "subscription.errorNoUrl"
+  | "subscription.errorPayment"
+  | "subscription.transferCreated"
+  | "subscription.errorTransfer"
+  | "subscription.errorLoadingPayments"
   | "report.title"
   | "report.subtitle"
   | "report.monthlyComparison"
@@ -387,8 +410,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "plan.manage": "Manage",
     "plan.upgrade": "Upgrade Plan",
     "plan.features.essential": "3 free analyses per month",
-    "plan.features.premium": "3 analyses per month",
-    "plan.features.pro": "5 analyses per month + dynamic routine",
+    "plan.features.premium": "Unlimited analyses + full history",
+    "plan.features.pro": "Everything in Premium + priority processing",
     "plan.features.proPlus": "Unlimited analyses + PDF reports",
     "plan.features.esthetician": "Unlimited professional access",
     "common.loading": "Loading...",
@@ -489,6 +512,31 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "subscription.cancelError": "We could not cancel your subscription. Please try again.",
     "subscription.accessUntil": "Access until",
     "subscription.noRefund": "Cancelling does not automatically refund the paid period.",
+    "subscription.trialActive":
+      "You are enjoying your 7-day Premium trial. Your plan will revert to Essential on {date}.",
+    "subscription.trialExpired": "Your trial has already expired. Subscribe to keep enjoying all premium features.",
+    "subscription.expiresOn": "Expires on {date}",
+    "subscription.proPlusTitle": "Exclusive Pro+ features:",
+    "subscription.proPlusFeature1": "Automatic monthly comparison",
+    "subscription.proPlusFeature2": "Weekly dynamic routine",
+    "subscription.proPlusFeature3": "Downloadable PDF report",
+    "subscription.proPlusFeature4": "Priority support (1 hour)",
+    "subscription.premiumMonthly": "Premium Monthly",
+    "subscription.premiumAnnual": "Premium Annual",
+    "subscription.perMonth": "per month",
+    "subscription.perYear": "per year",
+    "subscription.monthlyEquivalent": "{price}/month billed annually",
+    "subscription.save": "SAVE {percent}%",
+    "subscription.viewAllPlans": "View all plans",
+    "subscription.buyMore": "Buy more analyses",
+    "subscription.additionalPacks": "Additional packs",
+    "subscription.viewPricing": "View plans and pricing",
+    "subscription.analysesRemaining": "analyses remaining",
+    "subscription.errorNoUrl": "No payment URL received",
+    "subscription.errorPayment": "Error processing payment",
+    "subscription.transferCreated": "Transfer details generated",
+    "subscription.errorTransfer": "Error creating transfer",
+    "subscription.errorLoadingPayments": "Error loading payments",
     "report.title": "Report & Routine",
     "report.subtitle": "Your Personalized Report",
     "report.monthlyComparison": "Monthly Comparison",
@@ -711,8 +759,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "plan.manage": "Gestionar",
     "plan.upgrade": "Mejorar Plan",
     "plan.features.essential": "3 análisis gratis por mes",
-    "plan.features.premium": "3 análisis por mes",
-    "plan.features.pro": "5 análisis por mes + rutina dinámica",
+    "plan.features.premium": "Análisis ilimitados + historial completo",
+    "plan.features.pro": "Todo Premium + procesamiento prioritario",
     "plan.features.proPlus": "Análisis ilimitados + informes PDF",
     "plan.features.esthetician": "Acceso profesional ilimitado",
     "common.loading": "Cargando...",
@@ -813,6 +861,31 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "subscription.cancelError": "No pudimos cancelar tu suscripción. Intenta de nuevo.",
     "subscription.accessUntil": "Acceso hasta",
     "subscription.noRefund": "La cancelación no genera reembolso automático del período pagado.",
+    "subscription.trialActive":
+      "Estás disfrutando de tu prueba Premium de 7 días. Tu plan volverá a Essential el {date}.",
+    "subscription.trialExpired": "Tu prueba ya expiró. Suscríbete para seguir disfrutando de todas las funciones premium.",
+    "subscription.expiresOn": "Vence el {date}",
+    "subscription.proPlusTitle": "Funciones Pro+ exclusivas:",
+    "subscription.proPlusFeature1": "Comparativa mensual automática",
+    "subscription.proPlusFeature2": "Rutina dinámica semanal",
+    "subscription.proPlusFeature3": "Informe PDF descargable",
+    "subscription.proPlusFeature4": "Soporte prioritario (1 hora)",
+    "subscription.premiumMonthly": "Premium Mensual",
+    "subscription.premiumAnnual": "Premium Anual",
+    "subscription.perMonth": "por mes",
+    "subscription.perYear": "por año",
+    "subscription.monthlyEquivalent": "{price}/mes al pagar anual",
+    "subscription.save": "AHORRA {percent}%",
+    "subscription.viewAllPlans": "Ver todos los planes",
+    "subscription.buyMore": "Comprar más análisis",
+    "subscription.additionalPacks": "Paquetes adicionales",
+    "subscription.viewPricing": "Ver planes y precios",
+    "subscription.analysesRemaining": "análisis restantes",
+    "subscription.errorNoUrl": "No se recibió URL de pago",
+    "subscription.errorPayment": "Error al procesar pago",
+    "subscription.transferCreated": "Datos de transferencia generados",
+    "subscription.errorTransfer": "Error al crear transferencia",
+    "subscription.errorLoadingPayments": "Error al cargar pagos",
     "report.title": "Informe y Rutina",
     "report.subtitle": "Tu Informe Personalizado",
     "report.monthlyComparison": "Comparativa Mensual",

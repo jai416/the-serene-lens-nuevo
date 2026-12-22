@@ -36,7 +36,7 @@ import { useState } from "react"
 import { useLocale } from "@/lib/locale/locale-context"
 import { t } from "@/lib/locale/translations"
 import type { TranslationKey } from "@/lib/locale/translations"
-import { isEstheticianPlan } from "@/lib/pricing"
+import { hasProPlusAccess, isEstheticianPlan } from "@/lib/pricing"
 
 interface NavItem {
   href: string
@@ -67,6 +67,12 @@ export function Sidebar() {
   const { data: session } = useSession()
   const { locale } = useLocale()
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Item 12: si el usuario ya tiene el mejor plan de su línea (Pro+ o
+  // Esteticista), no hay nada mejor que venderle → no mostramos el CTA
+  // "Mejorar ahora" (Pro+ Anual está cubierto por basePlan interno de
+  // hasProPlusAccess/isEstheticianPlan).
+  const plan = session?.user?.plan
+  const canUpgradeSidebar = plan ? !hasProPlusAccess(plan) && !isEstheticianPlan(plan) : false
 
   const authSections: NavSection[] = [
     {
@@ -207,7 +213,7 @@ export function Sidebar() {
           </div>
         )}
 
-        {session && (
+        {session && canUpgradeSidebar && (
           <div className="pt-2 px-1">
             <div className="p-5 rounded-2xl bg-[#FFF9E6] border border-[#FCEAA6]/50">
               <Crown className="w-5 h-5 text-[#8A6A1F] mb-2" />

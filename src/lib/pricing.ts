@@ -60,8 +60,8 @@ export interface PackDef {
 /**
  * Ítem 5 (publicidad engañosa): el ahorro de un plan anual se CALCULA frente a
  * su equivalente mensual. Antes el badge decía "AHORRA 16%" a todos los
- * anuales, pero en Pro+ Anual el año sale MÁS CARO que el mes ($199.99 vs
- * $14.99 x 12 = $179.88) ⇒ se mostraba un ahorro inexistente.
+ * anuales, pero Pro+ Anual llegó a costar MÁS que el mes ($199.99 vs
+ * $14.99 x 12 = $179.88) ⇒ se mostraba un ahorro inexistente; hoy es $149.99.
  * Devuelve 0 cuando no hay ahorro (el badge no se pinta).
  */
 export function annualSavingsPercent(annualPlan: PlanDef): number {
@@ -193,8 +193,10 @@ export const PLANS: PlanDef[] = [
   {
     id: "PRO_PLUS_ANNUAL",
     name: "Pro+ Anual",
-    priceUSD: 199.99,
-    priceCUP: toCUP(199.99),
+    // 149.99 < 12 × 14.99 = 179.88: el año ahora SÍ es más barato que el mes
+    // (antes 199.99 salía MÁS caro con rótulo "Ahorras" falso).
+    priceUSD: 149.99,
+    priceCUP: toCUP(149.99),
     period: "por año",
     analysesPerMonth: -1,
     features: [
@@ -203,11 +205,11 @@ export const PLANS: PlanDef[] = [
       "Rutina dinámica semanal",
       "Informe PDF descargable",
       "Soporte prioritario (1 hora)",
-      "Ahorras vs. mensual"
+      "Ahorras $29.89 vs. mensual"
     ],
     popular: false,
     annual: true,
-    monthlyPrice: 16.67
+    monthlyPrice: 12.5
   },
   {
     id: "ESTHETICIAN_ANNUAL",

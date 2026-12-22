@@ -83,7 +83,7 @@ export default function TransfermovilManualPage() {
           </p>
           <p className="flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" />
-            Te avisamos por email en cuanto tu plan quede activo.
+            Recibirás una notificación en la app (y en Telegram si vinculaste el bot) en cuanto tu plan quede activo.
           </p>
         </div>
       </div>

@@ -8,6 +8,10 @@ export const runtime = "nodejs"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+// Misma URL de registro que usan el resto de mensajes del bot
+// (telegram-analyze.ts): guarda el callback para continuar el análisis.
+const registerUrl = `${process.env.NEXT_PUBLIC_APP_URL || ""}/register?callbackUrl=/analysis&from=telegram`
+
 /**
  * Secuencia de bienvenida por Telegram (retención + conversión).
  *
@@ -71,7 +75,8 @@ Envíame una foto frontal de tu rostro (buena luz, sin filtros) y recibe:
 • Rutina de mañana y noche personalizada
 • Recomendaciones con ingredientes
 
-Escribe /analizar para empezar. Y si quieres guardar tu historial y ver cómo evoluciona tu piel, crea tu cuenta gratis en la web.`
+Escribe /analizar para empezar. Y si quieres guardar tu historial y ver cómo evoluciona tu piel, crea tu cuenta gratis aquí:
+${registerUrl}`
 
     let sent1 = 0
     let sent2 = 0

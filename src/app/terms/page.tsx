@@ -56,8 +56,9 @@ export default function TermsPage() {
           <section>
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">4. Tratamiento de imágenes con IA</h2>
             <p className="mb-2">
-              Al usar The Serene Lens, aceptas que tus fotos sean procesadas por inteligencia artificial (Gemini 2.0
-              Flash de Google) para generar observaciones cosméticas.
+              Al usar The Serene Lens, aceptas que tus fotos sean procesadas por inteligencia artificial (a través de la
+              API de Google Gemini) para generar observaciones cosméticas, y que los textos del resultado se generen
+              mediante el proveedor de IA de texto (Groq).
             </p>
             <ul className="list-disc pl-4 space-y-1">
               <li>
@@ -99,7 +100,7 @@ export default function TermsPage() {
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">6. Planes y pagos</h2>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Plan gratuito (FREE)</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li>Análisis limitados (1 por mes)</li>
+              <li>Análisis limitados (3 por mes)</li>
               <li>Funcionalidades básicas sin costo</li>
             </ul>
             <h3 className="font-medium text-[#1A1A1A] mt-3 mb-1">Planes de pago</h3>
@@ -220,7 +221,8 @@ export default function TermsPage() {
           <section>
             <h2 className="font-serif text-lg font-semibold text-[#1A1A1A] mb-2">14. Cambios a los términos</h2>
             <p>
-              Podemos modificar estos términos en cualquier momento. Notificaremos cambios significativos por email. El
+              Podemos modificar estos términos en cualquier momento. Notificaremos los cambios significativos con un
+              aviso en la app. El
               uso continuado del servicio constituye aceptación de los cambios.
             </p>
           </section>
