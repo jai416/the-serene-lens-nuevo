@@ -2,24 +2,14 @@
 
 import { useMemo } from "react"
 import { CloudRain, Sun } from "lucide-react"
+import { t } from "@/lib/locale/translations"
+import { useLocale } from "@/lib/locale/locale-context"
 
-// Tropical seasons for Cuba (Northern Hemisphere):
-// Seca/fresca: Noviembre - Abril (menos lluvia, temperaturas más suaves)
-// Lluviosa/caliente: Mayo - Octubre (alta humedad, calor intenso, UV extremo)
+// Tropical seasons (Northern Hemisphere): rainy May–Oct, dry Nov–Apr.
 const seasons = [
-  {
-    name: "lluviosa",
-    months: [5, 6, 7, 8, 9, 10],
-    icon: CloudRain,
-    message: "Temporada lluviosa — la humedad y el calor intenso aumentan el brillo facial y los poros dilatados. Prioriza texturas ligeras y protección solar estricta.",
-  },
-  {
-    name: "seca",
-    months: [11, 12, 1, 2, 3, 4],
-    icon: Sun,
-    message: "Temporada seca — el sol está más fuerte y el ambiente más seco. Mantén la hidratación ligera y no olvides el protector solar a diario.",
-  },
-]
+  { key: "home.season.wet", months: [5, 6, 7, 8, 9, 10], icon: CloudRain },
+  { key: "home.season.dry", months: [11, 12, 1, 2, 3, 4], icon: Sun }
+] as const
 
 function getSeason() {
   const now = new Date()
@@ -35,6 +25,7 @@ function getSeason() {
 }
 
 export function SeasonalHero() {
+  const { locale } = useLocale()
   const season = useMemo(() => getSeason(), [])
   const Icon = season.icon
 
@@ -44,7 +35,7 @@ export function SeasonalHero() {
       style={{ backgroundColor: "#FFF9E6" }}
     >
       <Icon className="w-4 h-4 inline mr-1.5" />
-      {season.message}
+      {t(season.key, locale)}
     </div>
   )
 }
