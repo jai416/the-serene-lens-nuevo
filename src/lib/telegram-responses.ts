@@ -6,6 +6,10 @@
 import { sanitizeHtml } from "@/lib/sanitize"
 // Los precios SIEMPRE desde pricing.ts (única fuente); nunca hardcodeados.
 import { getPlan, getPack } from "@/lib/pricing"
+import { t } from "@/lib/locale/translations"
+import type { TranslationKey } from "@/lib/locale/translations"
+import { formatGuideTemplate, guideCauseKey } from "@/lib/guide-copy"
+import type { GuideFailureCause } from "@/lib/guide-copy"
 
 // ─── Time-of-day greetings ─────────────────────────────────────
 
@@ -342,4 +346,38 @@ export function smartLink(url: string | undefined, text: string): string {
 export function adminPanelLink(email: string): string {
   const base = process.env.NEXT_PUBLIC_APP_URL || ""
   return `<a href="${base}/admin/users?search=${encodeURIComponent(email)}">Ver en Admin Panel</a>`
+}
+
+// ─── Guía de usuario: "tu siguiente paso" ──────────────────────
+// El bot es un canal en español: se reutiliza el MISMO diccionario de la web
+// (`locale/translations.ts`, clave "es") para que el copy no se duplique.
+
+export function guideNextStepMessage(
+  step: {
+    titleKey: string
+    descriptionKey: string
+    actionLabelKey: string
+    href: string
+    params?: Record<string, string | number>
+    meta?: { cause?: GuideFailureCause }
+  },
+  appUrl?: string
+): string {
+  const base = (appUrl ?? process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "")
+
+  const params: Record<string, string | number> = { ...(step.params || {}) }
+  if (step.meta?.cause) {
+    params.cause = t(guideCauseKey(step.meta.cause), "es")
+  }
+
+  const title = formatGuideTemplate(t(step.titleKey as TranslationKey, "es"), params)
+  const description = formatGuideTemplate(t(step.descriptionKey as TranslationKey, "es"), params)
+  const action = formatGuideTemplate(t(step.actionLabelKey as TranslationKey, "es"), params)
+  const link = `${base}${step.href}`
+
+  return (
+    `<b>${title}</b>\n\n` +
+    `${description}\n\n` +
+    `<a href="${link}">${action}</a>`
+  )
 }

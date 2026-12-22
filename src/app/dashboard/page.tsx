@@ -29,6 +29,7 @@ import { t } from "@/lib/locale/translations"
 import { WhatsNewBanner } from "@/components/whats-new-banner"
 import { SubscriptionExpiringBanner } from "@/components/subscription-expiring-banner"
 import { EvolutionChart } from "@/components/evolution-chart"
+import { NextStepsCard } from "@/components/guide/next-steps-card"
 
 interface Analysis {
   id: string
@@ -158,6 +159,10 @@ export default function DashboardPage() {
 
         {/* Aviso de suscripción por vencer (M3.5.23) */}
         <SubscriptionExpiringBanner locale={locale} />
+
+        {/* "Tu siguiente paso": pasos accionables según el estado real del
+            usuario. No se pinta si el usuario no tiene nada pendiente. */}
+        <NextStepsCard locale={locale} />
 
         {/* Premium Upgrade Banner for Free Users */}
         {isFree && (
