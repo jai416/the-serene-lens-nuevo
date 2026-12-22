@@ -112,6 +112,8 @@ Packs: `BASIC` $1.99/3 · `POPULAR` $4.99/5 · `PACK_10` $4.99/10 (el "más popu
 - **README.md**: documentación oficial: stack, planes, variables, comandos, crons, estructura
 - **DOC-payments.md**: pasarelas (Transfermóvil, QvaPay, PayPal, TropiPay), precios, idempotencia, troubleshooting
 - **CRON-SETUP.md**: configuración de los crons (cron-job.org y GitHub Actions)
+- **ESTADO.md** (raíz): verdad única de producción — manda sobre cualquier otro doc si discrepan
+- **docs/RUNBOOKS.md**: runbooks nivel 0/1/2 y matriz de escalación (PR #30)
 - **docs/README.md**: índice de `docs/`
 - **docs/ADMIN-PANEL.md** y **docs/VALIDATOR-ROLE.md**: sustituyen a `DOC-admin.md` y `DOC-validator.md`,
   que están en `.gitignore` (documentación de rol **local**, no versionada) → las referencias
@@ -451,13 +453,13 @@ La columna `SkinAnalysis.observations` guardaba un array plano de strings mientr
 - **TropiPay (EUR, tarjeta)**: integración (Dic 2026) — creación del enlace de pago con el SDK `sertropipay` (**sin tipos** ⇒ `src/types/sertropipay.d.ts`; el SDK lee `TROPIPAY_*` al importarse ⇒ se carga con `import()` dinámico) + webhook con **dos formas de firma** (preferida la **cabecera** `x-tropipay-signature` = HMAC-SHA256 del cuerpo con `TROPIPAY_WEBHOOK_SECRET`; **fallback** `signatureV3`/`signature` del payload = `sha256(bankOrderCode + apiKey + sha1(apiSecret) + originalCurrencyAmount)`), ambas con `timingSafeEqual` y **fail-closed** 503/400/401, cuerpo ≤64 KB + **vocabulario real de eventos** (`transaction_completed` activa, `transaction_failed` no, `approved` NO) + **reclamo atómico** (`claimPaymentCompletion`) ⇒ dos entregas simultáneas activan **una sola vez**; importes en **EUR a céntimos** derivados de la tasa (`precio EUR = round2(precio USD × TROPIPAY_EUR_RATE)`, def. 0,92 ⇒ "7,35 €") comparados **exactamente** contra el pago local; dedup por `reference` (= id del `Payment`). `verify-tropipay` existe pero es **sólo lectura**; para el caso de webhook perdido está la **reconciliación manual** `POST /api/admin/payments/reconcile-tropipay` (sólo ADMIN, exige `confirmed:true`, idempotente, con `AuditLog`). **APAGADA**: faltan las credenciales (no están en disco) ⇒ sin variables `TROPIPAY_*` en Render y `NEXT_PUBLIC_TROPIPAY_ENABLED=false`. Health: `checks.tropipay` (ok/disabled + entorno desarrollo/producción + checkout activo) **sin exponer valores**.
 - **Health**: `/api/health` informa el estado de configuración de PayPal y QvaPay (sandbox/live y variables ausentes) **sin exponer ningún valor de credencial**.
 
-## Estado real de los canales de pago (verificado 2026-12-20)
+## Estado real de los canales de pago (verificado 2026-12-22, base `8d839ff`)
 | Canal | Moneda | Estado en `main` | Nota |
 |-------|--------|------------------|------|
-| Transfermóvil | CUP | **Operativo** | único canal que cobra hoy: `/pricing/transfermovil` (registro manual del ID) → `/admin/transfers` (Validar → Activar / Rechazar) |
-| QvaPay | USD | Integración completa, **checkout apagado** | Credenciales en Render; falta el KYC de la cuenta comercial + registrar el webhook + `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` + redeploy (checklist en `.opencode/reports/qvapay-golive.md`) |
+| Transfermóvil | CUP | **Operativo** | único canal con dinero real verificado: `/pricing/transfermovil` (registro manual del ID) → `/admin/transfers` (Validar → Activar / Rechazar) |
+| QvaPay | USD | **Checkout ACTIVO en producción** (según `ESTADO.md` 2026-12-21) | ⚠️ **Sin smoke test con dinero real** — pasar de "activo" a "verificado" exige una compra pequeña autorizada por el dueño |
 | PayPal | USD | Apagado y en **sandbox** | `PAYPAL_API_URL=https://api-m.sandbox.paypal.com` en `render.yaml`. PayPal no admite cuentas de residentes en Cuba |
-| TropiPay | EUR | **No está en `main`** | Solo en la rama `origin/feat/tropipay-tarjeta` (tarjeta, webhook firmado, precio EUR por tasa). Requiere merge antes de documentarlo como disponible |
+| TropiPay | EUR | **Mergeado en `main`** (PR #24) | Aún **sin credenciales, sin desplegar y apagado** (`NEXT_PUBLIC_TROPIPAY_ENABLED` es flag de build; webhook firmado + `reconcile-tropipay`; ver `DOC-payments.md` §TropiPay) |
 
 - **Basta una de las dos flags de PayPal** (`PAYPAL_CHECKOUT_ENABLED` o `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`)
   para habilitar la API y el botón: `isPaypalCheckoutEnabled()` las evalúa con `||`.
@@ -497,21 +499,46 @@ A día de hoy, buena parte de lo que proponía ya existe en el código:
 | Motor de producción visual | **Hecho** | `src/lib/visual/` |
 | Guardián de IA / gestión de claves desde el panel | **No hecho** | — |
 
-## Pruebas (medición real 2026-12-20 en `origin/main` = `1da0237`)
-- `npm test` (Vitest, unitarios, sin PostgreSQL): **1462 pasan, 1 falla, 18 saltados** (1481 en 106 ficheros).
-- El único fallo es `src/lib/__tests__/guide-content.test.ts` por **timeout (5000 ms)**: en aislamiento
-  pasa (7 tests, ~1,8 s) → es throttling de la máquina con la suite completa (la coleta tardó
-  826 s), no un fallo de lógica.
+## Pruebas (medición 2026-12-20 en `origin/main` = `1da0237`; ver `ESTADO.md` para la medición más reciente)
+- Medición en `1da0237`: `npm test` (unitarios): **1462 pasan, 1 falla, 18 saltados** (1481 en 106 ficheros).
+  El único fallo es `src/lib/__tests__/guide-content.test.ts` por **timeout (5000 ms)**: en aislamiento
+  pasa (7 tests, ~1,8 s) → es throttling de la máquina con la suite completa (la coleta tardó 826 s),
+  no un fallo de lógica.
+- Medición en `feat/tropipay-tarjeta` (= PR #24, luego mergeado): **1593 tests ✓ / 1 skipped**
+  (116 ficheros, 2026-12-21 — ver `ESTADO.md`).
 - Integración real: `npx vitest run --config vitest.integration.config.ts --fileParallelism=false`
   con `DATABASE_URL` a una base **aislada** (el harness aborta si no coincide; **nunca** 5432).
 - `npm run type-check` (tsc) y `npm run lint` (ESLint) siguen siendo los gates obligatorios.
 
-## Próximas tareas pendientes (estado 2026-12-20)
-- **KYC de la cuenta QvaPay** → sin él no se cobra por esa vía; el canal real hoy es Transfermóvil
-- Mergear (o descartar) la rama `feat/tropipay-tarjeta` — hasta entonces TropiPay **no** existe en `main`
+## Próximas tareas pendientes (estado 2026-12-22)
+- **Smoke test QvaPay con dinero real** (compra pequeña) — requiere autorización explícita del dueño
+- **Credenciales TropiPay** (`TROPIPAY_CLIENT_ID/SECRET/WEBHOOK_SECRET` en Render) + `TROPIPAY_SERVER` de
+  producción + `NEXT_PUBLIC_TROPIPAY_ENABLED=true` + redeploy — hasta entonces TropiPay queda **apagado**
+  (el código YA está en `main`, PR #24)
 - PayPal **live** en Render (hoy `sandbox`) — decidir si se abandona el canal
-- Verificar análisis real end-to-end en producción tras el próximo deploy
+- Verificar análisis real end-to-end en producción tras el próximo deploy (la producción corre `1da0237`,
+  sin TropiPay ni los fixes SEO/legales posteriores)
 - Revisar los PDFs de guías regenerados antes de venderlos (`.opencode/reports/textos-guias-revision-editorial.md`)
 - Configurar `TELEGRAM_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` en Render si se desean alertas climáticas, UV y onboarding
-- El email sigue siendo un stub: si se reactiva, el reset de contraseña debe devolver el enlace **por email**
-  (hoy se muestra en pantalla) — ver la nota de seguridad en la sección de auditoría de APIs
+- El email sigue siendo un stub: si se reactiva, poner `EMAIL_VERIFICATION_SHOW_CODE=false` y el reset de
+  contraseña debe devolver el enlace **por email** (hoy se muestra en pantalla)
+
+## Actualización de documentación (2026-12-22, rama `docs/actualizar-documentacion`)
+- **Rebase sobre `origin/main` = `8d839ff`** (incluye TropiPay #24, SEO #25/#27, legales #29 y
+  `docs/RUNBOOKS.md` #30). Conflictos resueltos en `README.md` y `DOC-payments.md` manteniendo la
+  versión más completa y corrigiendo las afirmaciones desfasadas (TropiPay "no mergeado", flags
+  de PayPal "AMBAS", QvaPay apagado).
+- **Jerarquía de verdad de la producción**: `ESTADO.md` (raíz, actualizado a mano) **manda** sobre este
+  fichero y sobre el resto de la documentación; `docs/RUNBOOKS.md` describe la escalación 0/1/2. No
+  duplicar su contenido: enlazarlo.
+- **Novedades de main documentadas**: webhook de TropiPay con dos formas de firma y reconciliación admin
+  (`POST /api/admin/payments/reconcile-tropipay`), Turnstile en registro (`src/lib/turnstile.ts`,
+  opcional y fail-closed), verificación de email por código de 6 dígitos en Redis
+  (`src/lib/email-verification.ts`), cap de gasto IA (`src/lib/ai-usage.ts`), legales sin promesas de
+  email ni de renovación automática (PR #29), canonical/SEO (#25/#27).
+- **docs/ADMIN-PANEL.md**: 29 → **31 rutas** (añadida `payments/reconcile-tropipay`); 15 páginas
+  verificadas contra `src/app/admin/`.
+- **docs/VALIDATOR-ROLE.md**: los 9 comandos del rol verificados contra el router del webhook
+  (`/validator`, `/validatorhelp`, `/validar`, `/pendientes`, `/buscar`, `/historial`, `/consultar`, …).
+  **No existe comando `/rechazar` en el bot** (el rechazo es web, `/admin/transfers` → `cancel-transfer`).
+- **CRON-SETUP.md**: los 16 endpoints verificados contra `src/app/api/cron/` (coincidencia exacta).
