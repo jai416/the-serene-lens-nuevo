@@ -1,6 +1,6 @@
 # Configuración de Cron Jobs
 
-> Estado verificado contra el código el **2026-12-20** (base `origin/main` = `1da0237`).
+> Estado verificado contra el código el **2026-12-22** (base `origin/main` = `8d839ff`, que ya incluye TropiPay #24).
 > Fuente de verdad de los endpoints: `src/app/api/cron/*/route.ts`.
 > Autenticación: `src/lib/cron-auth.ts` (`verifyCronSecret`).
 
@@ -276,7 +276,7 @@ en logs.
 
 ---
 
-## Cambios en esta actualización (2026-12-20)
+## Cambios en esta actualización (2026-12-22)
 
 - Se documentan los **16** endpoints de cron reales (antes 11); faltaban `trends-collect`,
   `subscription-expiring`, `daily-report` y `onboarding` en la tabla resumen.
