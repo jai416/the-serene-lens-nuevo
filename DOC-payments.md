@@ -1,15 +1,15 @@
 # Pagos en The Serene Lens
 
-> Estado verificado contra el código el **2026-12-20** (base `origin/main` = `1da0237`).
+> Estado verificado contra el código el **2026-12-22** (base `origin/main` = `8d839ff`, que ya incluye TropiPay #24).
 > Fuente de verdad de precios: `src/lib/pricing.ts`. Clientes: `src/lib/paypal.ts`, `src/lib/qvapay.ts`,
-> `src/lib/tropipay.ts` (rama aparte), `src/lib/transfer-payment.ts`.
+> `src/lib/tropipay.ts`, `src/lib/transfer-payment.ts`.
 
 ## Pasarelas — resumen
 
 | Pasarela | Moneda | Estado en `main` | Flags / variables | Cobrar hoy |
 |----------|--------|------------------|------------------|------------|
 | **Transfermóvil** | CUP | **Operativo** (validación manual) | `TRANSFER_ACCOUNT`, `TRANSFER_HOLDER` | ✅ `/pricing/transfermovil` → `/admin/transfers` |
-| **QvaPay** | USD | Integración completa, **checkout apagado** | `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` | ❌ (falta KYC + webhook + redeploy) |
+| **QvaPay** | USD | **Checkout ACTIVO en producción** (health 2026-12-17; ver `ESTADO.md`) | `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` | ✅ con dinero real **solo tras el smoke test pendiente** |
 | **PayPal** | USD | Código endurecido, **checkout apagado**, en **sandbox** | `PAYPAL_CHECKOUT_ENABLED` / `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED` | ❌ (PayPal no admite cuentas de residentes en Cuba) |
 | **TropiPay** | EUR | **Integrado en `main`** (PR #24); **no desplegado en producción**, sin credenciales | `NEXT_PUBLIC_TROPIPAY_ENABLED` (flag de build) + `TROPIPAY_*` |
 
@@ -89,12 +89,14 @@ El pack "más popular" de la web es `PACK_10` (`popular: true`).
 - **Variables**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_API_URL`, `PAYPAL_WEBHOOK_ID`
   (obligatoria para verificar la firma), `PAYPAL_CHECKOUT_ENABLED`, `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`
 
-### QvaPay (USD) — canal internacional, checkout APAGADO (falta el KYC)
+### QvaPay (USD) — canal internacional, checkout ACTIVO (sin smoke test con dinero real)
 
-- **Estado verificado (2026-12-16, `.opencode/reports/qvapay-golive.md`)**: credenciales `QVAPAY_APP_ID` /
-  `QVAPAY_APP_SECRET` **presentes y válidas** en Render; el sondeo de negocio responde `403 KYC_REQUIRED`
-  ⇒ el bloqueo es de **cuenta**, no de código. `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED` **no está definida**
-  ⇒ el botón está oculto.
+- **Estado verificado (2026-12-17, health de producción; `ESTADO.md` 2026-12-21)**: credenciales
+  `QVAPAY_APP_ID` / `QVAPAY_APP_SECRET` **presentes y válidas** en Render y
+  `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` aplicada ⇒ el health reporta
+  `ok · Configurado · checkout: activo`. (El sondeo de negocio del 2026-12-16 respondía
+  `403 KYC_REQUIRED` ⇒ el bloqueo era de **cuenta**, no de código; ya resuelto a efectos del checkout.)
+  ⇒ **el botón de QvaPay está visible en `/pricing`**.
 - **Flujo**: `POST /api/payments/create-qvapay` (plan o pack) → factura QvaPay (`POST /v2/create_invoice`)
   → el cliente paga en `qvapay.com/pay/{uuid}` → **webhook firmado** `POST /api/payments/webhook-qvapay`
   → verificación **directa** a QvaPay (`POST /v2/transactions/:uuid` → `status: paid`) → importe ±0.005 →
@@ -126,16 +128,18 @@ El pack "más popular" de la web es `PACK_10` (`popular: true`).
   `qvapay_transaction_detail`, `qvapay_merchant_info`, `qvapay_merchant_balance`.
 - **Health**: `checks.qvapay` informa `ok`/`disabled` + estado del checkout SIN valores;
   `disabled` es el estado esperado mientras no se configure y **no** degrada el health.
-- **Pendiente para activar**: KYC de la cuenta comercial QvaPay → credenciales en Render → Webhook URL
-  `{APP_URL}/api/payments/webhook-qvapay` y URL de Éxito `{APP_URL}/pricing/success` en el panel →
-  `NEXT_PUBLIC_QVAPAY_CHECKOUT_ENABLED=true` + **redeploy con caché limpia** → smoke test real con
-  autorización. Script de verificación: `npx tsx scripts/verificar-qvapay-golive.ts`.
+- **Estado (2026-12-22)**: credenciales en Render y **checkout ACTIVO en producción** (verificado por el
+  health, ver `ESTADO.md`). ⚠️ **Sin smoke test con dinero real**: pendiente una compra pequeña con
+  autorización del dueño. El webhook sigue necesitando la URL
+  `{APP_URL}/api/payments/webhook-qvapay` y la URL de Éxito `{APP_URL}/pricing/success` en el panel de
+  QvaPay. Script de verificación: `npx tsx scripts/verificar-qvapay-golive.ts`.
 
-### TropiPay (EUR, tarjeta) — **NO ESTÁ EN `main`**
+### TropiPay (EUR, tarjeta) — **en `main` desde PR #24, apagado sin credenciales**
 
-> ⚠️ Todo lo de esta sección describe la rama **`origin/feat/tropipay-tarjeta`** (commits `2731d14` + `b34aa3e`),
-> que **no está mergeada en `origin/main`**. Nada de esto existe en el código de `main` hasta que se haga el merge.
-> Documentado aquí para que el merge no se haga a ciegas.
+> Integración **mergeada en `origin/main`** (PR #24, 2026-12-21). Estado real: **NO desplegada en
+> producción** (el deploy activo es anterior al merge) y **apagada**: faltan las credenciales
+> `TROPIPAY_*` en Render + `NEXT_PUBLIC_TROPIPAY_ENABLED=true` (flag de BUILD ⇒ redeploy). El
+> checkout activa el cobro solo con credenciales válidas; mientras tanto no cobra nada.
 
 - **Flujo**: `POST /api/payments/tropipay/create` (CSRF + sesión + rate-limit) → se crea una *payment card*
   (paylink) en TropiPay → el cliente paga con tarjeta → `POST /api/payments/webhook-tropipay` →
@@ -370,14 +374,15 @@ Solución: `npx prisma db push` (revisar antes el diff con `prisma migrate diff`
 
 ---
 
-## Cambios en esta actualización (2026-12-20)
+## Cambios en esta actualización (2026-12-22)
 
 - **Flags de PayPal**: se corrige "hay que poner las dos flags" → **basta una** (`isPaypalCheckoutEnabled()`
   evalúa `PAYPAL_CHECKOUT_ENABLED` **o** `NEXT_PUBLIC_PAYPAL_CHECKOUT_ENABLED`).
-- **QvaPay**: el estado real es "credenciales ya configuradas y válidas en Render, pero **falta el KYC** y el
-  checkout está apagado". La documentación anterior lo describía como si faltara todo.
-- **TropiPay (EUR, tarjeta)**: sección nueva. Marcada explícitamente como **rama `feat/tropipay-tarjeta`,
-  no mergeada en `main`** (a fecha de este documento no existe en `main`).
+- **QvaPay**: el estado real es "credenciales configuradas y válidas en Render y **checkout ACTIVO en
+  producción** (health 2026-12-17, `ESTADO.md`), pero **sin smoke test con dinero real**". La
+  documentación anterior lo describía como todo pendiente.
+- **TropiPay (EUR, tarjeta)**: sección nueva — **mergeada en `main`** (PR #24, 2026-12-21); sigue sin
+  credenciales, sin desplegar en producción y con el flag de build apagado.
 - **Precios**: se añade la columna de **ID** de cada plan/pack (los IDs reales llevan doble N en los
   anuales: `PREMIUM_ANNUAL`, `PRO_ANNUAL`, `PRO_PLUS_ANNUAL`, `ESTHETICIAN_ANNUAL`).
 - **Transfermóvil**: se documenta el estado `cancelled` y el botón **Rechazar** (`cancel-transfer`).
