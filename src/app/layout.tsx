@@ -48,9 +48,6 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   description:
     "Descubre las características visibles de tu piel con observaciones cosméticas personalizadas y recomendaciones educativas.",
-  alternates: {
-    canonical: APP_URL
-  },
   openGraph: {
     title: "The Serene Lens | Observación Cosmética de tu Piel",
     description: "Descubre tu piel y construye una rutina personalizada.",
