@@ -342,6 +342,44 @@ export type TranslationKey =
   | "dashboard.errorLoading"
   | "community.showMore"
   | "community.showLess"
+  | "guide.title"
+  | "guide.subtitle"
+  | "guide.empty"
+  | "guide.urgency.high"
+  | "guide.urgency.medium"
+  | "guide.urgency.low"
+  | "guide.step.firstAnalysis.title"
+  | "guide.step.firstAnalysis.description"
+  | "guide.step.firstAnalysis.action"
+  | "guide.step.retryAnalysis.title"
+  | "guide.step.retryAnalysis.description"
+  | "guide.step.retryAnalysis.action"
+  | "guide.step.retryAnalysis.cause.timeout"
+  | "guide.step.retryAnalysis.cause.rateLimit"
+  | "guide.step.retryAnalysis.cause.badPhoto"
+  | "guide.step.retryAnalysis.cause.provider"
+  | "guide.step.retryAnalysis.cause.unknown"
+  | "guide.step.useTrial.title"
+  | "guide.step.useTrial.description"
+  | "guide.step.useTrial.action"
+  | "guide.step.useUnlimited.title"
+  | "guide.step.useUnlimited.description"
+  | "guide.step.useUnlimited.action"
+  | "guide.step.buyPack.title"
+  | "guide.step.buyPack.description"
+  | "guide.step.buyPack.action"
+  | "guide.step.tryPremium.title"
+  | "guide.step.tryPremium.description"
+  | "guide.step.tryPremium.action"
+  | "guide.step.repeatAnalysis.title"
+  | "guide.step.repeatAnalysis.description"
+  | "guide.step.repeatAnalysis.action"
+  | "guide.step.trackEvolution.title"
+  | "guide.step.trackEvolution.description"
+  | "guide.step.trackEvolution.action"
+  | "guide.step.shareAnalysis.title"
+  | "guide.step.shareAnalysis.description"
+  | "guide.step.shareAnalysis.action"
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   en: {
@@ -691,7 +729,53 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "dashboard.analysisLabel": "Analysis {type}",
     "dashboard.errorLoading": "Error loading analyses",
     "community.showMore": "Show more",
-    "community.showLess": "Show less"
+    "community.showLess": "Show less",
+    "guide.title": "Your next step",
+    "guide.subtitle": "The smallest thing that moves you forward",
+    "guide.empty": "Nothing pending. Your skin is up to date.",
+    "guide.urgency.high": "Now",
+    "guide.urgency.medium": "Recommended",
+    "guide.urgency.low": "Optional",
+    "guide.step.firstAnalysis.title": "Make your first analysis",
+    "guide.step.firstAnalysis.description":
+      "You have been registered for {days} days. Upload a frontal photo of your face with natural light and no filters: in 30 seconds you will know your skin type and your routine.",
+    "guide.step.firstAnalysis.action": "Start the analysis",
+    "guide.step.retryAnalysis.title": "Your last analysis failed — try again",
+    "guide.step.retryAnalysis.description": "It did not finish because {cause}. A new attempt usually goes through.",
+    "guide.step.retryAnalysis.action": "Try again",
+    "guide.step.retryAnalysis.cause.timeout": "the analysis took too long and timed out",
+    "guide.step.retryAnalysis.cause.rateLimit": "the service was saturated at that moment",
+    "guide.step.retryAnalysis.cause.badPhoto": "the photo did not have enough light or was blurry",
+    "guide.step.retryAnalysis.cause.provider": "the AI service did not respond properly",
+    "guide.step.retryAnalysis.cause.unknown": "we could not finish the analysis",
+    "guide.step.useTrial.title": "Use your Premium trial ({days} days left)",
+    "guide.step.useTrial.description":
+      "Your Premium trial is already running. Do an analysis and compare your skin while it is free.",
+    "guide.step.useTrial.action": "Analyse my skin",
+    "guide.step.useUnlimited.title": "Use your unlimited analyses",
+    "guide.step.useUnlimited.description":
+      "Your plan includes unlimited analyses and you have done {n} so far. A second one is what starts the comparison.",
+    "guide.step.useUnlimited.action": "New analysis",
+    "guide.step.buyPack.title": "You are out of analyses",
+    "guide.step.buyPack.description":
+      "Your monthly analyses are used up. A pack adds more without changing your plan.",
+    "guide.step.buyPack.action": "See packs",
+    "guide.step.tryPremium.title": "Unlock your full history",
+    "guide.step.tryPremium.description":
+      "Your plan includes {limit} analyses per month. Premium adds unlimited analyses, full history and evolution comparison.",
+    "guide.step.tryPremium.action": "See plans",
+    "guide.step.repeatAnalysis.title": "Your skin changes — repeat the analysis",
+    "guide.step.repeatAnalysis.description":
+      "Your last analysis was {days} days ago. A new one shows you what has changed.",
+    "guide.step.repeatAnalysis.action": "Analyse again",
+    "guide.step.trackEvolution.title": "Compare your evolution",
+    "guide.step.trackEvolution.description":
+      "You already have {n} analyses. See how your texture, pores and shine have changed.",
+    "guide.step.trackEvolution.action": "See evolution",
+    "guide.step.shareAnalysis.title": "Share your result",
+    "guide.step.shareAnalysis.description":
+      "Export your analysis or share it with the person who recommended the app.",
+    "guide.step.shareAnalysis.action": "Open my analysis"
   },
   es: {
     "app.name": "The Serene Lens",
@@ -1040,7 +1124,53 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     "dashboard.analysisLabel": "Análisis {type}",
     "dashboard.errorLoading": "Error al cargar análisis",
     "community.showMore": "Ver más",
-    "community.showLess": "Ver menos"
+    "community.showLess": "Ver menos",
+    "guide.title": "Tu siguiente paso",
+    "guide.subtitle": "Lo más pequeño que te hace avanzar",
+    "guide.empty": "Nada pendiente. Tu piel está al día.",
+    "guide.urgency.high": "Ahora",
+    "guide.urgency.medium": "Recomendado",
+    "guide.urgency.low": "Opcional",
+    "guide.step.firstAnalysis.title": "Haz tu primer análisis",
+    "guide.step.firstAnalysis.description":
+      "Llevas {days} días registrado. Sube una foto frontal de tu rostro con luz natural y sin filtros: en 30 segundos sabrás tu tipo de piel y tu rutina.",
+    "guide.step.firstAnalysis.action": "Empezar el análisis",
+    "guide.step.retryAnalysis.title": "Tu último análisis falló: reinténtalo",
+    "guide.step.retryAnalysis.description": "No se completó porque {cause}. Un nuevo intento suele salir bien.",
+    "guide.step.retryAnalysis.action": "Reintentar",
+    "guide.step.retryAnalysis.cause.timeout": "el análisis tardó demasiado y se cortó",
+    "guide.step.retryAnalysis.cause.rateLimit": "el servicio estaba saturado en ese momento",
+    "guide.step.retryAnalysis.cause.badPhoto": "la foto no tenía suficiente luz o estaba borrosa",
+    "guide.step.retryAnalysis.cause.provider": "el servicio de IA no respondió bien",
+    "guide.step.retryAnalysis.cause.unknown": "no pudimos terminar el análisis",
+    "guide.step.useTrial.title": "Aprovecha tu prueba Premium ({days} días)",
+    "guide.step.useTrial.description":
+      "Tu prueba Premium ya está corriendo. Haz un análisis y compara tu piel mientras es gratis.",
+    "guide.step.useTrial.action": "Analizar mi piel",
+    "guide.step.useUnlimited.title": "Aprovecha tus análisis ilimitados",
+    "guide.step.useUnlimited.description":
+      "Tu plan incluye análisis ilimitados y llevas {n}. El segundo es lo que empieza la comparación.",
+    "guide.step.useUnlimited.action": "Nuevo análisis",
+    "guide.step.buyPack.title": "Te has quedado sin análisis",
+    "guide.step.buyPack.description":
+      "Ya usaste los análisis de tu plan. Un pack te da más sin cambiar de plan.",
+    "guide.step.buyPack.action": "Ver packs",
+    "guide.step.tryPremium.title": "Desbloquea tu historial completo",
+    "guide.step.tryPremium.description":
+      "Tu plan incluye {limit} análisis al mes. Premium añade análisis ilimitados, historial completo y comparación de evolución.",
+    "guide.step.tryPremium.action": "Ver planes",
+    "guide.step.repeatAnalysis.title": "Tu piel cambia: repite el análisis",
+    "guide.step.repeatAnalysis.description":
+      "Tu último análisis fue hace {days} días. Uno nuevo te muestra qué ha cambiado.",
+    "guide.step.repeatAnalysis.action": "Analizar de nuevo",
+    "guide.step.trackEvolution.title": "Compara tu evolución",
+    "guide.step.trackEvolution.description":
+      "Ya tienes {n} análisis. Mira cómo cambian tu textura, tus poros y tu brillo.",
+    "guide.step.trackEvolution.action": "Ver evolución",
+    "guide.step.shareAnalysis.title": "Comparte tu resultado",
+    "guide.step.shareAnalysis.description":
+      "Exporta tu análisis o compártelo con quien te recomendó la app.",
+    "guide.step.shareAnalysis.action": "Ver mi análisis"
   }
 }
 

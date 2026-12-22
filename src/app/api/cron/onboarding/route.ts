@@ -3,6 +3,8 @@ import { db } from "@/lib/db"
 import { logger } from "@/lib/logger"
 import { verifyCronSecret } from "@/lib/cron-auth"
 import { sendTelegramMessage } from "@/lib/telegram"
+import { guideNextStepMessage } from "@/lib/telegram-responses"
+import { getStuckUserGuides, GUIDE_STUCK_DAYS } from "@/lib/user-guide"
 
 export const runtime = "nodejs"
 
@@ -19,8 +21,13 @@ const registerUrl = `${process.env.NEXT_PUBLIC_APP_URL || ""}/register?callbackU
  *   - Día 1+: tip de skincare + recordatorio de /analizar   (tip1)
  *   - Día 3+: CTA final con el enlace de registro            (tip2)
  *
+ * Y para cada usuario REGISTRADO y vinculado a Telegram que lleva N días sin
+ * analizar (o nunca ha analizado): su "siguiente paso" concreto          (next_step)
+ *
  * Deduplicación: cada envío queda registrado en TelegramLog
- * (command onboarding_tip1 / onboarding_tip2) y no se repite.
+ * (command onboarding_tip1 / onboarding_tip2 / onboarding_next_step) y no se
+ * repite. El log de Telegram es el registro existente: no hace falta ninguna
+ * migración.
  */
 export async function GET(req: Request) {
   try {
@@ -30,7 +37,7 @@ export async function GET(req: Request) {
 
     const now = new Date()
 
-    const [starts, analyzed, tip1Sent, tip2Sent] = await Promise.all([
+    const [starts, analyzed, tip1Sent, tip2Sent, nextStepSent] = await Promise.all([
       // primer /start de cada chat
       db.telegramLog.findMany({
         where: { command: "start" },
@@ -49,6 +56,11 @@ export async function GET(req: Request) {
         where: { command: "onboarding_tip2" },
         select: { chatId: true },
       }),
+      // Chats que YA recibieron su "siguiente paso" (dedup real, sin spam).
+      db.telegramLog.findMany({
+        where: { command: "onboarding_next_step" },
+        select: { chatId: true },
+      }),
     ])
 
     // primer /start por chat (el findMany puede traer varios)
@@ -59,6 +71,7 @@ export async function GET(req: Request) {
     const analyzedChats = new Set(analyzed.map((a) => a.chatId))
     const tip1Chats = new Set(tip1Sent.map((a) => a.chatId))
     const tip2Chats = new Set(tip2Sent.map((a) => a.chatId))
+    const nextStepChats = new Set(nextStepSent.map((a) => a.chatId))
 
     const tip1 = `Un tip rápido para tu piel en clima húmedo:
 
@@ -111,8 +124,53 @@ ${registerUrl}`
       }
     }
 
-    logger.info("Telegram onboarding completed", { sent1, sent2, skipped })
-    return NextResponse.json({ sent1, sent2, skipped })
+    // ─── "Tu siguiente paso" para usuarios registrados SIN ANÁLISIS ───
+    // Se envía UNA sola vez por chat: la deduplicación real es el TelegramLog
+    // (command onboarding_next_step). Si el envío falla NO se registra, para
+    // que el siguiente cron reintente.
+    let sentNextStep = 0
+    let nextStepSkipped = 0
+
+    try {
+      const stuck = await getStuckUserGuides({ minDaysWithoutAnalysis: GUIDE_STUCK_DAYS, now })
+
+      for (const candidate of stuck) {
+        const chatId = candidate.chatId
+        if (nextStepChats.has(chatId)) {
+          nextStepSkipped++
+          continue
+        }
+
+        const step = candidate.steps[0]
+        if (!step) continue
+
+        try {
+          const ok = await sendTelegramMessage(chatId, guideNextStepMessage(step))
+          if (!ok) {
+            nextStepSkipped++
+            continue
+          }
+          await db.telegramLog.create({
+            data: { chatId, command: "onboarding_next_step", role: null },
+          })
+          nextStepChats.add(chatId)
+          sentNextStep++
+        } catch (e) {
+          logger.error("Onboarding next step send failed", {
+            chatId,
+            error: e instanceof Error ? e.message : String(e),
+          })
+          nextStepSkipped++
+        }
+      }
+    } catch (e) {
+      logger.error("Onboarding next step failed", {
+        error: e instanceof Error ? e.message : String(e),
+      })
+    }
+
+    logger.info("Telegram onboarding completed", { sent1, sent2, skipped, sentNextStep, nextStepSkipped })
+    return NextResponse.json({ sent1, sent2, skipped, sentNextStep, nextStepSkipped })
   } catch (e) {
     logger.error("Onboarding cron failed", {
       error: e instanceof Error ? e.message : String(e),
