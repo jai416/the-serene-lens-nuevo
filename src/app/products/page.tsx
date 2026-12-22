@@ -10,6 +10,8 @@ import { Package, Camera, ArrowRight } from "lucide-react"
 import Image from "next/image"
 import { toast } from "sonner"
 import { CardSkeleton } from "@/components/ui/skeleton"
+import { t } from "@/lib/locale/translations"
+import { useLocale } from "@/lib/locale/locale-context"
 
 interface Product {
   id: string
@@ -22,6 +24,8 @@ interface Product {
 }
 
 export default function ProductsPage() {
+  const { locale } = useLocale()
+  const T = (key: Parameters<typeof t>[0]) => t(key, locale)
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState("")
@@ -69,7 +73,7 @@ export default function ProductsPage() {
           setAllProducts(productsWithImages)
         }
       } catch {
-        toast.error("Error al cargar productos")
+        toast.error(T("blog.errorLoad"))
       } finally {
         setLoading(false)
       }
@@ -93,15 +97,15 @@ export default function ProductsPage() {
   return (
     <div className="min-h-screen px-4 py-8">
       <Head>
-        <title>Escáner de Productos y Catálogo | The Serene Lens</title>
+        <title>{`Product Scanner \u0026 Catalog | The Serene Lens`}</title>
         <meta
           name="description"
-          content="Escanea la lista de ingredientes de cualquier producto cosmético y descubre su función cosmética. Catálogo de 50+ productos analizados."
+          content="Scan the ingredient list of any cosmetic product and learn what each ingredient does. Catalog of 50+ analyzed products."
         />
-        <meta property="og:title" content="Escáner de Productos | The Serene Lens" />
+        <meta property="og:title" content="Product Scanner | The Serene Lens" />
         <meta
           property="og:description"
-          content="Escanea ingredientes y descubre la función de cada componente de tu producto cosmético."
+          content="Scan ingredients and discover what each component of your cosmetic product does."
         />
       </Head>
       <div className="max-w-7xl mx-auto">
@@ -110,8 +114,8 @@ export default function ProductsPage() {
             <Package className="w-3.5 h-3.5 mr-2" />
             Productos
           </Badge>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2 text-[#1A1A1A]">Catálogo de Productos</h1>
-          <p className="text-[#666666] max-w-lg mx-auto">Explora nuestra selección de productos de skincare.</p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-2 text-[#1A1A1A]">{T("products.title")}</h1>
+          <p className="text-[#666666] max-w-lg mx-auto">{T("products.subtitle")}</p>
         </div>
 
         {/* Link to ingredients analyzer */}
@@ -123,13 +127,13 @@ export default function ProductsPage() {
                   <Camera className="w-5 h-5 text-[#1A1A1A]" />
                 </div>
                 <div>
-                  <h2 className="font-medium text-sm text-[#1A1A1A]">¿Tienes un producto?</h2>
-                  <p className="text-xs text-[#666666]">Analiza sus ingredientes con IA</p>
+                  <h2 className="font-medium text-sm text-[#1A1A1A]">{T("products.analyzerTitle")}</h2>
+                  <p className="text-xs text-[#666666]">{T("products.analyzerDesc")}</p>
                 </div>
               </div>
               <Button variant="primary" size="sm" asChild>
                 <Link href="/ingredients-analyzer">
-                  Analizar
+                  {T("products.analyzerCta")}
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Link>
               </Button>
@@ -147,7 +151,7 @@ export default function ProductsPage() {
                   !selectedCategory ? "bg-[#88B078] text-[#1A1A1A]" : "bg-[#E2ECE0] hover:bg-[#E8F0E0] text-[#666666]"
                 }`}
               >
-                Todos
+                {T("common.all")}
               </button>
               {categories.map((cat) => (
                 <button
@@ -168,7 +172,7 @@ export default function ProductsPage() {
 
         {/* Catalog */}
         <div className="mb-8">
-          <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-6">Catálogo de Productos</h2>
+          <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A] mb-6">{T("products.title")}</h2>
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -177,7 +181,7 @@ export default function ProductsPage() {
               <CardSkeleton />
             </div>
           ) : products.length === 0 ? (
-            <p className="text-center text-[#666666] py-10">No hay productos disponibles.</p>
+            <p className="text-center text-[#666666] py-10">{T("products.empty")}</p>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {products.map((product) => (

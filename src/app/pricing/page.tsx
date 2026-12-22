@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import {
   CheckCircle2,
   CreditCard,
@@ -269,7 +269,6 @@ export default function PricingPage() {
         (() => {
           const planDef = confirmPurchase.type === "plan" ? getPlan(confirmPurchase.id) : null
           const packDef = confirmPurchase.type === "pack" ? getPack(confirmPurchase.id) : null
-          const item = planDef || packDef
           const itemPrice = planDef?.priceUSD ?? packDef?.priceUSD ?? 0
           return (
             <Dialog
