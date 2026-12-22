@@ -76,9 +76,9 @@ export default function SubscriptionPage() {
       const data = await res.json()
       const payload = data?.data || data
       if (payload?.url) window.location.href = payload.url
-      else toast.error("No se recibió URL de pago")
+      else toast.error(t("subscription.errorNoUrl", locale))
     } catch {
-      toast.error("Error al procesar pago")
+      toast.error(t("subscription.errorPayment", locale))
     } finally {
       setLoadingPayment(null)
     }
@@ -98,13 +98,13 @@ export default function SubscriptionPage() {
       const data = await res.json()
       const payload = data?.data || data
       if (payload?.account) {
-        toast.success("Datos de transferencia generados")
+        toast.success(t("subscription.transferCreated", locale))
         router.push("/pricing")
       } else {
-        toast.error(errMessage(payload, "Error al crear transferencia"))
+        toast.error(errMessage(payload, t("subscription.errorTransfer", locale)))
       }
     } catch {
-      toast.error("Error al crear transferencia")
+      toast.error(t("subscription.errorTransfer", locale))
     } finally {
       setLoadingPayment(null)
     }
@@ -138,7 +138,7 @@ export default function SubscriptionPage() {
       fetch("/api/user/payments", { signal: controller.signal })
         .then((res) => (res.ok ? res.json() : { payments: [] }))
         .then((data) => setPayments(data?.data?.payments || data.payments || []))
-        .catch(() => toast.error("Error al cargar pagos"))
+        .catch(() => toast.error(t("subscription.errorLoadingPayments", locale)))
 
       fetch("/api/user/usage", { signal: controller.signal })
         .then((res) => (res.ok ? res.json() : { usage: null }))
@@ -183,17 +183,16 @@ export default function SubscriptionPage() {
         {session.user.trialEndsAt && (
           <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#FFF9E6] to-[#FFF3CC] border border-[#FCEAA6]">
             <p className="text-sm text-[#1A1A1A] font-medium text-center">
-              Estas disfrutando de tu prueba PREMIUM de 7 dias. Tu plan volvera a Essential el{" "}
-              {new Date(session.user.trialEndsAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-              })}
-              .
+              {t("subscription.trialActive", locale).replace(
+                "{date}",
+                new Date(session.user.trialEndsAt).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric"
+                })
+              )}
               {new Date(session.user.trialEndsAt) < new Date() && (
-                <span className="block mt-1 text-[#D97706]">
-                  Tu prueba ya expiro. Suscribete para seguir disfrutando de todas las funciones premium.
-                </span>
+                <span className="block mt-1 text-[#D97706]">{t("subscription.trialExpired", locale)}</span>
               )}
             </p>
           </div>
@@ -208,14 +207,16 @@ export default function SubscriptionPage() {
                 <h2 className="font-serif text-2xl font-semibold text-[#1A1A1A]">{getPlanLabel(plan)}</h2>
                 {subscription?.currentPeriodEnd && (
                   <p className="text-xs text-[#666666] mt-1">
-                    Vence el{" "}
-                    {new Date(subscription.currentPeriodEnd).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric"
-                    })}
+                    {t("subscription.expiresOn", locale).replace(
+                      "{date}",
+                      new Date(subscription.currentPeriodEnd).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                      })
+                    )}
                     {subscription.provider === "transfer"
-                      ? " · Transfermovil"
+                      ? " · Transfermóvil"
                       : subscription.provider === "qvapay"
                         ? " · QvaPay"
                         : " · PayPal"}
@@ -247,12 +248,12 @@ export default function SubscriptionPage() {
 
             {hasProPlusAccess(plan) && (
               <div className="mt-4 p-4 rounded-xl bg-[#88B078]/10 border border-[#88B078]">
-                <p className="text-sm font-medium text-[#1A1A1A] mb-2">Funciones Pro+ exclusivas:</p>
+                <p className="text-sm font-medium text-[#1A1A1A] mb-2">{t("subscription.proPlusTitle", locale)}</p>
                 <ul className="space-y-1 text-xs text-[#666666]">
-                  <li>• Comparativa mensual automática</li>
-                  <li>• Rutina dinámica semanal</li>
-                  <li>• Informe PDF descargable</li>
-                  <li>• Soporte prioritario (1 hora)</li>
+                  <li>• {t("subscription.proPlusFeature1", locale)}</li>
+                  <li>• {t("subscription.proPlusFeature2", locale)}</li>
+                  <li>• {t("subscription.proPlusFeature3", locale)}</li>
+                  <li>• {t("subscription.proPlusFeature4", locale)}</li>
                 </ul>
               </div>
             )}
@@ -263,8 +264,10 @@ export default function SubscriptionPage() {
                 {/* Monthly */}
                 <div className="p-3 rounded-xl border border-[#E8E8E8]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-[#1A1A1A]">Premium Mensual</span>
-                    <span className="text-sm text-[#1A1A1A] font-semibold">$7.99/mes</span>
+                    <span className="text-sm font-medium text-[#1A1A1A]">{t("subscription.premiumMonthly", locale)}</span>
+                    <span className="text-sm text-[#1A1A1A] font-semibold">
+                      ${(getPlan("PREMIUM")?.priceUSD ?? 0).toFixed(2)}/{t("subscription.perMonth", locale)}
+                    </span>
                   </div>
                   <div className="flex gap-2">
                     <Button
@@ -291,7 +294,7 @@ export default function SubscriptionPage() {
                       ) : (
                         <CreditCard className="w-3 h-3 mr-1" />
                       )}
-                      Transfermovil
+                      Transfermóvil
                     </Button>
                   </div>
                 </div>
@@ -300,14 +303,27 @@ export default function SubscriptionPage() {
                 <div className="p-3 rounded-xl border border-[#88B078] bg-[#E2ECE0]/30">
                   <div className="flex items-center justify-between mb-2">
                     <div>
-                      <span className="text-sm font-medium text-[#1A1A1A]">Premium Anual</span>
-                      <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#88B078] text-[#1A1A1A]">
-                        AHORRA 17%
-                      </span>
+                      <span className="text-sm font-medium text-[#1A1A1A]">{t("subscription.premiumAnnual", locale)}</span>
+                      {(() => {
+                        const annualDef = getPlan("PREMIUM_ANNUAL")
+                        const pct = annualDef ? annualSavingsPercent(annualDef) : 0
+                        return pct > 0 ? (
+                          <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#88B078] text-[#1A1A1A]">
+                            {t("subscription.save", locale).replace("{percent}", String(pct))}
+                          </span>
+                        ) : null
+                      })()}
                     </div>
                     <div className="text-right">
-                      <span className="text-sm text-[#1A1A1A] font-semibold">$79.99/año</span>
-                      <p className="text-[10px] text-[#666666]">$6.67/mes</p>
+                      <span className="text-sm text-[#1A1A1A] font-semibold">
+                        ${(getPlan("PREMIUM_ANNUAL")?.priceUSD ?? 0).toFixed(2)}/{t("subscription.perYear", locale)}
+                      </span>
+                      <p className="text-[10px] text-[#666666]">
+                        {t("subscription.monthlyEquivalent", locale).replace(
+                          "{price}",
+                          `$${(getPlan("PREMIUM_ANNUAL")?.monthlyPrice ?? 0).toFixed(2)}`
+                        )}
+                      </p>
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -335,13 +351,13 @@ export default function SubscriptionPage() {
                       ) : (
                         <CreditCard className="w-3 h-3 mr-1" />
                       )}
-                      Transfermovil
+                      Transfermóvil
                     </Button>
                   </div>
                 </div>
 
                 <Link href="/pricing" className="block text-center text-xs text-[#666666] hover:text-[#1A1A1A]">
-                  Ver todos los planes
+                  {t("subscription.viewAllPlans", locale)}
                 </Link>
               </div>
             )}
@@ -443,7 +459,7 @@ export default function SubscriptionPage() {
                   <p className="text-sm text-[#666666]">
                     {usage.totalRemaining === Infinity
                       ? t("dashboard.unlimited", locale)
-                      : `${usage.totalRemaining} ${locale === "en" ? "analyses remaining" : "análisis restantes"}`}
+                      : `${usage.totalRemaining} ${t("subscription.analysesRemaining", locale)}`}
                   </p>
                 )}
               </div>
@@ -459,8 +475,8 @@ export default function SubscriptionPage() {
                 <div className="flex items-center gap-3">
                   <ShoppingBag className="w-5 h-5 text-[#1A1A1A]" />
                   <div>
-                    <p className="text-sm font-medium text-[#1A1A1A]">Comprar más análisis</p>
-                    <p className="text-xs text-[#666666]">Paquetes adicionales</p>
+                    <p className="text-sm font-medium text-[#1A1A1A]">{t("subscription.buyMore", locale)}</p>
+                    <p className="text-xs text-[#666666]">{t("subscription.additionalPacks", locale)}</p>
                   </div>
                 </div>
                 <CreditCard className="w-4 h-4 text-[#6B6B6B]" />
@@ -519,7 +535,7 @@ export default function SubscriptionPage() {
               </div>
               <p className="text-[#666666] mb-4">{t("subscription.noPayments", locale)}</p>
               <Button variant="primary" asChild>
-                <Link href="/pricing">Ver planes y precios</Link>
+                <Link href="/pricing">{t("subscription.viewPricing", locale)}</Link>
               </Button>
             </CardContent>
           </Card>
